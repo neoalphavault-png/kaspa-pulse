@@ -1,26 +1,26 @@
 {
-  "issue": "NOV 28 2026",
+  "issue": "NOV 29 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "320 PH/s",
-  "value_label": "petahash per second securing the network on 28 nov",
-  "headline": "hashrate is *down 13%*\nagainst 4 weeks ago.",
+  "value": "313",
+  "value_label": "KCC-20 tokens on kaspa layer 1, counted on 3 nov",
+  "headline": "*313 tokens*\nin the new standard.",
   "panes": [
     {
       "kind": "compare",
-      "title": "NETWORK HASHRATE",
-      "sub": "same measurement, two dates",
+      "title": "KCC-20 ON 3 NOV",
+      "sub": "counted by kaspa pulse from our own node",
       "rows": [
         {
-          "label": "28 nov",
+          "label": "tokens",
           "sub": "",
-          "value": "320 PH/s",
-          "pct": 87.05025815337184,
-          "tone": "red"
+          "value": "313",
+          "pct": 22.261735419630156,
+          "tone": "teal"
         },
         {
-          "label": "4 weeks ago",
-          "sub": "",
-          "value": "368 PH/s",
+          "label": "holders",
+          "sub": "unique addresses",
+          "value": "1,406",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "the difference is *48 PH/s*.",
-        "*read* from api.kaspa.org, both days."
+        "the standard is final since 21 oct 2026.",
+        "*counted* by kaspa pulse."
       ]
     }
   ],
-  "sources": "api.kaspa.org",
+  "sources": "counted by kaspa pulse",
   "site": "kaspapulse.com",
   "post": {
-    "x": "hashrate on kaspa is down 13% against 4 weeks ago. 320 PH/s on 28 nov, 368 PH/s then, both read from the kaspa rest api 26 days apart.",
-    "reply": "the weekly readings behind that are on kaspapulse.com. the anchor is the weekly reading we archived, not a chart high."
+    "x": "313 KCC-20 tokens and 1,406 holding addresses on kaspa layer 1, counted by kaspa pulse on 3 nov. the token standard is final since 21 october 2026.",
+    "reply": "the full count is on kaspapulse.com."
   }
 }
