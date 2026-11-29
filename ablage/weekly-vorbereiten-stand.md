@@ -1,59 +1,55 @@
-Zeitpunkt des Laufs: Sonntag, 22.11.2026, 08:25 Berlin time (Wochenvorbereitung für Mo 23.11.2026, KASPA WEEKLY Folge 13 und Montags-Short).
+Zeitpunkt des Laufs: Sonntag, 29.11.2026, 08:54 Berlin time (Wochenvorbereitung für Mo 30.11.2026, KASPA WEEKLY Folge 14 und Montags-Short).
 
-Frage der Woche: Zwei Stablecoins sind auf Kaspa gelandet, wer hält sie eigentlich, und wie viel davon liegt auf der Kette?
-Suchbegriff: kaspa news (3 766 Suchen im Monat, source vidiq, 22.11.2026)
-Ausreißer: „Is A KASPA STABLE Coin Coming??" (The Crypto Channel, 1 200 Aufrufe, 6,3x) · „Kaspa is Getting Tokenized Stocks | st0x …" (XXIM, 3 300 Aufrufe, 6,1x) · „Two Stablecoins Just Hit Kaspa - KAS Crypto Analysis" (Bitcoin Strategy, 3 400 Aufrufe, 2,7x)
-vidIQ-Guthaben: 279 (vorher 294, 15 Credits für die Recherche, keine Scores)
+Frage der Woche: Das Netz prägt jede Woche knapp 12 Millionen neue KAS, wer nimmt sie auf, und was ändert der Reward-Schritt um den 5. Dezember daran? (OHNE frische Recherche, siehe nächste Zeilen)
+Suchbegriff: kaspa news (3 766 Suchen im Monat, source vidiq, 22.11.2026; am 29.11.2026 nicht neu messbar)
+Ausreißer: nicht neu gemessen. Letzte Läufe: „Kaspa is down 84%. My honest price prediction" (6 800 Aufrufe, vidiq 25.11.2026) · „The Next Five Years Of Kaspa" (5 400 Aufrufe, vidiq 25.11.2026) · „I'm Buying More Kaspa Because of THIS + $KAS Price Prediction!" (3 700 Aufrufe, vidiq 22.11.2026)
+vidIQ-Guthaben: 4 (vorher 4, nichts verbraucht, jede Abfrage kostet 5, Auffüllung 03.12.2026)
+
+Recherche gekürzt auf null, Guthaben 4: der Lauf gilt als „ohne Recherche". Keine Zahl ist geraten, alle drei Zeilen oben stammen aus den Läufen vom 22.11. und 25.11.2026.
 
 ## FÜR DAS FENSTER
 
 Status: gelb
-1. Einsprechen: sechs Blöcke der Folge (616 Wörter, fertig rund 3:29) und ein Short (79 Wörter). Aussprache kUSDT „kay U S D T".
-2. Mergen: Branch review/weekly-2026-11-23 in pulse-studio bis Sonntagabend, sonst rechnet die Montagsroutine selbst.
-3. Gelb, weil „Stablecoin" der Name ist, den die Tokens sich selbst geben. Gezählt sind Halter, Menge und Transfers, nicht die Deckung. Das Skript sagt es so.
-4. Zählerwechsel: Titel, Cover und Schlussfrage zählen die kUSDT-Halter, nicht mehr die 50-Wochen-Linie. Die alte Schlussfrage wird in Block 6 noch beantwortet.
-5. Der Wochenschluss 0,02544 USD ist der tiefste unserer Reihe (104 Wochen seit 24.11.2024). Steht geschrieben mit Zeitraum, wird nicht gesprochen.
-6. Links und der Short-Satz zur Folge folgen dem Repo (kanal-links, Bens Satz vom 19.10.), nicht dem Wortlaut des Auftrags. Steht oben im Paket.
+1. OHNE RECHERCHE: vidIQ-Guthaben 4, keine Abfrage möglich. Die Frage steht auf den Läufen vom 22.11. und 25.11.2026. Die Lieferung gilt nach dem Auftrag als unvollständig, ist sonst aber fertig.
+2. Einsprechen: sechs Blöcke der Folge (600 Wörter, fertig rund 3:23) und ein Short (78 Wörter).
+3. Mergen: Branch review/weekly-2026-11-30 in pulse-studio bis Sonntagabend, sonst rechnet die Montagsroutine selbst.
+4. Zählerwechsel: Titel, Cover und Schlussfrage zählen den Wochenzuwachs der größten bekannten Wallet. „Added" ist ein Saldo aus zwei Lesungen, „in size" heißt so groß wie, nicht dieselben Coins.
+5. Woche 49 der Shorts: hier nur der Montag. Dienstag bis Freitag liegen auf lauf/shorts-w49, beim Zusammenführen stoßen woche.json und skripte.md aneinander.
+6. Links und der Short-Satz zur Folge folgen dem Repo (kanal-links, Bens Satz vom 19.10.), nicht dem Wortlaut des Auftrags.
 Für das Fenster: 6 Zeilen
 
 ## Zahl der Woche
 
-Am 21.11.2026 um 12:00 UTC halten 37 Adressen kUSDT, sechs Tage nach der
-ersten Transaktion des Tokens am 15.11.2026 (eigene Zählung, eigener Knoten).
-Über alle 455 KCC-20-Tokens sind es 2 126 Adressen, 197 mehr als am
-14.11.2026. Die Reihe mit kUSDT umfasst sechs Tagesläufe (16. bis 21.11.2026:
-14, 18, 26, 30, 34, 37).
+Zwischen dem 21.11.2026 20:28 UTC und dem 28.11.2026 21:40 UTC ist die größte bekannte Wallet um 4 492 151,34 KAS gewachsen (eigene Lesung der Kette, zwei Endpunkte), das sind 37,9 % der 11 844 565 KAS, die das Netz in denselben 7,05 Tagen geprägt hat; im eigenen Tageslog (60 Tage, ab 30.09.2026) ist es der achte Wochenzuwachs in Folge seit dem 03.10.2026.
 
-Kurs: Wochenschluss Sa 21.11.2026 bei 0,02544 USD (−3,53 %), 25,21 % unter der
-50-Wochen-Linie (0,0340168) und 22,58 % unter der 21-Wochen-Linie (0,0328592),
-source kraken. Vierte Woche in Folge unter beiden Linien, 5 von 55 Schlüssen
-über der 50-Wochen-Linie seit 08.11.2025.
+Kurs: Wochenschluss Sa 28.11.2026 bei 0,02602 $ (+2,28 %), 22,56 % unter der 50-Wochen-Linie (0,0336008) und 19,29 % unter der 21-Wochen-Linie (0,0322375), source kraken. 5. Woche in Folge unter der 50-Wochen-Linie, 5 von 56 Schlüssen über ihr seit 08.11.2025.
 
 ## Prüfzeilen
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| Recherche (Schritt 0) | **gelaufen**, 6 Ausreißer der Woche, Suchbegriffe und Fragen gelesen |
-| Abwechslung geprüft | Frage und Heldenzahl neu gegenüber 26.10., 02.11., 09.11. und 16.11.2026 (alle vier: 50-Wochen-Linie) |
+| Recherche (Schritt 0) | **OHNE RECHERCHE**, Guthaben 4, `vidiq_outliers` abgelehnt, nichts abgebucht |
+| Abwechslung geprüft | Frage und Heldenzahl neu gegenüber 02.11., 09.11., 16.11. und 23.11.2026 (dreimal 50-Wochen-Linie, einmal kUSDT-Halter) |
 | Short-Skript enthalten | **ja** |
-| Manifest-Eintrag des Shorts enthalten | **ja** (2026-w48, Schlüssel mo, `test: "keiner"`) |
+| Manifest-Eintrag des Shorts enthalten | **ja** (2026-w49, Schlüssel mo, `test: "keiner"`) |
 | Rekorde geprüft | **alle mit Zeitraum** |
 | Quellen geprüft | **ok**, je Quelle einmal gesprochen (source kraken, Block 5); keine Kaspalytics-Zahl gesprochen |
-| Keine Wenn-dann-Sätze zum Kurs, kein Reward-Termin mit Uhrzeit | **geprüft**, 0 Treffer; die Preis-Wache meldet 0 Verstöße |
-| Stilregeln 1 bis 7 | **geprüft**, 9 von 24 Bildzuständen ausdrücklich keine Karten, keine Grok-Clips (Ben, 20.11.) |
-| Telegram und Discord | 435 und 439 Zeichen ohne Links, Verhältnisse geprüft, keine Echtzeit-Wörter |
+| Keine Wenn-dann-Sätze zum Kurs, kein Reward-Termin mit Uhrzeit | **geprüft**, 0 Treffer; Preis-Wache und Stufen-Wache melden 0 Verstöße |
+| Stilregeln 1 bis 7 | **geprüft**, 10 von 23 Bildzuständen ausdrücklich keine Karten, keine Grok-Clips (Ben, 20.11.) |
+| Telegram und Discord | 446 und 450 Zeichen ohne Links, Verhältnisse geprüft, keine Echtzeit-Wörter |
 | Gegenprobe gegen die Vorwoche | **bestanden**, zwölf von zwölf Werten gleich |
-| Maschinelle Prüfung des Sprechskripts | 616 Wörter, 4 Hinweise (Linienname neben Linienwert), von Hand geprüft, kein Regelbruch |
-| Maschinelle Prüfung des Shorts | 79 Wörter, bestanden |
+| Maschinelle Prüfung des Sprechskripts | 600 Wörter, 3 Hinweise (Linienname neben Linienwert), von Hand geprüft, kein Regelbruch |
+| Maschinelle Prüfung des Shorts | 78 Wörter, bestanden |
 | Uploadpaket-Wache | 2 Befunde, beide der vorgeschriebene Platzhalter für den Videolink |
-| Hashrate-Lesungen nachgetragen | 14 dazu, 98 insgesamt |
-| Test dieser Woche | „eine Frage je Folge" (bis 30.11.2026) und der Stiltest; kein freigegebener Shorts-Test |
+| Hashrate-Lesungen nachgetragen | 7 dazu, 105 insgesamt |
+| Test dieser Woche | „eine Frage je Folge" (zweite Testfolge, bis 30.11.2026); kein freigegebener Shorts-Test |
 
 ## Zeilen, die auf „offen" stehen
 
 | Zeile | Letzte echte Messung |
 | --- | --- |
-| Gebührenanteil in Dollar (`fees_day`) | Mo 17.08.2026, am Erscheinungstag 98 Tage alt, nicht gesprochen |
+| Suchvolumen und Ausreißer der Woche (vidIQ) | 22.11.2026 und 25.11.2026 |
+| Gebührenanteil in Dollar (`fees_day`) | Mo 17.08.2026, am Erscheinungstag 105 Tage alt, nicht gesprochen |
 
 Alles Übrige ist gerechnet oder gezählt.
 
@@ -63,23 +59,24 @@ Alles Übrige ist gerechnet oder gezählt.
 | --- | --- |
 | `fees_day` / `fees_7d` | Wochenzeile Mo 17.08.2026 |
 | `igra_tx` / `kasplex_tx` | dauerhaft leer |
-| Entity-X-Transaktionsliste mit Absender-Label | keine Liste für 15. bis 21.11.2026 |
+| Herkunft der Einzahlungen der größten bekannten Wallet | Lauf vom 21.09.2026, 70 Tage alt |
 
-Keine dieser Reihen trägt eine gesprochene Zahl.
+Keine dieser Reihen trägt eine Zahl in der Lieferung.
 
 ## Weitere Meldungen aus diesem Lauf
 
 1. Kursquelle, Kaspalytics und die Kaspa-Schnittstelle sind aus dieser Sitzung
-   nicht erreichbar (Netzrichtlinie). Gerechnet ist aus dem Stand im Repo. Die
-   Samstagskerze kam am 22.11.2026 um 07:21 UTC ins Repo und ist eingerechnet.
-2. Die Kaspalytics-Wochenzeile stammt vom 16.11.2026 und ist am Erscheinungstag
-   sieben Tage alt. Sie steht nur geschrieben, mit Datum und Quelle.
-3. `data/pruefung/mining-ertrag-monate-*.csv` gibt es nicht. Die Monatszählung
-   der Gebühren steht in `data/tagesgrafik-log.json` (Fenster 23.10. bis
-   21.11.2026) und wird in dieser Folge nicht gesprochen.
-4. Hashrate-Wochenmittel 15. bis 21.11.2026: 312,23 PH/s, das schwächste der
-   12 vollen Wochen im eigenen Log seit 13.08.2026. Nur geschrieben.
+   nicht erreichbar (Netzrichtlinie). Gerechnet ist aus dem Stand im Repo,
+   Kursreihe Stand 2026-11-29 07:53 utc.
+2. Die Kaspalytics-Wochenzeile stammt vom 23.11.2026 und ist am Erscheinungstag
+   7 Tage alt. Sie steht nur geschrieben, mit Datum und Quelle.
+3. Hashrate-Wochenmittel 22. bis 28.11.2026: 309,33 PH/s, das schwächste der
+   13 vollen Wochen im eigenen Log seit 13.08.2026. Nur geschrieben.
+4. kUSDT-Halter am 28.11.2026 12:00 UTC: 91 (Vorwoche 37), eigener Knoten. Das
+   ist die Antwort auf die Schlussfrage der Vorwoche in Block 6.
+5. Nächster Reward-Schritt in allen Texten nur als „around 5 Dec, an estimate,
+   the step is set by DAA score" (Prognose vom 27.11.2026).
 
 ## Branch und Head
 
-pulse-studio, Branch `review/weekly-2026-11-23`, Head `ab6a5d3`.
+pulse-studio, Branch `review/weekly-2026-11-30`, Head `3b1667e`.
