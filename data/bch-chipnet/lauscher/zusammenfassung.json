@@ -336,49 +336,57 @@
       "ende_utc": "2026-11-30T03:35:03Z",
       "peers_ohne_abzweig_abgelehnt": 44,
       "peers": 94
+    },
+    {
+      "lauf": "20261130T0327",
+      "start_utc": "2026-11-30T03:27:25Z",
+      "ende_utc": "2026-11-30T08:57:25Z",
+      "peers_ohne_abzweig_abgelehnt": 41,
+      "peers": 96
     }
   ],
-  "abgedeckt_h": 264.0,
+  "abgedeckt_h": 269.5,
   "peer_software": [
     "/Bitcoin Cash Node:29.2.0/",
     "/Bitcoin Cash Node:29.2.1",
     "/Bitcoin Cash Node:29.2.1/",
     "/Rapids:2026-11.2ee3a33a/",
+    "/Rapids:2026-11.39143590/",
     "/Rapids:2026-11.4df41e42/",
     "/Rapids:2026-11.88096962/",
     "/Rapids:2026-11.951e9337/",
     "/Rapids:[entfernt]/",
     "/Vcash:0.1/"
   ],
-  "kette_spitze": 353715,
-  "kettenbloecke": 14958,
-  "davon_angekuendigt_gesehen": 14956,
+  "kette_spitze": 354031,
+  "kettenbloecke": 15277,
+  "davon_angekuendigt_gesehen": 15275,
   "first_seen_typ": {
-    "inv": 14115,
+    "inv": 14431,
     "headers": 8,
-    "cmpctblock": 833
+    "cmpctblock": 836
   },
   "timestamp_deviation_s": {
-    "n": 14956,
-    "mittel": 2.503,
-    "median": 3.308,
-    "p90": 25.513,
-    "p99": 62.798,
+    "n": 15275,
+    "mittel": 2.59,
+    "median": 3.329,
+    "p90": 25.392,
+    "p99": 62.755,
     "min": -718.741,
     "max": 185.691
   },
   "propagation_spread_ms": {
-    "n": 14954,
-    "mittel": 1391.0,
+    "n": 15272,
+    "mittel": 1381.0,
     "median": 201,
-    "p90": 713,
-    "p99": 30678,
+    "p90": 722,
+    "p99": 30339,
     "min": 0,
     "max": 490602
   },
   "peers_je_block": {
-    "n": 14956,
-    "mittel": 58.3,
+    "n": 15275,
+    "mittel": 58.0,
     "median": 56,
     "p90": 99,
     "p99": 140,
@@ -386,19 +394,19 @@
     "max": 169
   },
   "compact": {
-    "bloecke_mit_cmpctblock": 14838,
-    "davon_von_selbst": 13983,
+    "bloecke_mit_cmpctblock": 15155,
+    "davon_von_selbst": 14299,
     "kurz_ids": {
-      "n": 14838,
+      "n": 15155,
       "mittel": 20.9,
       "median": 6,
       "p90": 50,
-      "p99": 275,
+      "p99": 274,
       "min": 0,
       "max": 418
     },
     "fehlend_geschaetzt": {
-      "n": 14838,
+      "n": 15155,
       "mittel": 0.3,
       "median": 0,
       "p90": 0,
@@ -406,13 +414,13 @@
       "min": 0,
       "max": 336
     },
-    "bloecke_ohne_fehlende": 14746,
+    "bloecke_ohne_fehlende": 15063,
     "hinweis": "geschaetzt gegen die bei uns per inv angekuendigten Transaktionen, kein eigener Mempool"
   },
   "stale": {
-    "anzahl": 278,
+    "anzahl": 281,
     "bestaetigungen": 6,
-    "anteil_prozent": 1.825,
+    "anteil_prozent": 1.806,
     "noch_offen_unter_6": 0,
     "ohne_kopf": 3,
     "bloecke": [
@@ -2917,6 +2925,33 @@
         "first_seen_type": "cmpctblock",
         "peers_announced": 6,
         "canonical_hash_at_height": "0000000000000835f3b25f7f3556668828786abeb3a8e3eb0a0e1e5c2aa47f2f"
+      },
+      {
+        "height": 353720,
+        "hash": "000000000000000a8b43865362d65829b8fbdcf77b72e1a517b0dc628eb28a9b",
+        "header_time_utc": "2026-11-30T03:44:40Z",
+        "first_seen_utc": "2026-11-30T03:44:42.868Z",
+        "first_seen_type": "inv",
+        "peers_announced": 9,
+        "canonical_hash_at_height": "000000000000003fc0633c2d720ebad9d554766f7e4cba59d130a7475222030c"
+      },
+      {
+        "height": 353848,
+        "hash": "0000000000000443831c030916d2ea904394f9223143e62651f0f3d3a396f2eb",
+        "header_time_utc": "2026-11-30T05:53:48Z",
+        "first_seen_utc": "2026-11-30T05:54:07.376Z",
+        "first_seen_type": "inv",
+        "peers_announced": 36,
+        "canonical_hash_at_height": "00000000000013bde9d934e99f58a0c9cc02c4cd7f08911a64d916daa3537b56"
+      },
+      {
+        "height": 353915,
+        "hash": "000000000000053c152274fa10568661eae426f7d70d107ce48b500e8e3e9f74",
+        "header_time_utc": "2026-11-30T06:58:37Z",
+        "first_seen_utc": "2026-11-30T06:58:43.557Z",
+        "first_seen_type": "inv",
+        "peers_announced": 50,
+        "canonical_hash_at_height": "0000000000000ea9818837fb047416f88d8cad379f347f187efa89d5d317c878"
       }
     ]
   }
