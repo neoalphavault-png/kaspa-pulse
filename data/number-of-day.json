@@ -1,27 +1,27 @@
 {
-  "issue": "NOV 29 2026",
+  "issue": "NOV 30 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "313",
-  "value_label": "KCC-20 tokens on kaspa layer 1, counted on 3 nov",
-  "headline": "*313 tokens*\nin the new standard.",
+  "value": "22.3M",
+  "value_label": "blocks since the reward cut of 4 nov, to 30 nov",
+  "headline": "*22.3 million blocks*\nsince the last cut.",
   "panes": [
     {
       "kind": "compare",
-      "title": "KCC-20 ON 3 NOV",
-      "sub": "counted by kaspa pulse from our own node",
+      "title": "BLOCKS SINCE 4 NOV",
+      "sub": "computed at the protocol rate",
       "rows": [
         {
-          "label": "tokens",
-          "sub": "",
-          "value": "313",
-          "pct": 22.261735419630156,
+          "label": "kaspa",
+          "sub": "ten per second",
+          "value": "22.3M",
+          "pct": 100.0,
           "tone": "teal"
         },
         {
-          "label": "holders",
-          "sub": "unique addresses",
-          "value": "1,406",
-          "pct": 100.0,
+          "label": "bitcoin",
+          "sub": "one per ten minutes",
+          "value": "3,711",
+          "pct": 2.0,
           "tone": "grey"
         }
       ]
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "the standard is final since 21 oct 2026.",
-        "*counted* by kaspa pulse."
+        "*computed* at 10 blocks a second.",
+        "every block since then pays the new reward."
       ]
     }
   ],
-  "sources": "counted by kaspa pulse",
+  "sources": "emission schedule",
   "site": "kaspapulse.com",
   "post": {
-    "x": "313 KCC-20 tokens and 1,406 holding addresses on kaspa layer 1, counted by kaspa pulse on 3 nov. the token standard is final since 21 october 2026.",
-    "reply": "the full count is on kaspapulse.com."
+    "x": "about 22.3 million kaspa blocks since the reward cut of 4 nov, computed at 10 blocks a second to 30 nov. bitcoin adds about 3,711 in the same time. each of them pays the new, smaller reward.",
+    "reply": "the reward schedule is on kaspapulse.com/kaspa-halving.html."
   }
 }
