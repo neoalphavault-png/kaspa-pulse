@@ -1,30 +1,11 @@
 {
   "netz": "zcash mainnet",
   "quelle": "eigene header ueber p2p",
-  "abruf_utc": "2026-11-29T14:24:36Z",
+  "abruf_utc": "2026-11-30T17:09:16Z",
   "peer_software": [
-    "/Zakura:1.9.0/",
-    "/Zakura:1.8.9/",
-    "/Zebra:7.0.0/",
-    "/Zakura:1.8.7/"
+    "/Zakura:1.9.0-modified/"
   ],
-  "gegenproben": [
-    {
-      "agent": "/Zakura:1.8.9/",
-      "verglichen": 500,
-      "gleich": 500
-    },
-    {
-      "agent": "/Zakura:1.9.0/",
-      "verglichen": 500,
-      "gleich": 500
-    },
-    {
-      "agent": "/Zebra:7.0.0/",
-      "verglichen": 500,
-      "gleich": 500
-    }
-  ],
+  "gegenproben": [],
   "pruefungen": [
     "prev-hash-kette",
     "hash <= ziel aus nbits",
@@ -35,10 +16,10 @@
   "nu7_hoehe": 3543405,
   "bereich": {
     "von_hoehe": 3489717,
-    "bis_hoehe": 3624395,
+    "bis_hoehe": 3628230,
     "von_utc": "2026-09-20 06:59:07",
-    "bis_utc": "2026-11-29 14:24:31",
-    "bloecke": 134679
+    "bis_utc": "2026-11-30 17:08:27",
+    "bloecke": 138514
   },
   "vor_nu7": {
     "abstaende": 53687,
@@ -121,17 +102,17 @@
   },
   "vorhersage": null,
   "nach_nu7": {
-    "abstaende": 80990,
+    "abstaende": 84825,
     "gezaehlt": {
       "mittel_s": 25.06,
-      "median_s": 17.0,
+      "median_s": 17,
       "p90_s": 58.0,
       "p99_s": 115.0,
       "laengste_luecke_s": 268,
       "laengste_luecke_vor_block": 3605472,
       "laengste_luecke_utc": "2026-11-24 02:49:01",
-      "anteil_ueber_3T_prozent": 4.82,
-      "anteil_ueber_T_ln1000_prozent": 0.102,
+      "anteil_ueber_3T_prozent": 4.8,
+      "anteil_ueber_T_ln1000_prozent": 0.105,
       "negativ": 0
     },
     "berechnet": {
@@ -140,18 +121,18 @@
       "median_s": 17.3,
       "p90_s": 57.6,
       "p99_s": 115.1,
-      "laengste_luecke_s": 297,
+      "laengste_luecke_s": 298,
       "anteil_ueber_3T_prozent": 4.98,
       "anteil_ueber_T_ln1000_prozent": 0.1
     },
     "bereich": {
       "von_hoehe": 3543406,
-      "bis_hoehe": 3624395
+      "bis_hoehe": 3628230
     },
     "erster_nu7_block_utc": "2026-11-06 02:34:02"
   },
   "einpendeln": {
-    "bloecke_nach_nu7": 80990,
+    "bloecke_nach_nu7": 84825,
     "fenster": 100,
     "toleranz_prozent": 20,
     "halten_bloecke": 1000,
@@ -166,7 +147,7 @@
       "block_nu7_plus_1000": 0.321,
       "block_nu7_plus_5000": 0.326
     },
-    "schwierigkeit_spitze_relativ": 0.365,
+    "schwierigkeit_spitze_relativ": 0.341,
     "berechnet_bei_gleicher_hashrate": 0.333
   }
 }
