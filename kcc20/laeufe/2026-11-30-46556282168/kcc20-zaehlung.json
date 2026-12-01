@@ -1,0 +1,86 @@
+{
+ "quelle": "counted by kaspa pulse, eigener knoten, zustaende per blake2b-hash bewiesen",
+ "tokens_mit_lebenden_outputs": 462,
+ "tokens_mit_aktivitaet_seit": 454,
+ "halter_outputs": 7326,
+ "halter_je_token_summiert": 4407,
+ "halter_eindeutig": 2366,
+ "transfers_counted": 2743,
+ "transfers_counted_ab_utc": "2026-11-19T07:48:46.609000+00:00",
+ "eigene_fenster_utc": [
+  [
+   "2026-11-01T06:23:49.852000+00:00",
+   "2026-11-02T20:02:58.952000+00:00"
+  ],
+  [
+   "2026-11-01T18:25:00.829000+00:00",
+   "2026-11-03T12:17:39.730000+00:00"
+  ],
+  [
+   "2026-11-19T07:48:46.609000+00:00",
+   "2026-11-20T20:40:55.468000+00:00"
+  ],
+  [
+   "2026-11-20T07:50:05.763000+00:00",
+   "2026-11-21T19:43:17.375000+00:00"
+  ],
+  [
+   "2026-11-21T07:48:23.309000+00:00",
+   "2026-11-22T20:05:02.748000+00:00"
+  ],
+  [
+   "2026-11-22T07:48:18.938000+00:00",
+   "2026-11-24T00:27:58.672000+00:00"
+  ],
+  [
+   "2026-11-23T07:49:56.046000+00:00",
+   "2026-11-24T23:02:41.134000+00:00"
+  ],
+  [
+   "2026-11-24T07:51:10.754000+00:00",
+   "2026-11-25T22:25:08.689000+00:00"
+  ],
+  [
+   "2026-11-25T07:52:56.392000+00:00",
+   "2026-11-26T22:47:27.162000+00:00"
+  ],
+  [
+   "2026-11-26T07:52:32.908000+00:00",
+   "2026-11-27T21:52:35.766000+00:00"
+  ],
+  [
+   "2026-11-27T07:53:25.559000+00:00",
+   "2026-11-28T20:33:47.138000+00:00"
+  ],
+  [
+   "2026-11-28T07:52:50.652000+00:00",
+   "2026-11-29T21:02:18.474000+00:00"
+  ],
+  [
+   "2026-11-29T19:54:26.138000+00:00",
+   "2026-12-01T03:28:59.504000+00:00"
+  ]
+ ],
+ "transfers_vor_eigenem_fenster_nicht_counted": 15554,
+ "transfers_seit": 18297,
+ "transfers_seit_je_quelle": {
+  "api-tx.jsonl": 4358,
+  "frueherer lauf": 13644,
+  "eigener knoten": 125,
+  "tx.jsonl": 170
+ },
+ "transfers_je_token_summiert": 18437,
+ "transfer_tx_ohne_bewiesenen_token_seit": 0,
+ "token_outputs_nicht_bewiesen": 152,
+ "token_outputs_nicht_bewiesen_kas": 1215.98,
+ "tokens_mit_unbewiesenen_outputs": 145,
+ "covenant_utxos_gesamt": 24670,
+ "covenant_utxos_nicht_dekodiert": 17344,
+ "covenant_utxos_nicht_dekodiert_kas": 3054669.89600097,
+ "covenant_ids_nicht_dekodiert": 2038,
+ "lebende_outputs_ohne_erzeugende_tx": 0,
+ "templates": 10,
+ "tx_gelesen": 40696,
+ "stichzeit": "2026-11-30T12:00:00Z",
+ "transfers_seit_utc": "2026-10-21T00:00:00Z"
+}
