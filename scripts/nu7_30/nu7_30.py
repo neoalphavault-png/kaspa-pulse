@@ -70,13 +70,22 @@ def kurz(s):
 out["zuhoerer"] = {"nu7": kurz(s_nu7) | {"w": {k: v for k, v in s_nu7["auswertung"].items() if not isinstance(v, list) or len(v) < 50}},
                    "dauer": kurz(s_dauer) | {"w": {k: v for k, v in s_dauer["auswertung"].items() if not isinstance(v, list) or len(v) < 50}}}
 out["luecke_zwischen_serien"] = [s_nu7["fenster"][1], s_dauer["fenster"][0], round(ts(s_dauer["fenster"][0]) - ts(s_nu7["fenster"][1]))]
-# --- M5, vierte Probe: Handschlaege des Zuhoerers im Lauf, der t_act + 30 d (oder fuer den Entwurf den letzten Lauf) enthaelt
+# --- M5, vierte Probe (Ben 2.12.2026): nur Handschlaege in der Stunde um t_act + 30 d, also +-30 min,
+# ueber alle Laeufe der Serie dauer. Solange die Stunde nicht vorbei ist (Entwurf), der letzte Lauf.
 ziel = t_act + TAGE * 86400
-kand = [mj for mj in s_dauer["metas"] if ts(mj["start_utc"]) <= ziel <= ts(mj["ende_utc"])] or [s_dauer["metas"][-1]]
-mj = kand[0]
-v = [p.get("version") for p in mj["peers"]]
-out["m5_probe"] = {"lauf_start": mj["start_utc"], "lauf_ende": mj["ende_utc"], "ist_30_tage": bool([1 for x in s_dauer["metas"] if ts(x["start_utc"]) <= ziel <= ts(x["ende_utc"])]),
-                   "peers": len(v), "unter_min": sum(1 for x in v if x is not None and x < MIN_PROT), "ohne_version": sum(1 for x in v if x is None),
-                   "versionen": sorted(set(x for x in v if x is not None))}
+von_s, bis_s = ziel - 1800, ziel + 1800
+hs = [p for mj in s_dauer["metas"] for p in mj["peers"] if p.get("verbunden_utc") and von_s <= ts(p["verbunden_utc"]) <= bis_s]
+fertig = any(ts(mj["ende_utc"]) >= bis_s for mj in s_dauer["metas"])
+if fertig and hs:
+    v = [p.get("version") for p in hs]
+    out["m5_probe"] = {"ist_30_tage": True, "fenster": [iso(von_s), iso(bis_s)], "peers": len(v),
+                       "unter_min": sum(1 for x in v if x is not None and x < MIN_PROT), "ohne_version": sum(1 for x in v if x is None),
+                       "versionen": sorted(set(x for x in v if x is not None)), "lauf_start": iso(von_s), "lauf_ende": iso(bis_s)}
+else:
+    mj = s_dauer["metas"][-1]
+    v = [p.get("version") for p in mj["peers"]]
+    out["m5_probe"] = {"ist_30_tage": False, "fenster": [mj["start_utc"], mj["ende_utc"]], "peers": len(v),
+                       "unter_min": sum(1 for x in v if x is not None and x < MIN_PROT), "ohne_version": sum(1 for x in v if x is None),
+                       "versionen": sorted(set(x for x in v if x is not None)), "lauf_start": mj["start_utc"], "lauf_ende": mj["ende_utc"]}
 json.dump(out, open(AUS, "w"), indent=1, ensure_ascii=False, default=str)
 print("ok")

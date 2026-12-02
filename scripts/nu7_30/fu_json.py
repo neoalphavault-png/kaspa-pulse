@@ -42,7 +42,7 @@ for s, name in (("nu7", "series_nu7"), ("dauer", "series_continuous")):
     row("M3", "%s_orphaned_branches" % name, w["branches"], "branches", "counted", "PH-M-005", wf, wt, "", src, c, kab, note)
     row("M3", "%s_max_depth" % name, w["max_depth"], "blocks", "counted", "PH-M-005", wf, wt, "", src, c, kab, note)
 g = z["luecke_zwischen_serien"]
-row("GAP", "listener_gap_between_series", g[2], "s", "counted", "PH-M-004", g[0], g[1], "", "our listener, data/zcash-mainnet/lauscher-*/", "", kab, "no listener ran")
+row("GAP", "listener_gap_between_series", g[2], "s", "counted", "PH-M-005", g[0], g[1], "", "our listener, data/zcash-mainnet/lauscher-*/", "", kab, "no listener ran")
 # M5 vierte Probe
 m5 = z["m5_probe"]
 row("M5", "peers_below_min_protocol_listener_plus_30d" if m5["ist_30_tage"] else "peers_below_min_protocol_listener_latest_run",
