@@ -1,43 +1,31 @@
 {
-  "issue": "DEC 1 2026",
+  "issue": "DEC 2 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "about 4",
-  "value_label": "days until the next kaspa reward cut, around 5 dec, an estimate, the step is set by daa score",
-  "headline": "bitcoin waits *502 days*.\nkaspa cuts 16 times before then.",
+  "value": "5.66%",
+  "value_label": "of every kaspa in circulation sits in one address",
+  "headline": "*938 days* of supply\nin one address.",
   "panes": [
     {
-      "kind": "compare",
-      "title": "TIME TO THE NEXT REDUCTION",
-      "sub": "counted from 1 dec, in days",
-      "rows": [
-        {
-          "label": "kaspa",
-          "sub": "monthly",
-          "value": "4",
-          "pct": 0.7308585326769578,
-          "tone": "teal"
-        },
-        {
-          "label": "bitcoin",
-          "sub": "estimated",
-          "value": "502",
-          "pct": 100.0,
-          "tone": "grey"
-        }
-      ]
+      "kind": "dots",
+      "title": "EVERY 100 KAS IN CIRCULATION",
+      "sub": "one dot is 1% of the circulating supply",
+      "total": 100,
+      "lit": 5.661140698784079,
+      "tone": "teal",
+      "note": "*5.7 of every 100* sit in one address."
     },
     {
       "kind": "anchor",
-      "title": "WHAT CHANGES",
+      "title": "WHO IT IS",
       "lines": [
-        "daily emission drops from 1.68 million to *1.59 million KAS*. no vote, no announcement."
+        "one address. *what it does*, counted daily."
       ]
     }
   ],
   "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "the next kaspa reward cut lands in about 4 days, around 5 dec, an estimate, the step is set by daa score. bitcoin waits about 502 days for its next one, and kaspa cuts 16 more times before that date. daily emission drops from 1.68 million to 1.59 million KAS, the block reward from 1.9445 to 1.8354.",
-    "reply": "the countdown runs on kaspapulse.com/kaspa-halving.html. the kaspa date and the bitcoin date are both estimates, the kaspa step is set by daa score."
+    "x": "one address holds 5.66% of every kaspa in circulation, about 1.58B KAS. at the current emission rate the entire network needs 938 days to mine that much. it has never been named.",
+    "reply": "every move that wallet makes is on kaspapulse.com/entity-x.html. an address is not a person, one owner can hold many."
   }
 }
