@@ -1268,44 +1268,182 @@ def main():
 # zurueckschreiben" im Workflow findet danach nichts mehr und endet gruen.
 PUSH_WARTEN = (5, 10, 20, 40)          # sekunden vor dem 2. bis 5. versuch
 
+# BOT-IDENTITAET FUER JEDEN GIT-AUFRUF (Ben, 03.12.2026). Am 23.11. und 30.11.
+# trug nur der commit die Identitaet (-c user.name/-c user.email). Rueckte
+# main zwischen Commit und Push weiter, schrieb git pull --rebase den Commit
+# neu und brauchte einen Committer, den der Runner nicht hat ("empty ident
+# name"). Das Rebase blieb halb stehen, jeder weitere Versuch endete mit
+# "Please commit or stash them", die Woche fehlte in der history und das
+# Karussell am Montag 19:00 hatte keine Montagsausgabe (Bericht 03.12.2026).
+# Jetzt laeuft jeder git-Aufruf mit GIT_AUTHOR_* und GIT_COMMITTER_* im
+# Prozess, der Pull mit --autostash, und ein gescheiterter Pull raeumt mit
+# git rebase --abort auf, bevor der naechste Versuch kommt.
+BOT_NAME = "kaspa pulse bot"
+BOT_EMAIL = "actions@github.com"
 
-def _git(*args, lauf=None):
+
+def _git(*args, root=None):
     import subprocess
-    lauf = lauf or subprocess.run
-    r = lauf(["git", "-C", ROOT] + list(args), capture_output=True, text=True)
+    env = dict(os.environ, GIT_AUTHOR_NAME=BOT_NAME, GIT_AUTHOR_EMAIL=BOT_EMAIL,
+               GIT_COMMITTER_NAME=BOT_NAME, GIT_COMMITTER_EMAIL=BOT_EMAIL)
+    r = subprocess.run(["git", "-C", root or ROOT] + list(args),
+                       capture_output=True, text=True, env=env)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
-def history_sichern(week, lauf=None, warten=None):
+def _letzte(out):
+    return out.strip().splitlines()[-1] if out.strip() else "ohne ausgabe"
+
+
+def history_sichern(week, warten=None, root=None, pfad=None, nach_commit=None):
     """Commit und Push von data/weekly-history.json, bis zu fuenf Versuche.
     Gibt die Zahl der Versuche zurueck, sonst Stop mit klarer Meldung: der
-    Post ist dann schon draussen, nur die history fehlt."""
+    Post ist dann schon draussen, nur die history fehlt. root, pfad und
+    nach_commit sind fuer den Selbsttest mit einem Wegwerf-Repo."""
     warten = warten if warten is not None else time.sleep
-    rel = os.path.relpath(HISTORY_PATH, ROOT)
-    rc, _ = _git("diff", "--quiet", "--", rel, lauf=lauf)
+    root = root or ROOT
+    rel = os.path.relpath(pfad or HISTORY_PATH, root)
+    rc, _ = _git("diff", "--quiet", "--", rel, root=root)
     if rc == 0:
         print("history ohne aenderung, nichts zu pushen")
         return 0
-    _git("add", rel, lauf=lauf)
-    rc, out = _git("-c", "user.name=kaspa pulse bot", "-c", "user.email=actions@github.com",
-                   "commit", "-m", "weekly numbers, woche %s fortgeschrieben" % week, lauf=lauf)
+    _git("add", rel, root=root)
+    rc, out = _git("commit", "-m", "weekly numbers, woche %s fortgeschrieben" % week, "--", rel,
+                   root=root)
     if rc != 0:
         raise Stop("history nicht committet, der post ist raus. %s" % out.strip()[-200:])
+    if nach_commit:
+        nach_commit()
     letzter = ""
     for n in range(len(PUSH_WARTEN) + 1):
         if n:
             warten(PUSH_WARTEN[n - 1])
-        rc, out = _git("pull", "--rebase", "origin", "main", lauf=lauf)
-        if rc == 0:
-            rc, out = _git("push", "origin", "HEAD:main", lauf=lauf)
+        rc, out = _git("pull", "--rebase", "--autostash", "origin", "main", root=root)
+        if rc != 0:
+            # ein halbes Rebase blockiert sonst jeden weiteren Versuch
+            _git("rebase", "--abort", root=root)
+        else:
+            rc, out = _git("push", "origin", "HEAD:main", root=root)
             if rc == 0:
                 print("history gepusht, versuch %d" % (n + 1))
                 return n + 1
-        letzter = out.strip().splitlines()[-1] if out.strip() else "ohne ausgabe"
+        letzter = _letzte(out)
         print("history push versuch %d abgelehnt, %s" % (n + 1, letzter))
     raise Stop("history nach %d versuchen nicht gepusht, der post ist raus. woche %s fehlt in "
-               "data/weekly-history.json, das karussell am samstag hat dann keine montagsausgabe. "
+               "data/weekly-history.json, das karussell am montag hat dann keine montagsausgabe. "
                "zuletzt %s" % (len(PUSH_WARTEN) + 1, week, letzter))
+
+
+def history_repo_tests(tmp):
+    """Selbsttest von history_sichern gegen echte git-Repos in tmp. Gibt
+    (name, ok, meldung) zurueck. Die Umgebung wird danach wiederhergestellt."""
+    import contextlib
+    import io
+    import subprocess
+    erg = []
+    alt = dict(os.environ)
+    basis = os.path.join(tmp, "gitprobe")
+    os.makedirs(basis, exist_ok=True)
+    os.environ.update(HOME=basis, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    for k in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME",
+              "GIT_COMMITTER_EMAIL", "EMAIL", "GIT_DIR", "GIT_WORK_TREE"):
+        os.environ.pop(k, None)
+    fremd = ["-c", "user.name=anderer bot", "-c", "user.email=bot@example.invalid"]
+
+    def g(cwd, *args):
+        return subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True)
+
+    def schreibe(pfad, text):
+        with open(pfad, "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    def aufbau(fall):
+        d = os.path.join(basis, fall)
+        origin, a, b = (os.path.join(d, x) for x in ("origin.git", "a", "b"))
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", origin], capture_output=True)
+        subprocess.run(["git", "clone", "-q", origin, a], capture_output=True)
+        os.makedirs(os.path.join(a, "data"))
+        schreibe(os.path.join(a, "data", "weekly-history.json"), "[]\n")
+        schreibe(os.path.join(a, "index.html"), "alt\n")
+        g(a, "add", ".")
+        g(a, *fremd, "commit", "-qm", "start")
+        g(a, "push", "-q", "origin", "HEAD:main")
+        subprocess.run(["git", "clone", "-q", origin, b], capture_output=True)
+        g(a, "config", "user.useConfigOnly", "true")
+        return origin, a, b
+
+    def anderer_bot(b, datei, text):
+        def schieben():
+            schreibe(os.path.join(b, datei), text)
+            g(b, "add", ".")
+            g(b, *fremd, "commit", "-qm", "anderer bot")
+            g(b, "push", "-q", "origin", "HEAD:main")
+        return schieben
+
+    def halbes_rebase(a):
+        gd = os.path.join(a, ".git")
+        return os.path.isdir(os.path.join(gd, "rebase-merge")) or os.path.isdir(os.path.join(gd, "rebase-apply"))
+
+    try:
+        # a) main rueckt weiter, dazu eine andere geaenderte Datei im Baum
+        origin, a, b = aufbau("weiter")
+        hp = os.path.join(a, "data", "weekly-history.json")
+        schreibe(hp, '[{"week": "2026-12-07"}]\n')
+        schreibe(os.path.join(a, "index.html"), "neu, nicht committet\n")
+        pausen = []
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                n = history_sichern("2026-12-07", warten=pausen.append, root=a, pfad=hp,
+                                    nach_commit=anderer_bot(b, "uhrwerk.txt", "x\n"))
+        except Stop as exc:
+            n = "Stop: %s" % str(exc)[-90:]
+        log = g(origin, "log", "--format=%s|%cn", "main").stdout.splitlines()
+        stand = g(origin, "show", "main:data/weekly-history.json").stdout
+        erg.append(("main rueckt zwischen commit und push weiter, push klappt im 1. versuch",
+                    n == 1 and pausen == [], (n, pausen)))
+        erg.append(("auf main liegen der fremde commit und die history, committer ist der bot",
+                    len(log) == 3 and log[0] == "weekly numbers, woche 2026-12-07 fortgeschrieben|"
+                    + BOT_NAME and log[1].startswith("anderer bot") and "2026-12-07" in stand, log))
+        erg.append(("autostash laesst die andere aenderung im baum stehen",
+                    open(os.path.join(a, "index.html"), encoding="utf-8").read() == "neu, nicht committet\n"
+                    and g(a, "status", "--porcelain").stdout.strip() == "M index.html"
+                    and not halbes_rebase(a), g(a, "status", "--porcelain").stdout))
+
+        # b) konflikt in der history selbst: fuenf versuche, kein halbes rebase
+        origin, a, b = aufbau("konflikt")
+        hp = os.path.join(a, "data", "weekly-history.json")
+        schreibe(hp, '[{"week": "a"}]\n')
+        pausen = []
+        puffer = io.StringIO()
+        meldung = ""
+        try:
+            with contextlib.redirect_stdout(puffer):
+                history_sichern("2026-12-07", warten=pausen.append, root=a, pfad=hp,
+                                nach_commit=anderer_bot(b, "data/weekly-history.json", '[{"week": "b"}]\n'))
+        except Stop as exc:
+            meldung = str(exc)
+        versuche = [z for z in puffer.getvalue().splitlines() if z.startswith("history push versuch")]
+        erg.append(("konflikt in der history meldet klar, post ist raus, history fehlt",
+                    "nicht gepusht" in meldung and "post ist raus" in meldung
+                    and pausen == list(PUSH_WARTEN) and len(versuche) == 5, meldung[:120]))
+        erg.append(("nach rebase --abort kein halbes rebase, kein \"commit or stash\"",
+                    not halbes_rebase(a) and not any("commit or stash" in z for z in versuche)
+                    and g(a, "status", "--porcelain").stdout.strip() == "", versuche[-1:]))
+
+        # c) nichts geaendert, nichts gepusht
+        origin, a, b = aufbau("leer")
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                n = history_sichern("2026-12-07", warten=pausen.append, root=a,
+                                    pfad=os.path.join(a, "data", "weekly-history.json"))
+        except Stop as exc:
+            n = "Stop: %s" % str(exc)[-90:]
+        erg.append(("ohne aenderung kein commit und kein push",
+                    n == 0 and len(g(origin, "log", "--format=%s", "main").stdout.splitlines()) == 1, n))
+    finally:
+        os.environ.clear()
+        os.environ.update(alt)
+    return erg
 
 
 # ---------------------------------------------------------------- selftest --
@@ -1985,41 +2123,12 @@ def run_selftest():
     ok("ops ohne logdatei stuerzt nicht ab", r2 == 0)
     ok("die ABBRUCH-zeile des ops-tests bleibt im puffer, nicht im log", "ABBRUCH" in puffer.getvalue())
 
-    # 19 history sofort sichern, der fall vom 9.11. und 16.11.2026
-    class Erg:
-        def __init__(self, rc, out=""):
-            self.returncode, self.stdout, self.stderr = rc, out, ""
-
-    def git_falsch(antworten):
-        rufe = []
-
-        def lauf(cmd, capture_output=True, text=True):
-            arg = cmd[3:]
-            rufe.append(arg)
-            if arg[:1] == ["diff"]:
-                return Erg(1)
-            if arg[:1] == ["push"]:
-                return antworten.pop(0)
-            return Erg(0)
-        return lauf, rufe
-    pausen = []
-    lauf, rufe = git_falsch([Erg(1, " ! [remote rejected] main -> main (cannot lock ref 'refs/heads/main')"),
-                             Erg(0)])
-    with contextlib.redirect_stdout(io.StringIO()):
-        n = history_sichern("2026-11-16", lauf=lauf, warten=pausen.append)
-    ok("push abgelehnt wie am 9.11., zweiter versuch klappt", n == 2 and pausen == [5]
-       and sum(1 for r in rufe if r[:1] == ["push"]) == 2
-       and sum(1 for r in rufe if r[:1] == ["pull"]) == 2, (n, pausen))
-    pausen.clear()
-    lauf, rufe = git_falsch([Erg(1, " ! [rejected] main -> main (fetch first)")] * 5)
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            history_sichern("2026-11-16", lauf=lauf, warten=pausen.append)
-        ok("fuenfmal abgelehnt meldet klar", False)
-    except Stop as exc:
-        ok("fuenfmal abgelehnt meldet klar, post ist raus, history fehlt",
-           "nicht gepusht" in str(exc) and "post ist raus" in str(exc) and pausen == [5, 10, 20, 40],
-           str(exc)[:120])
+    # 19 history sofort sichern, mit einem echten Wegwerf-Repo, ohne
+    # git-Attrappe (Ben, 03.12.2026). Nachgestellt wird der Runner: keine
+    # globale git-Identitaet, keine geratene (user.useConfigOnly), und main
+    # rueckt zwischen Commit und Push weiter, wie am 23.11. und 30.11.
+    for name, ok_, msg in history_repo_tests(tmp):
+        ok(name, ok_, msg)
     ok("die abbruchzeile des pushs geht an ops", ops_zeile(
         "selbsttest ok\ngepostet\nhistory fortgeschrieben, 13 wochen\nABBRUCH history nach 5 versuchen "
         "nicht gepusht, der post ist raus\n").startswith("ABBRUCH history nach 5 versuchen"))
