@@ -1,32 +1,44 @@
 {
-  "issue": "DEC 3 2026",
+  "issue": "DEC 4 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "96.99%",
-  "value_label": "of every KAS that will ever exist is already mined",
-  "headline": "the supply story is *almost over*.",
+  "value": "529",
+  "value_label": "covenant transactions on kaspa layer 1 on 2 dec",
+  "headline": "*529 covenant transactions*\nin one day.",
   "panes": [
     {
-      "kind": "dots",
-      "title": "EVERY KAS THAT WILL EVER EXIST",
-      "sub": "one dot is 1% of the maximum",
-      "total": 100,
-      "lit": 96.99410803224532,
-      "tone": "teal",
-      "note": "*96.99%* mined, 3.01% still to come."
+      "kind": "compare",
+      "title": "COVENANT TRANSACTIONS PER DAY",
+      "sub": "source kaspalytics, full utc days",
+      "rows": [
+        {
+          "label": "2 dec",
+          "sub": "",
+          "value": "529",
+          "pct": 71.58322056833559,
+          "tone": "red"
+        },
+        {
+          "label": "25 nov",
+          "sub": "",
+          "value": "739",
+          "pct": 100.0,
+          "tone": "grey"
+        }
+      ]
     },
     {
       "kind": "anchor",
-      "title": "WHAT IS LEFT",
+      "title": "WHAT THE NUMBER IS",
       "lines": [
-        "*862,812,301 KAS* are still to come.",
-        "99% is reached in may 2028."
+        "transactions that use a covenant output.",
+        "*read* from kaspalytics, both days."
       ]
     }
   ],
-  "sources": "api.kaspa.org",
+  "sources": "kaspalytics.com",
   "site": "kaspapulse.com",
   "post": {
-    "x": "96.99% of every KAS that will ever exist is already mined. 862,812,301 KAS are still to come, and 99% is reached in may 2028 at the current schedule. what comes after keeps halving every twelve months.",
-    "reply": "the full emission schedule is on kaspapulse.com/kaspa-halving.html. the remaining amount shrinks and never quite reaches the maximum."
+    "x": "529 covenant transactions on kaspa layer 1 on 2 dec, against 739 on 25 nov, source kaspalytics. covenants are the layer 1 rules that let an output say how it may be spent.",
+    "reply": "the daily covenant count is on kaspapulse.com."
   }
 }
