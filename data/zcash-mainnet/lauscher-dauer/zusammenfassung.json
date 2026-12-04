@@ -2,18 +2,18 @@
   "art": "ein Zuhoerer, kein eigener Knoten",
   "fenster_utc": [
     "2026-11-12T21:36:48Z",
-    "2026-12-04T14:44:07Z"
+    "2026-12-04T20:06:27Z"
   ],
   "erste_ankuendigung_utc": "2026-11-12 21:37:14",
-  "letzte_ankuendigung_utc": "2026-12-04 14:44:09",
-  "abgedeckt_min": 31266.9,
+  "letzte_ankuendigung_utc": "2026-12-04 20:05:35",
+  "abgedeckt_min": 31588.4,
   "peers_je_software": {
-    "zakura": 1195,
-    "zebra": 2198
+    "zakura": 1209,
+    "zebra": 2221
   },
   "ankuendigungen_je_software": {
-    "zakura": 528901,
-    "zebra": 155073
+    "zakura": 531815,
+    "zebra": 156236
   },
   "peer_software": [
     "/Zakura:1.7.0/",
@@ -42,8 +42,8 @@
     "/Zebra:7.2.0-beta.3/",
     "/Zebra:7.2.0/"
   ],
-  "kettenbloecke_im_fenster": 75051,
-  "davon_angekuendigt_gesehen": 75041,
+  "kettenbloecke_im_fenster": 75807,
+  "davon_angekuendigt_gesehen": 75796,
   "abgehaengt_anzahl": 288,
   "abgehaengt_ohne_kopf": 24,
   "phasen": {
@@ -56,10 +56,10 @@
       "anteil_abgehaengt_prozent": null
     },
     "ab_nu7": {
-      "kettenbloecke_im_fenster": 75051,
-      "davon_angekuendigt_gesehen": 75041,
+      "kettenbloecke_im_fenster": 75807,
+      "davon_angekuendigt_gesehen": 75796,
       "abgehaengt": 288,
-      "anteil_abgehaengt_prozent": 0.382
+      "anteil_abgehaengt_prozent": 0.379
     },
     "ab_nu7_je_6h": []
   },
@@ -645,6 +645,12 @@
       "ende_utc": "2026-12-04T14:44:07Z",
       "geplantes_ende_utc": "2026-12-04T14:44:07Z",
       "protokoll": 170190
+    },
+    {
+      "start_utc": "2026-12-04T14:36:27Z",
+      "ende_utc": "2026-12-04T20:06:27Z",
+      "geplantes_ende_utc": "2026-12-04T20:06:27Z",
+      "protokoll": 170190
     }
   ],
   "zweige": 264,
@@ -920,28 +926,28 @@
     }
   ],
   "zakura_minus_zebra_ms": {
-    "bloecke": 64515,
+    "bloecke": 65154,
     "median": -73.0,
-    "p10": -2316.2,
-    "p90": 20.0,
-    "zakura_zuerst": 54888
+    "p10": -2275.0,
+    "p90": 21.0,
+    "zakura_zuerst": 55374
   },
   "streuung_alle_peers_ms": {
-    "bloecke": 74774,
-    "median": 923.0,
-    "p90": 49345.6,
+    "bloecke": 75529,
+    "median": 920.0,
+    "p90": 49043.8,
     "max": 346735
   },
   "erste_ankunft_minus_zeitstempel_s": {
     "median": 10.6,
-    "p90": 31.0
+    "p90": 30.9
   },
   "zuhoerer_meta": {
     "art": "ein Zuhoerer (kein eigener Knoten), Verbindungen zu Mainnet-Knoten aus den DNS-Seeds",
     "netz": "mainnet",
     "protokoll": 170190,
     "start_utc": "2026-11-12T21:36:48Z",
-    "ende_utc": "2026-12-04T14:44:07Z",
+    "ende_utc": "2026-12-04T20:06:27Z",
     "geplantes_ende_utc": "2026-11-13T03:06:48Z",
     "dauer_min": 330.0,
     "ziel_verbindungen_je_software": 8,
@@ -23438,6 +23444,255 @@
       "software": "/Zakura:1.9.0-modified/",
       "verbunden_utc": "2026-12-04T14:19:42Z",
       "getrennt_utc": "2026-12-04T14:19:42Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-1",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T14:36:43Z",
+      "ankuendigungen": 281
+    },
+    {
+      "peer": "s98/zakura-1",
+      "software": "/Zakura:1.9.0-modified/",
+      "verbunden_utc": "2026-12-04T14:36:47Z",
+      "ankuendigungen": 779
+    },
+    {
+      "peer": "s98/zebra-2",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T14:36:47Z",
+      "ankuendigungen": 270
+    },
+    {
+      "peer": "s98/zakura-2",
+      "software": "/Zakura:1.9.0/",
+      "verbunden_utc": "2026-12-04T14:36:47Z",
+      "getrennt_utc": "2026-12-04T20:06:28Z",
+      "ankuendigungen": 779
+    },
+    {
+      "peer": "s98/zebra-3",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T14:36:49Z",
+      "ankuendigungen": 262
+    },
+    {
+      "peer": "s98/zakura-3",
+      "software": "/Zakura:1.9.0-modified/",
+      "verbunden_utc": "2026-12-04T15:07:06Z",
+      "ankuendigungen": 705
+    },
+    {
+      "peer": "s98/zakura-4",
+      "software": "/Zakura:1.9.0/",
+      "verbunden_utc": "2026-12-04T15:07:19Z",
+      "getrennt_utc": "2026-12-04T15:07:19Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-4",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T15:07:19Z",
+      "getrennt_utc": "2026-12-04T15:07:19Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-5",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T15:07:21Z",
+      "getrennt_utc": "2026-12-04T15:07:21Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-6",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T15:07:24Z",
+      "getrennt_utc": "2026-12-04T15:07:24Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-7",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T15:37:43Z",
+      "getrennt_utc": "2026-12-04T15:37:43Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-8",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T15:37:44Z",
+      "ankuendigungen": 226
+    },
+    {
+      "peer": "s98/zakura-5",
+      "software": "/Zakura:1.9.0-modified/",
+      "verbunden_utc": "2026-12-04T15:37:45Z",
+      "ankuendigungen": 633
+    },
+    {
+      "peer": "s98/zebra-9",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T16:08:06Z",
+      "getrennt_utc": "2026-12-04T16:08:06Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zakura-6",
+      "software": "/Zakura:1.9.0-modified/",
+      "verbunden_utc": "2026-12-04T16:38:25Z",
+      "getrennt_utc": "2026-12-04T16:38:25Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zakura-7",
+      "software": "/Zakura:1.9.0-modified/",
+      "verbunden_utc": "2026-12-04T17:08:51Z",
+      "getrennt_utc": "2026-12-04T17:08:51Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zakura-8",
+      "software": "/Zakura:1.9.0/",
+      "verbunden_utc": "2026-12-04T17:08:51Z",
+      "getrennt_utc": "2026-12-04T17:08:51Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-10",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T17:08:56Z",
+      "getrennt_utc": "2026-12-04T17:08:56Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-11",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T17:08:57Z",
+      "getrennt_utc": "2026-12-04T17:08:57Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zakura-9",
+      "software": "/Zakura:1.9.0/",
+      "verbunden_utc": "2026-12-04T17:39:13Z",
+      "getrennt_utc": "2026-12-04T17:48:31Z",
+      "ankuendigungen": 18
+    },
+    {
+      "peer": "s98/zebra-12",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T17:39:20Z",
+      "getrennt_utc": "2026-12-04T17:39:20Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-13",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T18:09:37Z",
+      "getrennt_utc": "2026-12-04T18:09:37Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-14",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T18:09:40Z",
+      "getrennt_utc": "2026-12-04T18:09:40Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zakura-10",
+      "software": "/Zakura:1.9.0-modified/",
+      "verbunden_utc": "2026-12-04T18:09:41Z",
+      "getrennt_utc": "2026-12-04T18:09:41Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zakura-11",
+      "software": "/Zakura:1.9.0/",
+      "verbunden_utc": "2026-12-04T18:09:44Z",
+      "getrennt_utc": "2026-12-04T18:09:44Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-15",
+      "software": "/Zebra:7.1.0/",
+      "verbunden_utc": "2026-12-04T18:40:03Z",
+      "ankuendigungen": 62
+    },
+    {
+      "peer": "s98/zebra-16",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T18:40:05Z",
+      "getrennt_utc": "2026-12-04T18:40:05Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-17",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T18:40:08Z",
+      "getrennt_utc": "2026-12-04T18:40:09Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-18",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T19:10:27Z",
+      "getrennt_utc": "2026-12-04T19:10:27Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-19",
+      "software": "/Zebra:7.0.0/",
+      "verbunden_utc": "2026-12-04T19:10:27Z",
+      "ankuendigungen": 41
+    },
+    {
+      "peer": "s98/zakura-12",
+      "software": "/Zakura:1.9.0/",
+      "verbunden_utc": "2026-12-04T19:10:28Z",
+      "getrennt_utc": "2026-12-04T19:10:28Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-20",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T19:10:34Z",
+      "getrennt_utc": "2026-12-04T19:10:34Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zakura-13",
+      "software": "/Zakura:1.9.0-modified/",
+      "verbunden_utc": "2026-12-04T19:10:37Z",
+      "getrennt_utc": "2026-12-04T19:10:37Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-21",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T19:40:56Z",
+      "getrennt_utc": "2026-12-04T19:40:56Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-22",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T19:40:59Z",
+      "getrennt_utc": "2026-12-04T19:40:59Z",
+      "ankuendigungen": 0
+    },
+    {
+      "peer": "s98/zebra-23",
+      "software": "/Zebra:7.2.0/",
+      "verbunden_utc": "2026-12-04T19:41:02Z",
+      "ankuendigungen": 21
+    },
+    {
+      "peer": "s98/zakura-14",
+      "software": "/Zakura:1.9.0/",
+      "verbunden_utc": "2026-12-04T19:41:03Z",
+      "getrennt_utc": "2026-12-04T19:41:03Z",
       "ankuendigungen": 0
     }
   ]
