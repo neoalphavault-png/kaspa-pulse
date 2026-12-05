@@ -1,10 +1,10 @@
 {
   "quelle": "BCH-Chipnet P2P (getheaders), Peers aus BCHN chainparams (CChipNetParams)",
-  "abruf_utc": "2026-11-27T05:32:00Z",
+  "abruf_utc": "2026-12-05T05:31:42Z",
   "start_checkpoint": 313653,
   "erste_hoehe": 313654,
-  "spitze_hoehe": 349139,
-  "spitze_hash": "00000000baa8dc8f971f9076eb97809850677302b1a92553e12f3e14f31ed97d",
+  "spitze_hoehe": 361054,
+  "spitze_hash": "000000000006086d78c29f8d16caad6fc62e6783a789a69332c6a71efb9fa82a",
   "fixpunkte": {
     "bchn_checkpoints": [
       313653,
@@ -15,32 +15,33 @@
   "checkpoints_geprueft": 1,
   "peer_software": [
     "/Bitcoin Cash Node:29.2.1/",
+    "/Bitcoin Cash Node:29.2.1",
     "/Vcash:0.1/",
-    "/Rapids:2026-11.2ee3a33a/"
+    "/Knuth:1.9.0/"
   ],
-  "peer_fehler": 2,
-  "zielhoehe_gemeldet": 349139,
+  "peer_fehler": 0,
+  "zielhoehe_gemeldet": 361054,
   "zielhoehe_aus_chipnet_peers": 4,
-  "proben_tempnet_oder_ohne_antwort": 3,
+  "proben_tempnet_oder_ohne_antwort": 0,
   "abzweige_verworfen": [],
   "gegenproben": [
+    {
+      "agent": "/Bitcoin Cash Node:29.2.1",
+      "verglichen": 500,
+      "gleich": 500,
+      "spitze_peer": 361054
+    },
     {
       "agent": "/Vcash:0.1/",
       "verglichen": 500,
       "gleich": 500,
-      "spitze_peer": 349139
+      "spitze_peer": 361054
     },
     {
-      "agent": "/Bitcoin Cash Node:29.2.1/",
+      "agent": "/Knuth:1.9.0/",
       "verglichen": 500,
       "gleich": 500,
-      "spitze_peer": 349139
-    },
-    {
-      "agent": "/Rapids:2026-11.2ee3a33a/",
-      "verglichen": 500,
-      "gleich": 500,
-      "spitze_peer": 349139
+      "spitze_peer": 361054
     }
   ],
   "gegenproben_ohne_antwort": [],
