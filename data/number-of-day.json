@@ -1,44 +1,44 @@
 {
-  "issue": "DEC 4 2026",
+  "issue": "DEC 5 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "529",
-  "value_label": "covenant transactions on kaspa layer 1 on 2 dec",
-  "headline": "*529 covenant transactions*\nin one day.",
+  "value": "5.61%",
+  "value_label": "kaspa block reward, fell on 5 dec",
+  "headline": "*twelve cuts a year*,\nnot one every four.",
   "panes": [
     {
       "kind": "compare",
-      "title": "COVENANT TRANSACTIONS PER DAY",
-      "sub": "source kaspalytics, full utc days",
+      "title": "SIZE OF ONE CUT",
+      "sub": "how much new supply disappears at once",
       "rows": [
         {
-          "label": "2 dec",
-          "sub": "",
-          "value": "529",
-          "pct": 71.58322056833559,
-          "tone": "red"
+          "label": "kaspa",
+          "sub": "every month",
+          "value": "5.61%",
+          "pct": 11.225137463661294,
+          "tone": "teal"
         },
         {
-          "label": "25 nov",
-          "sub": "",
-          "value": "739",
-          "pct": 100.0,
+          "label": "bitcoin",
+          "sub": "every four years",
+          "value": "50%",
+          "pct": 100,
           "tone": "grey"
         }
       ]
     },
     {
       "kind": "anchor",
-      "title": "WHAT THE NUMBER IS",
+      "title": "WHAT THAT MEANS",
       "lines": [
-        "transactions that use a covenant output.",
-        "*read* from kaspalytics, both days."
+        "twelve small steps, the *same 50%*.",
+        "*94,296 fewer KAS* minted every day from this cut on."
       ]
     }
   ],
-  "sources": "kaspalytics.com",
+  "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "529 covenant transactions on kaspa layer 1 on 2 dec, against 739 on 25 nov, source kaspalytics. covenants are the layer 1 rules that let an output say how it may be spent.",
-    "reply": "the daily covenant count is on kaspapulse.com."
+    "x": "the kaspa block reward fell 5.61% on 5 dec. bitcoin does 50% once every four years. kaspa does one small step every month, and twelve of them land on the same 50%. the network mints 94,296 fewer KAS per day than before the cut, emission went from 1.68 million to 1.59 million.",
+    "reply": "the emission numbers are on kaspapulse.com/kaspa-halving.html. the exact minute drifts, the cut lands on a block score, not a clock."
   }
 }
