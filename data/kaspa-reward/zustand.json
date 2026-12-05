@@ -156,5 +156,33 @@
     "kette_bis_sink": false
    }
   }
- ]
+ ],
+ "ergebnis": {
+  "zeit_utc": "2026-12-05T00:32:31Z",
+  "daa": 610101003,
+  "hash": "6da4e1e2a938b8f34e7c728844f1b54e4823db5c45e720c46721692e99fd2ad6",
+  "gezaehlt_utc": "2026-12-05T13:12:51Z",
+  "wertung": [
+   {
+    "stufe": "14d",
+    "status": "outside",
+    "abweichung_s": 998
+   },
+   {
+    "stufe": "7d",
+    "status": "in 80 % band",
+    "abweichung_s": 63
+   },
+   {
+    "stufe": "2d",
+    "status": "in 80 % band",
+    "abweichung_s": -150
+   },
+   {
+    "stufe": "24h",
+    "status": "outside",
+    "abweichung_s": -471
+   }
+  ]
+ }
 }
