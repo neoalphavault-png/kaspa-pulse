@@ -43,9 +43,17 @@ for s, name in (("nu7", "series_nu7"), ("dauer", "series_continuous")):
     row("M3", "%s_max_depth" % name, w["max_depth"], "blocks", "counted", "PH-M-005", wf, wt, "", src, c, kab, note)
 g = z["luecke_zwischen_serien"]
 row("GAP", "listener_gap_between_series", g[2], "s", "counted", "PH-M-005", g[0], g[1], "", "our listener, data/zcash-mainnet/lauscher-*/", "", kab, "no listener ran")
+ge = z.get("luecke_am_ende")
+if ge:
+    row("GAP", "listener_gap_end_of_window", ge[2], "s", "counted", "PH-M-005", ge[0], ge[1], "", "our listener, data/zcash-mainnet/lauscher-dauer/", "", kab,
+        "no listener data from the end of run s99 to the end of the window; the next run was cancelled before it saved its data")
 # M5 vierte Probe
 m5 = z["m5_probe"]
-row("M5", "peers_below_min_protocol_listener_plus_30d" if m5["ist_30_tage"] else "peers_below_min_protocol_listener_latest_run",
+if m5.get("keine_probe"):
+    row("M5", "peers_below_min_protocol_listener_plus_30d", "missing", "%", "counted", "PH-M-003", m5["fenster"][0], m5["fenster"][1], 0,
+        "our listener, data/zcash-mainnet/lauscher-dauer/", "", kab, "no listener ran in the hour around activation plus 30 days")
+elif True:
+  row("M5", "peers_below_min_protocol_listener_plus_30d" if m5["ist_30_tage"] else "peers_below_min_protocol_listener_latest_run",
     round(100.0 * m5["unter_min"] / m5["peers"], 1), "%", "counted", "PH-M-003", m5["lauf_start"], m5["lauf_ende"], m5["peers"],
     "our listener, data/zcash-mainnet/lauscher-dauer/", zu["dauer"]["commit"].split()[0], kab,
     "handshakes of our listener, minimum protocol 170190, versions %s" % m5["versionen"])
@@ -69,6 +77,6 @@ d = {"id": "PH-UR-2026-002", "follow_up_of": "PH-UR-2026-001", "draft": entwurf,
      "listener": {s: {"window": zu[s]["fenster"], "runs": zu[s]["laeufe"], "commit": zu[s]["commit"].split()[0], "gaps": zu[s]["luecken"],
                       "before": zu[s]["w"]["phases"]["before"], "after": zu[s]["w"]["phases"]["from"], "without_header": zu[s]["w"]["stale_without_header"],
                       "branches": zu[s]["w"]["branches"], "max_depth": zu[s]["w"]["max_depth"]} for s in ("nu7", "dauer")},
-     "listener_gap": g, "m5": m5, "csv_rows": len(rows)}
+     "listener_gap": g, "listener_gap_end": ge, "m5": m5, "csv_rows": len(rows)}
 json.dump(d, open(site + "/data/followup/zcash-nu7-30-days.json", "w"), indent=1, ensure_ascii=False); open(site + "/data/followup/zcash-nu7-30-days.json", "a").write("\n")
 print(len(rows), "zeilen")

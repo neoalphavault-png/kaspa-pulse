@@ -28,13 +28,16 @@ for s, name in (("nu7", "series-first"), ("dauer", "series-continuous")):
     o = {k: wv[k] for k in keep if k in wv}
     o["runs"] = S["laeufe"]; o["gaps_inside_series"] = S["luecken"]
     json.dump(o, open(os.path.join(D, "listener", name + ".json"), "w"), indent=1); open(os.path.join(D, "listener", name + ".json"), "a").write("\n")
-json.dump({"gap_between_series_utc": z["luecke_zwischen_serien"][:2], "seconds": z["luecke_zwischen_serien"][2]},
+json.dump({"gap_between_series_utc": z["luecke_zwischen_serien"][:2], "seconds": z["luecke_zwischen_serien"][2],
+           "gap_end_of_window_utc": (z.get("luecke_am_ende") or [None, None])[:2], "gap_end_seconds": (z.get("luecke_am_ende") or [None, None, None])[2]},
           open(os.path.join(D, "listener", "gap.json"), "w"), indent=1)
 json.dump(z["m5_probe"], open(os.path.join(D, "listener", "probe-plus-30d.json"), "w"), indent=1)
 json.dump(z["warten"], open(os.path.join(D, "waits.json"), "w"), indent=1)
 wait_satz = ("The waits come from `python3 tools/conf_wait.py --heads data/zcash-mainnet-nu7-30d/heads.csv.gz --target 25 --k 1 3 6 130 "
              "--from-height %d --to-height %d`, and before activation from the same command with `--target 75 --from-height %d --to-height %d`."
              % (fn[0], fn[1], fv[0], fv[1]))
+probe_text = ("no probe: no listener ran in the hour around activation plus 30 days (PH-M-003)" if z["m5_probe"].get("keine_probe")
+              else "protocol versions at the handshakes in the hour around activation plus 30 days (PH-M-003)")
 readme = f"""# Zcash mainnet, NU7 after 30 days (PH-UR-2026-002)
 
 Inputs of the follow-up report PH-UR-2026-002 to PH-UR-2026-001. It uses the definitions of specification v1.0 over 30 times 24 hours on each side of the header time of the activation block 3,543,405 (6 November 2026, 02:34:02 UTC). The windows are set in `config.json` with `window_h`.
@@ -46,13 +49,12 @@ Inputs of the follow-up report PH-UR-2026-002 to PH-UR-2026-001. It uses the def
 | `expected/{stem}.sha256` | sha256 of the report CSV and the uncertainty CSV that `report_v1.py` writes from these inputs |
 | `waits.json` | waits for 1, 3, 6 and 130 confirmations before and after, counted and computed, from `tools/conf_wait.py` |
 | `listener/series-first.json`, `listener/series-continuous.json` | counts of our two listener series (PH-M-005), from `listener/evaluate_zcash.py` |
-| `listener/gap.json` | the time between the two series, when no listener ran |
-| `listener/probe-plus-30d.json` | protocol versions at the handshakes in the hour around activation plus 30 days (PH-M-003) |
+| `listener/gap.json` | the times without listener data, between the two series and at the end of the window |
+| `listener/probe-plus-30d.json` | {probe_text} |
 
-Reproduce the report values in three commands
+Reproduce the report values in a checkout of this repository
 
 ```
-git clone https://github.com/pulsehawk/methods && cd methods
 python3 upgrade_report/report_v1.py --config data/zcash-mainnet-nu7-30d/config.json --heads data/zcash-mainnet-nu7-30d/heads.csv.gz --out out
 cd out && sha256sum -c ../data/zcash-mainnet-nu7-30d/expected/{stem}.sha256
 ```

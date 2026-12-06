@@ -69,6 +69,9 @@ def kurz(s):
     return {x: s[x] for x in ("datei", "commit", "laeufe", "erster", "letzter", "fenster", "luecken")} | {"keys": k}
 out["zuhoerer"] = {"nu7": kurz(s_nu7) | {"w": {k: v for k, v in s_nu7["auswertung"].items() if not isinstance(v, list) or len(v) < 50}},
                    "dauer": kurz(s_dauer) | {"w": {k: v for k, v in s_dauer["auswertung"].items() if not isinstance(v, list) or len(v) < 50}}}
+ende_fenster = t_act + TAGE * 86400
+out["luecke_am_ende"] = ([s_dauer["fenster"][1], iso(min(ende_fenster, abruf)), round(min(ende_fenster, abruf) - ts(s_dauer["fenster"][1]))]
+                         if ts(s_dauer["fenster"][1]) < min(ende_fenster, abruf) - 600 else None)
 out["luecke_zwischen_serien"] = [s_nu7["fenster"][1], s_dauer["fenster"][0], round(ts(s_dauer["fenster"][0]) - ts(s_nu7["fenster"][1]))]
 # --- M5, vierte Probe (Ben 2.12.2026): nur Handschlaege in der Stunde um t_act + 30 d, also +-30 min,
 # ueber alle Laeufe der Serie dauer. Solange die Stunde nicht vorbei ist (Entwurf), der letzte Lauf.
@@ -76,7 +79,12 @@ ziel = t_act + TAGE * 86400
 von_s, bis_s = ziel - 1800, ziel + 1800
 hs = [p for mj in s_dauer["metas"] for p in mj["peers"] if p.get("verbunden_utc") and von_s <= ts(p["verbunden_utc"]) <= bis_s]
 fertig = any(ts(mj["ende_utc"]) >= bis_s for mj in s_dauer["metas"])
-if fertig and hs:
+abruf_t = ts(km["abruf_utc"])
+if not hs and abruf_t > bis_s:
+    # die Stunde ist vorbei und kein Handschlag liegt darin: keine Probe (der Zuhoerer lief nicht)
+    out["m5_probe"] = {"ist_30_tage": True, "keine_probe": True, "fenster": [iso(von_s), iso(bis_s)], "peers": 0, "unter_min": 0,
+                       "ohne_version": 0, "versionen": [], "lauf_start": iso(von_s), "lauf_ende": iso(bis_s)}
+elif fertig and hs:
     v = [p.get("version") for p in hs]
     out["m5_probe"] = {"ist_30_tage": True, "fenster": [iso(von_s), iso(bis_s)], "peers": len(v),
                        "unter_min": sum(1 for x in v if x is not None and x < MIN_PROT), "ohne_version": sum(1 for x in v if x is None),
