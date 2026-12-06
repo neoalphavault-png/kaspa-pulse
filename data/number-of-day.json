@@ -1,44 +1,44 @@
 {
-  "issue": "DEC 5 2026",
+  "issue": "DEC 6 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "5.61%",
-  "value_label": "kaspa block reward, fell on 5 dec",
-  "headline": "*twelve cuts a year*,\nnot one every four.",
+  "value": "274 PH/s",
+  "value_label": "petahash per second securing the network on 6 dec",
+  "headline": "hashrate is *down 23%*\nagainst 4 weeks ago.",
   "panes": [
     {
       "kind": "compare",
-      "title": "SIZE OF ONE CUT",
-      "sub": "how much new supply disappears at once",
+      "title": "NETWORK HASHRATE",
+      "sub": "same measurement, two dates",
       "rows": [
         {
-          "label": "kaspa",
-          "sub": "every month",
-          "value": "5.61%",
-          "pct": 11.225137463661294,
-          "tone": "teal"
+          "label": "6 dec",
+          "sub": "",
+          "value": "274 PH/s",
+          "pct": 77.25459320464603,
+          "tone": "red"
         },
         {
-          "label": "bitcoin",
-          "sub": "every four years",
-          "value": "50%",
-          "pct": 100,
+          "label": "4 weeks ago",
+          "sub": "",
+          "value": "355 PH/s",
+          "pct": 100.0,
           "tone": "grey"
         }
       ]
     },
     {
       "kind": "anchor",
-      "title": "WHAT THAT MEANS",
+      "title": "WHAT THE NUMBER IS",
       "lines": [
-        "twelve small steps, the *same 50%*.",
-        "*94,296 fewer KAS* minted every day from this cut on."
+        "the difference is *81 PH/s*.",
+        "*read* from api.kaspa.org, both days."
       ]
     }
   ],
   "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "the kaspa block reward fell 5.61% on 5 dec. bitcoin does 50% once every four years. kaspa does one small step every month, and twelve of them land on the same 50%. the network mints 94,296 fewer KAS per day than before the cut, emission went from 1.68 million to 1.59 million.",
-    "reply": "the emission numbers are on kaspapulse.com/kaspa-halving.html. the exact minute drifts, the cut lands on a block score, not a clock."
+    "x": "hashrate on kaspa is down 23% against 4 weeks ago. 274 PH/s on 6 dec, 355 PH/s then, both read from the kaspa rest api 27 days apart.",
+    "reply": "the weekly readings behind that are on kaspapulse.com. the anchor is the weekly reading we archived, not a chart high."
   }
 }
