@@ -350,6 +350,41 @@
         "names_sha256_datei": "057fad005584548ab0fc2148af48424ae023af4c00a6712994b0f0b225d359bd",
         "names_maskiert": 3
       }
+    },
+    {
+      "woche": "2026-W49",
+      "datum": "2026-12-06",
+      "timestamp": 1796557414000,
+      "timestamp_utc": "2026-12-06T11:43:34+00:00",
+      "abgerufen_utc": "2026-12-06T11:58:41+00:00",
+      "adressen": 10000,
+      "mit_label": 36,
+      "labels_im_verzeichnis": 138,
+      "summe_rangliste_kas": 22812684824,
+      "circ_supply_kas": 27846386628,
+      "circ_supply_sompi": "2784638662818748291",
+      "anteil_rangliste_pct": 81.9233,
+      "einheit": "ganze KAS, abgeschnitten",
+      "einheitspruefung": {
+        "rang0_adresse": "kaspa:qpz2vgvlxhmyhmt22h538pjzmvvd52nuut80y5zulgpvyerlskvvwm7n4uk5a",
+        "rang0_betrag": 1588600705,
+        "referenz_kas": 1588600705.06,
+        "referenz_quelle": "live /addresses/{entity x}/balance",
+        "abweichung_kas": -0.06,
+        "abweichung_pct": 0.0,
+        "toleranz_pct": 1.0
+      },
+      "roh": {
+        "top": "data/richlist/2026-12-06.top.json.gz",
+        "names": "data/richlist/2026-12-06.names.json",
+        "top_bytes": 1113786,
+        "top_sha256": "bdf3e4bca0cee6eb95f8fe08aca01c088d4518bbd73113436bbb1dfd466cb1a0",
+        "names_bytes_api": 14055,
+        "names_sha256_api": "d03f06e34b05b16f755fd466957867ac5ecfe050a14258038806f08aba5517d5",
+        "names_bytes_datei": 14199,
+        "names_sha256_datei": "057fad005584548ab0fc2148af48424ae023af4c00a6712994b0f0b225d359bd",
+        "names_maskiert": 3
+      }
     }
   ],
   "quelle": "api.kaspa.org, experimentell",
