@@ -1,16 +1,16 @@
 {
-  "generated_at": 1796043511,
+  "generated_at": 1796647387,
   "address": "kaspa:qpz2vgvlxhmyhmt22h538pjzmvvd52nuut80y5zulgpvyerlskvvwm7n4uk5a",
   "method": "volume weighted daily average price, kucoin with mexc and bybit gap fill",
   "reliable": true,
-  "deposits": 350,
-  "kas_received": 1648111486.89,
-  "kas_priced": 1648111486.89,
-  "usd_invested": 139047905.85,
-  "avg_cost_usd": 0.084368,
+  "deposits": 357,
+  "kas_received": 1669013686.93,
+  "kas_priced": 1669013686.93,
+  "usd_invested": 139572356.88,
+  "avg_cost_usd": 0.083626,
   "outflow_kas": 77340146.66,
   "outflow_count": 30,
-  "transactions_total": 584,
+  "transactions_total": 591,
   "dust_transactions": 204,
   "dust_kas": 137.5136,
   "first_outflow": "2024-03-07",
@@ -167,19 +167,19 @@
       "tx": "e09e702275ca635a859ed576b75a745fbc204c10479eed0ed8d3b1e920b2ced1"
     }
   ],
-  "balance_kas": 1570771477.74,
+  "balance_kas": 1591673677.78,
   "first_deposit": "2024-03-06",
-  "last_deposit": "2026-11-26",
+  "last_deposit": "2026-12-06",
   "largest_deposit_kas": 90000000.0,
   "largest_deposit_day": "2024-03-11",
-  "price_now": 0.02587,
-  "value_now_usd": 40635858.13,
-  "unrealized_usd": -98412047.72,
-  "unrealized_pct": -70.78,
+  "price_now": 0.02735,
+  "value_now_usd": 43532275.09,
+  "unrealized_usd": -96040081.79,
+  "unrealized_pct": -68.81,
   "missing_price_days": [],
   "missing_share": 0.0,
   "price_source_days": {
-    "kucoin": 1000,
+    "kucoin": 1009,
     "mexc": 0,
     "bybit": 0
   },
@@ -381,6 +381,12 @@
       "kas": 35179466.61,
       "usd": 1003142.5,
       "avg": 0.028515
+    },
+    {
+      "month": "2026-12",
+      "kas": 20902200.04,
+      "usd": 524451.03,
+      "avg": 0.025091
     }
   ]
 }
