@@ -1,26 +1,26 @@
 {
-  "updated": "2026-11-30",
-  "next_update": "2026-12-07",
+  "updated": "2026-12-07",
+  "next_update": "2026-12-14",
   "context_fallback": {
-    "price_usd": 0.026111,
-    "mcap_usd": 726941835,
-    "mined_pct": 96.98,
-    "mined_pct_as_of": "2026-11-30T06:36:15Z"
+    "price_usd": 0.025957,
+    "mcap_usd": 722734927,
+    "mined_pct": 97.02,
+    "mined_pct_as_of": "2026-12-07T06:32:56Z"
   },
-  "circ_supply": 27836072504,
-  "circ_supply_as_of": "2026-11-30T06:36:15Z",
+  "circ_supply": 27847612245,
+  "circ_supply_as_of": "2026-12-07T06:32:56Z",
   "emission": {
-    "block_reward": 1.94,
+    "block_reward": 1.84,
     "annual_inflation_pct": 2.6
   },
   "hashrate_windows": {
-    "d7": -2.2,
-    "d30": -14.8,
-    "d90": -7.3
+    "d7": -16.6,
+    "d30": -23.2,
+    "d90": -22.3
   },
   "dex_windows": {
-    "kasplex_w": -62.7,
-    "igra_w": 181.0
+    "kasplex_w": 204.2,
+    "igra_w": -70.4
   },
   "fees_7d": null,
   "history": [
@@ -529,6 +529,32 @@
         "tvl_igra": 393268,
         "tvl_kasplex": 117270,
         "tvl_total": 510538
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "m": {
+        "active_addr": 6798,
+        "block_reward": 1.84,
+        "covenant_tx": 840,
+        "dex_vol": 9170,
+        "entityx_kas": 1591673678,
+        "exchange_kas": 3573554148,
+        "fees_day": null,
+        "hashrate": 257.6,
+        "holder_addr": 808402,
+        "holders": 50.34,
+        "igra_dex": 8659,
+        "igra_tx": null,
+        "kasplex_dex": 511,
+        "kasplex_tx": null,
+        "tps": 0.85,
+        "tps_days": 7,
+        "tps_peak": 0.89,
+        "tps_peak_date": "2026-12-05",
+        "tvl_igra": 388421,
+        "tvl_kasplex": 120031,
+        "tvl_total": 508452
       }
     }
   ],
