@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 6 2026",
+  "issue": "DEC 7 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "274 PH/s",
-  "value_label": "petahash per second securing the network on 6 dec",
-  "headline": "hashrate is *down 23%*\nagainst 4 weeks ago.",
+  "value": "1.59M",
+  "value_label": "new KAS per day on 7 dec",
+  "headline": "*half* the new coins\nof a year ago.",
   "panes": [
     {
       "kind": "compare",
-      "title": "NETWORK HASHRATE",
-      "sub": "same measurement, two dates",
+      "title": "NEW KAS PER DAY",
+      "sub": "computed from the emission schedule",
       "rows": [
         {
-          "label": "6 dec",
+          "label": "7 dec",
           "sub": "",
-          "value": "274 PH/s",
-          "pct": 77.25459320464603,
-          "tone": "red"
+          "value": "1,585,790",
+          "pct": 50.00000000000003,
+          "tone": "teal"
         },
         {
-          "label": "4 weeks ago",
+          "label": "7 dec 2025",
           "sub": "",
-          "value": "355 PH/s",
+          "value": "3,171,580",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -28,17 +28,17 @@
     },
     {
       "kind": "anchor",
-      "title": "WHAT THE NUMBER IS",
+      "title": "WHY HALF",
       "lines": [
-        "the difference is *81 PH/s*.",
-        "*read* from api.kaspa.org, both days."
+        "twelve monthly steps, *no single halving day*.",
+        "*computed* from the emission schedule."
       ]
     }
   ],
-  "sources": "api.kaspa.org",
+  "sources": "emission schedule",
   "site": "kaspapulse.com",
   "post": {
-    "x": "hashrate on kaspa is down 23% against 4 weeks ago. 274 PH/s on 6 dec, 355 PH/s then, both read from the kaspa rest api 27 days apart.",
-    "reply": "the weekly readings behind that are on kaspapulse.com. the anchor is the weekly reading we archived, not a chart high."
+    "x": "kaspa mints 1,585,790 new KAS a day on 7 dec, computed from the emission schedule. a year earlier it was 3,171,580. twelve monthly steps halve it, there is no single halving day.",
+    "reply": "the full schedule is on kaspapulse.com/kaspa-halving.html."
   }
 }
