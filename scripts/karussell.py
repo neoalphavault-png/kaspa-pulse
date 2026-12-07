@@ -33,8 +33,10 @@ ZWEI FORMATE
              "frage": "die frage am ende der caption?"}
           3 oder 4 Inhaltsseiten, dazu der Abbinder. Eine Seite mit Zahl
           braucht Datum und Quelle, jede andere traegt "as of <stand>"
-          (Stand der Fakten im Erklaerer). Die Caption nennt "full explainer on
-          YouTube", ohne Link.
+          (Stand der Fakten im Erklaerer). "full explainer on YouTube" steht auf
+          der Titelseite und in der Caption nur, wenn die Datei ein Feld
+          "video" mit einer YouTube-Adresse traegt, sonst fehlt der Satz ganz
+          (Ben, 07.12.2026). Die Adresse selbst steht nie in der Caption.
 
 CAPTION (Ben, 25.10.2026), fuenf Bloecke: Haken mit Zahl, ein Satz mit
 Stichtag und Quelle, eine Frage, "Weekly Kaspa numbers in our newsletter,
@@ -226,6 +228,26 @@ def seiten_woche(jetzt, vorher, schwellen=None):
 
 # ------------------------------------------------------------ story
 
+ERKLAERER = "full explainer on YouTube"
+YOUTUBE = re.compile(r"^https://(www\.youtube\.com/(watch\?v=|shorts/|live/)|youtu\.be/)[\w-]{6,}")
+
+
+def video_url(st):
+    """Die YouTube-Adresse aus dem Feld "video" der Story-Datei, sonst "".
+    Ohne sie gibt es kein Erklaervideo, also auch keinen Satz dazu (Ben,
+    07.12.2026: zum Reward-Schritt am 5.12. gibt es keins)."""
+    v = str(st.get("video") or "").strip()
+    return v if YOUTUBE.match(v) else ""
+
+
+def zahl_im_satz(zahl, satz):
+    """True, wenn jede Ziffernfolge der grossen Zahl schon im Satz steht,
+    etwa "63 s" in "missed by 63 seconds". Dann haengt der Haken die Zahl
+    nicht noch einmal an (Ben, 07.12.2026)."""
+    teile = re.findall(r"\d+(?:[.,]\d+)*", zahl or "")
+    return bool(teile) and all(re.search(r"(?<![\d.,])%s(?![\d,]|\.\d)" % re.escape(t), satz) for t in teile)
+
+
 def seiten_story(st, fuer=None):
     """Seiten aus der Story-Datei. Prueft, dass sie fuer diesen Mittwoch ist
     und dass jede Zahl Datum und Quelle traegt."""
@@ -241,7 +263,7 @@ def seiten_story(st, fuer=None):
     except ValueError:
         raise Stopp("story-datei ohne gueltigen stand (JJJJ-MM-TT)")
     s = [{"art": "titel", "kopf": "THE STORY OF", "satz": st["titel"][len("the story of"):].strip(),
-          "datum": "%s \u00b7 full explainer on YouTube" % stand}]
+          "datum": stand + (" \u00b7 " + ERKLAERER if video_url(st) else "")}]
     for x in inhalt:
         if x.get("zahl") and not (x.get("datum") and x.get("quelle")):
             raise Stopp("story-seite %r hat eine zahl ohne datum oder quelle" % x.get("kopf"))
@@ -471,18 +493,31 @@ def bausteine_story(st, ss):
     b = {"frage": st.get("frage") or "what would you add to this story?",
          "pointe": st.get("pointe") or "the whole story in %d pages" % len(gedanken),
          "einordnung": ohne_zahl[0]["satz"] if ohne_zahl else ""}
+    yt = ", " + ERKLAERER if video_url(st) else ""
     if mit_zahl:
         x = mit_zahl[0]
         datum, _, quelle = x["datum"].partition(" \u00b7 ")
-        b["zahl_zuerst"] = "%s, %s" % (x["zahl"], x["satz"])
-        b["beobachtung"] = "%s, %s" % (x["satz"], x["zahl"])
-        b["satz"] = "the story of %s, %s, full explainer on YouTube" % (titel, x["datum"].replace(" \u00b7 ", ", "))
-        if quelle:
-            b["datum_voran"] = ("on %s, %s, %s" % (datum, x["zahl"], x["satz"]),
-                                "the story of %s, %s, full explainer on YouTube" % (titel, quelle))
+        # die grosse zahl nur anhaengen, wenn der satz sie nicht schon nennt
+        doppelt = zahl_im_satz(x["zahl"], x["satz"])
+        b["zahl_zuerst"] = x["satz"] if doppelt else "%s, %s" % (x["zahl"], x["satz"])
+        b["beobachtung"] = x["satz"] if doppelt else "%s, %s" % (x["satz"], x["zahl"])
+        # das datum nur einmal: steht tag und monat schon im titel, nennt
+        # der satz nur die quelle
+        tag_monat = " ".join(datum.split()[:2]).lower()
+        im_titel = bool(tag_monat) and re.search(r"\b%s\b" % re.escape(tag_monat), titel.lower())
+        if im_titel:
+            b["satz"] = "the story of %s%s%s" % (titel, ", " + quelle if quelle else "", yt)
+        else:
+            b["satz"] = "the story of %s, %s%s" % (titel, x["datum"].replace(" \u00b7 ", ", "), yt)
+        # auch der dritte satz nennt das datum nicht noch einmal
+        if tag_monat and re.search(r"\b%s\b" % re.escape(tag_monat), b["einordnung"].lower()):
+            b["einordnung"] = ""
+        if quelle and not im_titel:
+            b["datum_voran"] = ("on %s, %s" % (datum, b["zahl_zuerst"]),
+                                "the story of %s, %s%s" % (titel, quelle, yt))
     else:
         b["zahl_zuerst"] = st["titel"]
-        b["satz"] = "%s, full explainer on YouTube" % ss[0]["datum"].split(" \u00b7 ")[0]
+        b["satz"] = "%s%s" % (ss[0]["datum"].split(" \u00b7 ")[0], yt)
     return b
 
 
@@ -756,7 +791,8 @@ PROBE_STORY = {
          "datum": "5 oct 2026", "quelle": "counted by kaspa pulse from the emission schedule"},
         {"kopf": "half in a year", "satz": "a year of steps leaves the reward at half of what it was"},
         {"kopf": "why it matters", "satz": "new supply shrinks on a fixed path that anyone can check"}],
-    "frage": "did you know the cut comes every month?"}
+    "frage": "did you know the cut comes every month?",
+    "video": "https://youtu.be/probe-nur-selbsttest"}
 
 
 def selbsttest():
@@ -863,6 +899,41 @@ def selbsttest():
     cs = caption_story(PROBE_STORY, st)
     ok("story-caption nennt das video ohne link (%s)" % "; ".join(caption_pruefen(cs)),
        "full explainer on YouTube" in cs and not caption_pruefen(cs))
+    # ohne "video" kein erklaervideo, weder auf der titelseite noch in der
+    # caption (Ben, 07.12.2026)
+    for name, ohne in (("ohne video", {k: v for k, v in PROBE_STORY.items() if k != "video"}),
+                       ("video ohne youtube-adresse", dict(PROBE_STORY, video="https://example.com/v"))):
+        so = seiten_story(ohne, "2026-10-28")
+        co = caption_story(ohne, so)
+        ok("story %s nennt kein erklaervideo, titel %r %s" % (name, so[0]["datum"], caption_pruefen(co)),
+           "youtube" not in (so[0]["datum"] + co).lower() and "explainer" not in (so[0]["datum"] + co).lower()
+           and so[0]["datum"] == "as of 22 oct 2026" and not caption_pruefen(co))
+    ok("die video-adresse steht nie in der caption", "youtu" not in cs.replace("YouTube", ""))
+    # keine doppelten angaben im haken und im satz (Ben, 07.12.2026, story 9.12.)
+    doppel = dict({k: v for k, v in PROBE_STORY.items() if k != "video"},
+                  titel="the story of the reward step on 5 dec", stand="2026-12-05",
+                  seiten=[{"kopf": "the step", "satz": "the reward step landed on 5 dec at 00:32 UTC and 31 seconds",
+                           "datum": "5 dec 2026", "quelle": "counted on our own node"},
+                          {"kopf": "7 days out", "satz": "our forecast from 7 days out missed by 63 seconds",
+                           "zahl": "63 s", "datum": "5 dec 2026", "quelle": "counted by kaspa pulse"},
+                          {"kopf": "the band", "satz": "2 of 4 forecasts landed inside their band",
+                           "zahl": "2 of 4", "datum": "5 dec 2026", "quelle": "counted by kaspa pulse"}])
+    bd = bausteine_story(doppel, seiten_story(doppel))
+    ok("haken haengt die zahl nicht an, wenn der satz sie nennt (%r)" % bd["zahl_zuerst"],
+       bd["zahl_zuerst"] == bd["beobachtung"] == "our forecast from 7 days out missed by 63 seconds")
+    ok("datum nur einmal, wenn der titel es traegt (%r)" % bd["satz"],
+       bd["satz"] == "the story of the reward step on 5 dec, counted by kaspa pulse" and "datum_voran" not in bd)
+    ok("einordnung faellt weg, wenn sie das datum wiederholt", bd["einordnung"] == "")
+    cd = caption_story(doppel, seiten_story(doppel))
+    ok("caption ohne doppelte angaben haelt die regeln (%s)" % "; ".join(caption_pruefen(cd)),
+       not caption_pruefen(cd) and ", 63 s" not in cd and cd.lower().count("5 dec") == 1)
+    ok("zahl im satz erkennt 1.84 nicht in 1.849 und 63 nicht in 630",
+       zahl_im_satz("63 s", "missed by 63 seconds") and not zahl_im_satz("63 s", "missed by 630 seconds")
+       and not zahl_im_satz("1.84 KAS", "pays 1.849 KAS") and zahl_im_satz("2 of 4", "2 of 4 landed")
+       and not zahl_im_satz("2.06 KAS", "the reward per block fell to this on 5 oct"))
+    bp = bausteine_story(PROBE_STORY, st)
+    ok("ohne doppel bleibt die zahl am haken und das datum im satz",
+       bp["zahl_zuerst"].startswith("2.06 KAS, ") and "5 oct 2026" in bp["satz"] and "datum_voran" in bp)
     for name, kaputt in (("falscher mittwoch", dict(PROBE_STORY, mittwoch="2026-10-21")),
                          ("zahl ohne quelle", dict(PROBE_STORY, seiten=[dict(PROBE_STORY["seiten"][1], quelle="")]
                                                    + PROBE_STORY["seiten"][:3])),
