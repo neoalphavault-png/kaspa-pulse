@@ -3,7 +3,7 @@
 **Kopf:**
 - **#108:** pulsehawk-site#108 ist mergebar, beide Scans sind grün, neuer Kopf `eb5e682`. pulsehawk/methods#13 ist offen. Ben merged, methods#13 zuerst.
 - **Texte:** Die Texte für Forum 59124 und X stehen unten, nichts in 59035.
-- **Abnahme:** Die Abnahme auf pulsehawk.io folgt nach Bens Merge als Nachtrag.
+- **Abnahme:** Die Abnahme auf pulsehawk.io steht im Nachtrag unten, sie ist bestanden.
 
 <!-- discord -->
 NU7 nach 30 Tagen, PH-UR-2026-002 ist fertig zum Merge. Neuer Kopf von pulsehawk-site 108 ist eb5e682, mergebar, Scans grün. Die Texte für Forum 59124 und X stehen im Bericht. Die Abnahme auf der Seite folgt nach dem Merge. Bericht berichte/2026-12-07-nu7-follow-up-texte.md
@@ -39,6 +39,21 @@ Nur Zahlen aus dem Abschnitt „Zahlen für die Texte“ im Bericht vom 6.12. Ke
 | 130 Bestätigungen vorher | 2 h 42 min 58 s | counted | vorher |
 | 130 als Zahl einer Börse | Bitpanda support page, gelesen 23.11.2026 | source | - |
 | Verwaiste Blöcke nachher | 342 neben 85.188 Kettenblöcken | counted, untere Grenze | beide Zuhörer-Serien ohne die Lücken |
+
+## Nachtrag 7.12.2026 11:50 UTC, Abnahme auf pulsehawk.io
+
+- **Merges:** Ben hat pulsehawk/methods#13 um 08:41:01 UTC gemergt (Merge-Commit `eb3fb6a`) und pulsehawk-site#108 um 08:41:20 UTC (Kopf `eb5e682`, Merge-Commit `64315c3`).
+- **Live abgerufen:** `/reports/zcash-nu7-30-days`, `/reports/`, die Startseite, `/reports/zcash-nu7`, die CSV und `/cases/kaspa`. Alle antworten mit 200.
+- **Follow-up-Seite:**
+  - Kennung PH-UR-2026-002, Endzahlen wie im Bericht vom 6.12.: Median 53,0 s und 17,0 s (gerechnet 17,3 s), 130 Bestätigungen nachher 54 min 4 s gegen 54 min 2 s gerechnet, vorher 2 h 42 min 58 s.
+  - Bitpanda als Quelle, 342 verwaiste neben 85.188 Kettenblöcken.
+  - Lücke am Ende 25 h 5 min 15 s, „There is no probe at 30 days“, methods-Commit `bab8f5a`.
+  - Kein „Draft“, „Interim“, „latest run“ und kein PH-M-004.
+- **CSV:** Die live ausgelieferte CSV hat die sha256 `18996993ed66c559…`. Das ist derselbe Wert wie in `data/reports.json` und wie die Datei auf main.
+- **Reproduce this:** Die drei bestätigten Befehle stehen auf der Seite. Frisch ausgeführt gegen einen neuen Klon von methods (main `eb3fb6a`) geben sie für beide Dateien „OK“.
+- **Startseite:** Startseite und „See a sample report“ (geprüft auf `/cases/kaspa`) zeigen auf `/reports/zcash-nu7`, also PH-UR-2026-001. Die Seite von PH-UR-2026-001 verlinkt den Follow-up.
+- **`/reports/`:** führt PH-UR-2026-002 als neuesten Eintrag, als Follow-up gekennzeichnet.
+- **Ergebnis:** Die Abnahme ist bestanden. Die zwei Texte (Forum 59124 und X) können gepostet werden.
 
 ## PR-Nummern
 
