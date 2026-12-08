@@ -805,38 +805,68 @@ def vorlage_3(w, now):
 
 RUHEPULS, SCHLAF_H = 60, 8
 
+# ALLTAG AM DIENSTAG UND FREITAG (Ben, 07.12.2026, Wochenbilanz 6.12.). Das
+# Bild vom 3.12. ("285,000 blocks while you slept") erreichte 2,027 Konten,
+# Bilder mit nackter Zahl 23 bis 61. Ab Fr 11.12.2026 traegt das Bild am
+# Dienstag und Freitag im ersten Satz einen Vergleich aus dem Alltag mit einer
+# Zeitangabe: die Rotation nimmt an diesen Tagen Form 4, und die Bloecke
+# werden auf den Zeitraum umgerechnet. Freitag die Nacht (8 Stunden),
+# Dienstag die Mittagspause (30 Minuten). Die Blockrate ist im Lauf gemessen,
+# also steht "counted by kaspa pulse" dabei, nicht "computed". Die uebrigen
+# Tage bleiben wie bisher, auch Form 4 aus der Rotation bleibt die Nacht.
+ALLTAG_AB = dt.date(2026, 12, 11)
+ALLTAG_TAGE = {1: "mittag", 4: "schlaf"}          # weekday() 1 = di, 4 = fr
+ALLTAG_ZEITRAUM = {
+    # name: (minuten, kopf, im satz, objekt-wort, frage, pointe)
+    "schlaf": (SCHLAF_H * 60, "WHILE YOU SLEPT", "while you slept", "%d hours" % SCHLAF_H,
+               "how many did you sleep through?", "the chain did not take the night off"),
+    "mittag": (30, "YOUR LUNCH BREAK", "during your lunch break", "30 minutes",
+               "how many fit into your lunch break?", "the chain did not take a lunch break"),
+}
+
+
+def alltag_tag(d):
+    """Der Zeitraum fuer diesen Berliner Tag, wenn er ein Alltagstag ist
+    (Dienstag oder Freitag ab ALLTAG_AB), sonst None."""
+    return ALLTAG_TAGE.get(d.weekday()) if d >= ALLTAG_AB else None
+
 
 def messen_4(now):
     bps, daa = blockrate()
-    return {"bps": bps, "daa": daa, "sek": BLOCKRATE_SEK}
+    from zoneinfo import ZoneInfo
+    tag_b = now.astimezone(ZoneInfo("Europe/Berlin")).date()
+    return {"bps": bps, "daa": daa, "sek": BLOCKRATE_SEK, "zeitraum": alltag_tag(tag_b) or "schlaf"}
 
 
 def vorlage_4(w, now):
-    """Zwei Balken ab null in denselben 8 Stunden: deine Herzschlaege gegen
+    """Zwei Balken ab null im selben Zeitraum: deine Herzschlaege gegen
     die Bloecke, der Bloecke-Balken hell (Ben, 30.09.2026, v5). Die Bloecke
-    aus der einen Blockrate, ueber 10 Minuten gemessen."""
-    bloecke = w["bps"] * SCHLAF_H * 3600
-    schlaege = RUHEPULS * 60 * SCHLAF_H
+    aus der einen Blockrate, ueber 10 Minuten gemessen. Der Zeitraum ist die
+    Nacht (8 Stunden) oder am Dienstag die Mittagspause (30 Minuten)."""
+    minuten, kopf, alltag, dauer, frage, pointe = ALLTAG_ZEITRAUM[w.get("zeitraum") or "schlaf"]
+    bloecke = w["bps"] * minuten * 60
+    schlaege = RUHEPULS * minuten
     je_schlag = bloecke / schlaege
+    runden = -3 if bloecke >= 100000 else -2
 
     def objekt(x, y, ww, hh):
         return o_zwei_saeulen(x, y, ww, hh,
                               (schlaege, "your heartbeats, %s" % ganz(schlaege), RESTTON),
-                              (bloecke, "blocks, %s" % ganz(round(bloecke, -3)), AK))
-    return {"kopf": "WHILE YOU SLEPT", "zahl": ganz(round(bloecke, -3)),
-            "bedeutung": "%.0f blocks for every heartbeat while you slept" % je_schlag,
-            "zusatz": "the same %d hours, from zero, resting pulse %d assumed" % (SCHLAF_H, RUHEPULS),
+                              (bloecke, "blocks, %s" % ganz(round(bloecke, runden)), AK))
+    return {"kopf": kopf, "zahl": ganz(round(bloecke, runden)), "alltag": alltag,
+            "bedeutung": "%.0f blocks for every heartbeat %s" % (je_schlag, alltag),
+            "zusatz": "the same %s, from zero, resting pulse %d assumed" % (dauer, RUHEPULS),
             "herkunft": SELBST, "objekt": objekt,
-            "x1": "kaspa added %s blocks while you slept." % ganz(round(bloecke, -3)),
-            "x2": "%d hours at the block rate we measured over %d minutes, %s, %s" % (
-                SCHLAF_H, w.get("sek", BLOCKRATE_SEK) // 60, tag(now.date()), uhr(now)),
-            "x3": "how many did you sleep through?",
+            "x1": "kaspa added %s blocks %s." % (ganz(round(bloecke, runden)), alltag),
+            "x2": "%s at the block rate we measured over %d minutes, %s, %s" % (
+                dauer, w.get("sek", BLOCKRATE_SEK) // 60, tag(now.date()), uhr(now)),
+            "x3": frage,
             "einordnung": "at a resting pulse of %d that is about %.0f blocks for every heartbeat" % (
                 RUHEPULS, je_schlag),
-            "pointe": "the chain did not take the night off",
+            "pointe": pointe,
             "aufloesung": "about %.0f for every heartbeat, at a resting pulse of %d that is %s beats "
-                          "in %d hours. we measured %.2f blocks per second over %d minutes." % (
-                              je_schlag, RUHEPULS, ganz(schlaege), SCHLAF_H, w["bps"],
+                          "in %s. we measured %.2f blocks per second over %d minutes." % (
+                              je_schlag, RUHEPULS, ganz(schlaege), dauer, w["bps"],
                               w.get("sek", BLOCKRATE_SEK) // 60),
             "pruefung": "ja, die Bloecke stehen im Bild neben dem eigenen Herzschlag"}
 
@@ -1537,7 +1567,7 @@ def ig_zahl(s, form):
         return "%s million blocks since nov 2021" % z[:-1]
     muster = {2: "%s of all KAS in circulation at one address",
               3: "about %s to the next block reward cut, " + s.get("stufe_satz", "estimate"),
-              4: "%s blocks while you slept",
+              4: "%s blocks " + s.get("alltag", "while you slept"),
               5: "%s more KAS for miners from new coins than from fees",
               8: "%s of hashrate",
               9: "%s addresses holding at least 100 KAS",
@@ -2070,6 +2100,12 @@ def waehle_form(heute, log, ereignis_cut=False, ereignis_ex=False, verfuegbar=No
     if ereignis_cut and 3 in verfuegbar:
         # der countdown-tag geht vor, auch wenn form 3 diese woche schon lief
         return 3, "countdown vor der reward-senkung"
+    # alltag am dienstag und freitag (Ben, 07.12.2026): vor entity x und plan,
+    # nach dem reward-schritt und dem countdown
+    zr = alltag_tag(heute)
+    if zr and 4 in verfuegbar:
+        return 4, "alltag am %s, %s" % ("dienstag" if heute.weekday() == 1 else "freitag",
+                                        ALLTAG_ZEITRAUM[zr][2])
     if ereignis_ex and 2 in frei:
         return 2, "entity-x-bewegung ab %s KAS in 24 h" % ganz(EX_EREIGNIS)
     if heute.weekday() == 0 and 1 in verfuegbar:
@@ -3135,10 +3171,41 @@ def selbsttest():
     doppelt = False
     for e in lg["laeufe"]:
         dd = dt.date.fromisoformat(e["datum"])
+        # form 4 am dienstag und freitag ist ab 11.12. gewollt zweimal die
+        # woche (Ben, 07.12.2026), sie zaehlt hier nicht
         gleich = [x for x in lg["laeufe"] if x["form"] == e["form"] and x["form"] != 1
+                  and not (x["form"] == 4 and alltag_tag(dt.date.fromisoformat(x["datum"])))
                   and dt.date.fromisoformat(x["datum"]).isocalendar()[:2] == dd.isocalendar()[:2]]
         doppelt |= len(gleich) > 1
     ok("90 tage ohne doppelte form in einer woche", not doppelt)
+    # alltag am dienstag und freitag ab fr 11.12.2026 (Ben, 07.12.2026)
+    ok("fr 11.12. und di 15.12. nehmen form 4, fr 4.12. und di 8.12. noch nicht",
+       waehle_form(dt.date(2026, 12, 11), {"laeufe": []})[0] == 4
+       and waehle_form(dt.date(2026, 12, 15), {"laeufe": [{"datum": "2026-12-11", "form": 4}]})[0] == 4
+       and alltag_tag(dt.date(2026, 12, 4)) is None and alltag_tag(dt.date(2026, 12, 8)) is None)
+    ok("mittwoch 16.12. ist kein alltagstag", alltag_tag(dt.date(2026, 12, 16)) is None
+       and waehle_form(dt.date(2026, 12, 16), {"laeufe": [{"datum": "2026-12-15", "form": 4}]})[0] != 4)
+    ok("alltag schlaegt entity x, countdown und reward-tag schlagen alltag",
+       waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, ereignis_ex=True)[0] == 4
+       and waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, ereignis_cut=True)[0] == 3
+       and waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, cut_tag=True)[0] == 10)
+    ok("ohne form 4 (zahl des tages blocks) geht die rotation weiter",
+       waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, verfuegbar=FREIGESCHALTET - {4})[0] != 4)
+    di = dt.datetime(2026, 12, 15, 7, 30, tzinfo=dt.timezone.utc)
+    fr = dt.datetime(2026, 12, 11, 7, 30, tzinfo=dt.timezone.utc)
+    sdi = seite_bauen(4, dict(FAKE[4], zeitraum="mittag"), di, log)
+    sfr = seite_bauen(4, dict(FAKE[4], zeitraum="schlaf"), fr, log)
+    ok("dienstag: mittagspause im ersten satz, auf 30 minuten umgerechnet (%s)" % sdi["ig_zahl"],
+       sdi["ig_zahl"] == "17,600 blocks during your lunch break" and sdi["kopf"] == "YOUR LUNCH BREAK"
+       and sdi["instagram"].startswith("17,600 blocks during your lunch break")
+       and "the same 30 minutes" in sdi["datumszeile"] and "counted by kaspa pulse" in sdi["datumszeile"])
+    ok("freitag: die nacht im ersten satz, auf 8 stunden umgerechnet (%s)" % sfr["ig_zahl"],
+       sfr["ig_zahl"] == "281,000 blocks while you slept"
+       and sfr["instagram"].startswith("281,000 blocks while you slept")
+       and "counted by kaspa pulse" in sfr["datumszeile"])
+    ok("alltag ohne echtzeit, kurs und fremde chain",
+       not any(f for t in (sdi, sfr) for f in ig_pruefung(t["instagram"], 4, t))
+       and not re.search(r"(?i)\b(now|live|price|\$|bitcoin|ethereum)\b", sdi["instagram"] + sfr["instagram"]))
     ok("form 13 (nodes) gesperrt", 13 not in FREIGESCHALTET and 12 not in FORMEN)
     s11 = seite_bauen(11, FAKE[11], FAKE_NOW, log)
     o11 = s11["objekt"](*objektzone(zahlgroesse(s11["zahl"])))
