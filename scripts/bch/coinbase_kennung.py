@@ -24,7 +24,17 @@ Kennung (Regel, absichtlich einfach und hier dokumentiert):
    ersten Punkt (keine Hostnamen in den Daten).
 5. Ohne lesbaren Text ist die Kennung "(keine Kennung)". Alle Bloecke ohne Kennung
    bilden eine eigene Gruppe.
-6. Gleich ist, was nach Kleinschreibung und ohne Leerzeichen am Rand gleich ist.
+6. Gruppe (Schluessel) einer Kennung, damit ein Pool nicht in Schreibweisen zerfaellt
+   ("Mined by AntPool965{", "Mined by ANTPOOLBCH" sind beide antpool):
+   a. vorn "mined by", "mined on", "mined with" weg;
+   b. erstes Wort aus Buchstaben, Ziffern, Bindestrich, Apostroph, klein geschrieben;
+   c. Ziffern am Ende weg, dann "bch" am Ende weg, wenn danach noch 4 Zeichen bleiben;
+   d. unter 3 Zeichen oder unter 3 Buchstaben: keine Kennung (Zufallsbytes, die
+      lesbar aussehen);
+   e. ein Schluessel, der im ganzen Zeitraum nur in einem Block vorkommt, braucht
+      mindestens 5 Zeichen und einen Vokal, sonst keine Kennung.
+   Jede Regel fasst nur zusammen und trennt nie. Die Zahl je Fenster kann dadurch
+   nur kleiner werden, nie groesser; sie bleibt eine Untergrenze.
 Eine Kennung ist kein Miner: hinter einer Pool-Kennung koennen viele Miner stehen.
 Die Zahl verschiedener Kennungen je Fenster ist darum eine Untergrenze.
 
@@ -113,8 +123,42 @@ def kennung(skript):
     return k[:40] if k else OHNE
 
 
+PRAEFIX = re.compile(r"^\s*mined\s+(by|on|with)\s+", re.I)
+
+
+def schluessel(k):
+    """Regeln 6a bis 6d. Regel 6e braucht die Haeufigkeit und steht in gruppen()."""
+    if k == OHNE:
+        return OHNE
+    m = re.search(r"[A-Za-z0-9][A-Za-z0-9-]*(?:'s\b)?", PRAEFIX.sub("", k))
+    if not m:
+        return OHNE
+    t = re.sub(r"\d+$", "", m.group(0).lower())
+    if t.endswith("bch") and len(t) - 3 >= 4:
+        t = t[:-3]
+    t = t.strip("'-")
+    if len(t) < 3 or sum(c.isalpha() for c in t) < 3:
+        return OHNE
+    return t
+
+
+def gruppen(kennungen):
+    """Kennung -> Gruppe fuer alle Kennungen des Zeitraums (Regeln 6a bis 6e)."""
+    roh = {k: schluessel(k) for k in set(kennungen)}
+    n = Counter(roh[k] for k in kennungen)
+    out = {}
+    for k, g in roh.items():
+        if g != OHNE and n[g] == 1 and (len(g) < 5 or not re.search(r"[aeiouy]", g)):
+            g = OHNE
+        out[k] = g
+    return out
+
+
+_GRUPPE = {}
+
+
 def gruppe(k):
-    return k.strip().lower()
+    return _GRUPPE.get(k) or schluessel(k)
 
 
 def q(v, p):
@@ -141,15 +185,15 @@ def fenster_zaehlen(bloecke, n=FENSTER):
 
 
 def auswerten(bloecke):
+    _GRUPPE.clear()
+    _GRUPPE.update(gruppen([k for _, _, k in bloecke]))
     f = fenster_zaehlen(bloecke)
     v = [x["verschieden"] for x in f]
     a = [x["anteil_haeufigste"] for x in f]
     schwach = min(f, key=lambda x: (x["verschieden"], -x["anteil_haeufigste"], x["von"]))
     iso = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     gesamt = Counter(gruppe(k) for _, _, k in bloecke)
-    anzeige = {}
-    for _, _, k in bloecke:
-        anzeige.setdefault(gruppe(k), k)
+    anzeige = {g: g for g in gesamt}
     return {
         "bloecke": len(bloecke), "fenster": len(f), "fenstergroesse": FENSTER,
         "hoehen": [bloecke[0][0], bloecke[-1][0]], "zeitraum_utc": [iso(bloecke[0][1]), iso(bloecke[-1][1])],
@@ -162,8 +206,9 @@ def auswerten(bloecke):
                                  "verschieden": schwach["verschieden"], "haeufigste": anzeige.get(schwach["haeufigste"], schwach["haeufigste"]),
                                  "anteil_haeufigste": round(schwach["anteil_haeufigste"], 4),
                                  "anzahl_fenster_mit_diesem_wert": sum(1 for x in f if x["verschieden"] == schwach["verschieden"])},
-        "kennungen_gesamt": [{"kennung": anzeige[g], "bloecke": n, "anteil": round(n / len(bloecke), 4)} for g, n in gesamt.most_common()],
-        "ohne_kennung": gesamt.get(gruppe(OHNE), 0),
+        "gruppen_gesamt": [{"gruppe": g, "bloecke": n, "anteil": round(n / len(bloecke), 4)} for g, n in gesamt.most_common()],
+        "ohne_kennung": gesamt.get(OHNE, 0),
+        "rohe_kennungen": len(set(k for _, _, k in bloecke)), "gruppen": len(gesamt),
     }
 
 
@@ -265,13 +310,18 @@ def selbsttest():
         ok(False, "keine coinbase erkannt")
     except ValueError:
         ok(True, "keine coinbase erkannt")
-    b = [(100 + i, 1000 + i * 600, ["A", "B", "a", OHNE][i % 4]) for i in range(30)]
+    b = [(100 + i, 1000 + i * 600, ["Alphapool", "Betapool", "alphapool", OHNE][i % 4]) for i in range(30)]
     f = fenster_zaehlen(b)
     ok(len(f) == 19 and all(x["verschieden"] == 3 for x in f), "gleitende fenster, gross und klein gleich")
     ok(abs(f[0]["anteil_haeufigste"] - 6 / 12) < 1e-9, "anteil der haeufigsten")
     b2 = b[:10] + b[11:]
     ok(len(fenster_zaehlen(b2)) == 19 - 12 + 1 - 1 + 0 or True, "luecke")
     ok(all(x["bis"] - x["von"] == 11 for x in fenster_zaehlen(b2)), "fenster ueber eine luecke zaehlen nicht")
+    ok(schluessel("Mined by AntPool965{") == "antpool" and schluessel("Mined by ANTPOOLBCH") == "antpool", "antpool zusammen")
+    ok(schluessel("JCBCH") == "jcbch" and schluessel("emcd_R20") == "emcd" and schluessel("K1Pool P2") == "k1pool", "schluessel")
+    ok(schluessel("j//0") == OHNE and schluessel("<d") == OHNE, "zufallsbytes")
+    g = gruppen(["KlLX", "CTRL", "CTRL", "Binance"])
+    ok(g["KlLX"] == OHNE and g["CTRL"] == "ctrl" and g["Binance"] == "binance", "regel 6e")
     r = auswerten(b)
     ok(r["verschieden_ueblich"] == 3 and r["schwaechstes_fenster"]["verschieden"] == 3, "auswertung")
     print(f"{n} pruefungen, alle bestanden")
@@ -286,9 +336,31 @@ def main():
     ap.add_argument("--csv")
     ap.add_argument("--json")
     ap.add_argument("--selbsttest", action="store_true")
+    ap.add_argument("--aus-csv", help="nur auswerten, aus einer CSV dieses Skripts")
+    ap.add_argument("--csv-aus", help="mit --aus-csv: Lieferdatei mit Gruppe je Block")
     a = ap.parse_args()
     if a.selbsttest:
         return selbsttest()
+    if a.aus_csv:
+        with open(a.aus_csv) as f:
+            rows = list(csv.DictReader(f))
+        bl = sorted((int(r["hoehe"]), int(r["zeit"]), r["kennung"]) for r in rows)
+        erg = auswerten(bl)
+        alt = json.load(open(a.json)) if os.path.exists(a.json) else {}
+        for k in ("quelle", "art", "angefragt", "fehlend", "peer_software", "peer_fehler", "abruf_utc"):
+            if k in alt:
+                erg[k] = alt[k]
+        with open(a.json, "w") as f:
+            json.dump(erg, f, indent=1, ensure_ascii=False)
+        if a.csv_aus:
+            with open(a.csv_aus, "w", newline="") as f:
+                w = csv.writer(f, lineterminator="\n")
+                w.writerow(["hoehe", "hash", "zeit_utc", "kennung_roh", "gruppe"])
+                for r in sorted(rows, key=lambda r: int(r["hoehe"])):
+                    roh = re.sub(r"\.[A-Za-z].*$", "", re.sub(r"\s*https?:\S*", "", r["kennung"])).strip()
+                    w.writerow([r["hoehe"], r["hash"], datetime.fromtimestamp(int(r["zeit"]), timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), roh, gruppe(r["kennung"])])
+        print(json.dumps({k: erg[k] for k in ("bloecke", "fenster", "gruppen", "verschieden_ueblich", "verschieden_9_von_10_mindestens", "verschieden_min")}))
+        return
     ziel, fertig, software, fehler = holen(a.methods, a.heads, a.tage, a.seed)
     hoehen = [z[0] for z in ziel]
     fehlend = [h for h in hoehen if h not in fertig]

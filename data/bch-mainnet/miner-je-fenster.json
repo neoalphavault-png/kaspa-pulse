@@ -10,24 +10,24 @@
   "2026-11-08 15:26:14",
   "2026-12-08 15:24:48"
  ],
- "verschieden_ueblich": 8.0,
- "verschieden_9_von_10_mindestens": 6.0,
+ "verschieden_ueblich": 7.0,
+ "verschieden_9_von_10_mindestens": 5.0,
  "verschieden_min": 2,
  "verschieden_max": 12,
  "verteilung_verschieden": {
   "2": 1,
-  "3": 24,
-  "4": 78,
-  "5": 225,
-  "6": 610,
-  "7": 931,
-  "8": 1116,
-  "9": 803,
-  "10": 407,
-  "11": 124,
-  "12": 17
+  "3": 29,
+  "4": 118,
+  "5": 393,
+  "6": 848,
+  "7": 1139,
+  "8": 1025,
+  "9": 556,
+  "10": 196,
+  "11": 27,
+  "12": 4
  },
- "anteil_haeufigste_ueblich": 0.25,
+ "anteil_haeufigste_ueblich": 0.3333,
  "anteil_haeufigste_9_von_10_hoechstens": 0.4167,
  "anteil_haeufigste_max": 0.9167,
  "schwaechstes_fenster": {
@@ -44,739 +44,356 @@
   "anteil_haeufigste": 0.9167,
   "anzahl_fenster_mit_diesem_wert": 1
  },
- "kennungen_gesamt": [
+ "gruppen_gesamt": [
   {
-   "kennung": "JCBCH",
+   "gruppe": "jcbch",
    "bloecke": 1068,
    "anteil": 0.2457
   },
   {
-   "kennung": "ViaBTC",
+   "gruppe": "viabtc",
    "bloecke": 558,
    "anteil": 0.1284
   },
   {
-   "kennung": "NiceHash",
+   "gruppe": "antpool",
+   "bloecke": 483,
+   "anteil": 0.1111
+  },
+  {
+   "gruppe": "nicehash",
    "bloecke": 336,
    "anteil": 0.0773
   },
   {
-   "kennung": "solopool",
-   "bloecke": 234,
-   "anteil": 0.0538
+   "gruppe": "solopool",
+   "bloecke": 273,
+   "anteil": 0.0628
   },
   {
-   "kennung": "Mined by AntPool {",
-   "bloecke": 188,
-   "anteil": 0.0432
+   "gruppe": "(keine Kennung)",
+   "bloecke": 192,
+   "anteil": 0.0442
   },
   {
-   "kennung": "Mining-Dutch",
+   "gruppe": "mining-dutch",
    "bloecke": 175,
    "anteil": 0.0403
   },
   {
-   "kennung": "(keine Kennung)",
-   "bloecke": 166,
-   "anteil": 0.0382
-  },
-  {
-   "kennung": "Harshy's Pool",
+   "gruppe": "harshy's",
    "bloecke": 136,
    "anteil": 0.0313
   },
   {
-   "kennung": "poolbtc",
+   "gruppe": "poolbtc",
    "bloecke": 107,
    "anteil": 0.0246
   },
   {
-   "kennung": "2Miners https://2miners",
-   "bloecke": 100,
-   "anteil": 0.023
+   "gruppe": "2miners",
+   "bloecke": 105,
+   "anteil": 0.0242
   },
   {
-   "kennung": "Minersme BCH Solo",
+   "gruppe": "solo",
+   "bloecke": 101,
+   "anteil": 0.0232
+  },
+  {
+   "gruppe": "minersme",
    "bloecke": 86,
    "anteil": 0.0198
   },
   {
-   "kennung": "molepool",
+   "gruppe": "molepool",
    "bloecke": 82,
    "anteil": 0.0189
   },
   {
-   "kennung": "pool",
+   "gruppe": "pool",
    "bloecke": 80,
    "anteil": 0.0184
   },
   {
-   "kennung": "solo mined bch",
-   "bloecke": 76,
-   "anteil": 0.0175
-  },
-  {
-   "kennung": "Mined by AntPool",
-   "bloecke": 75,
-   "anteil": 0.0173
-  },
-  {
-   "kennung": "mined by WillItMod on 5tratumOS",
+   "gruppe": "willitmod",
    "bloecke": 56,
    "anteil": 0.0129
   },
   {
-   "kennung": "hashpoolpro",
+   "gruppe": "hashpoolpro",
    "bloecke": 50,
    "anteil": 0.0115
   },
   {
-   "kennung": "Rabid Pool SOLO",
-   "bloecke": 47,
-   "anteil": 0.0108
+   "gruppe": "rabid",
+   "bloecke": 48,
+   "anteil": 0.011
   },
   {
-   "kennung": "Mined by SoloHash",
+   "gruppe": "solohash",
    "bloecke": 46,
    "anteil": 0.0106
   },
   {
-   "kennung": "MikeyRocks",
+   "gruppe": "mikeyrocks",
    "bloecke": 41,
    "anteil": 0.0094
   },
   {
-   "kennung": "Mined by AntPool965{",
-   "bloecke": 34,
-   "anteil": 0.0078
+   "gruppe": "k1pool",
+   "bloecke": 36,
+   "anteil": 0.0083
   },
   {
-   "kennung": "CTRL",
+   "gruppe": "ctrl",
    "bloecke": 31,
    "anteil": 0.0071
   },
   {
-   "kennung": "/joseseascripto",
+   "gruppe": "joseseascripto",
    "bloecke": 30,
    "anteil": 0.0069
   },
   {
-   "kennung": "Mined by ANTPOOLBCH{",
-   "bloecke": 26,
-   "anteil": 0.006
-  },
-  {
-   "kennung": "Mined by AntPool805",
-   "bloecke": 25,
-   "anteil": 0.0058
-  },
-  {
-   "kennung": "hash-hut",
+   "gruppe": "hash-hut",
    "bloecke": 21,
    "anteil": 0.0048
   },
   {
-   "kennung": "Mined by AntPool971{",
-   "bloecke": 21,
-   "anteil": 0.0048
-  },
-  {
-   "kennung": "Mined by AntPool806",
+   "gruppe": "emcd",
    "bloecke": 19,
    "anteil": 0.0044
   },
   {
-   "kennung": "Mined by AntPool959{",
-   "bloecke": 19,
-   "anteil": 0.0044
-  },
-  {
-   "kennung": "Mined by AntPool970{",
-   "bloecke": 18,
-   "anteil": 0.0041
-  },
-  {
-   "kennung": "Mined by ANTPOOLBCH",
+   "gruppe": "hash2coin",
    "bloecke": 17,
    "anteil": 0.0039
   },
   {
-   "kennung": "Mined by AntPool960",
-   "bloecke": 17,
-   "anteil": 0.0039
-  },
-  {
-   "kennung": "hash2coin",
-   "bloecke": 17,
-   "anteil": 0.0039
-  },
-  {
-   "kennung": "okminer",
+   "gruppe": "okminer",
    "bloecke": 16,
    "anteil": 0.0037
   },
   {
-   "kennung": "HarloLabs",
+   "gruppe": "harlolabs",
    "bloecke": 15,
    "anteil": 0.0035
   },
   {
-   "kennung": "BlockSniper",
+   "gruppe": "blocksniper",
    "bloecke": 14,
    "anteil": 0.0032
   },
   {
-   "kennung": "K1Pool",
+   "gruppe": "solofury",
    "bloecke": 14,
    "anteil": 0.0032
   },
   {
-   "kennung": "SoloFury",
-   "bloecke": 14,
-   "anteil": 0.0032
-  },
-  {
-   "kennung": "Mined by AntPool961",
-   "bloecke": 13,
-   "anteil": 0.003
-  },
-  {
-   "kennung": "Mined on SoloBCH",
-   "bloecke": 13,
-   "anteil": 0.003
-  },
-  {
-   "kennung": "letsmine",
+   "gruppe": "letsmine",
    "bloecke": 12,
    "anteil": 0.0028
   },
   {
-   "kennung": "mined by Sloth8472 on 5tratumOS",
+   "gruppe": "sloth",
    "bloecke": 12,
    "anteil": 0.0028
   },
   {
-   "kennung": "K1Pool P2",
-   "bloecke": 12,
-   "anteil": 0.0028
-  },
-  {
-   "kennung": "solo",
-   "bloecke": 7,
-   "anteil": 0.0016
-  },
-  {
-   "kennung": "[::H3L10SP00L::]",
+   "gruppe": "h3l10sp00l",
    "bloecke": 6,
    "anteil": 0.0014
   },
   {
-   "kennung": "emcd_R20",
-   "bloecke": 6,
-   "anteil": 0.0014
-  },
-  {
-   "kennung": "emcd_R31",
-   "bloecke": 6,
-   "anteil": 0.0014
-  },
-  {
-   "kennung": "2Miners",
+   "gruppe": "bitcoincashpool",
    "bloecke": 5,
    "anteil": 0.0012
   },
   {
-   "kennung": "BitcoinCashPool",
+   "gruppe": "goslimstratum",
    "bloecke": 5,
    "anteil": 0.0012
   },
   {
-   "kennung": "Mined by AntPool901{",
-   "bloecke": 5,
-   "anteil": 0.0012
-  },
-  {
-   "kennung": "GoSlimStratum",
-   "bloecke": 5,
-   "anteil": 0.0012
-  },
-  {
-   "kennung": "K1Pool P1",
-   "bloecke": 5,
-   "anteil": 0.0012
-  },
-  {
-   "kennung": "KardanPool",
+   "gruppe": "kardanpool",
    "bloecke": 4,
    "anteil": 0.0009
   },
   {
-   "kennung": "SoloMiningHQ",
+   "gruppe": "solomininghq",
    "bloecke": 4,
    "anteil": 0.0009
   },
   {
-   "kennung": "fenixpool",
+   "gruppe": "fenixpool",
    "bloecke": 4,
    "anteil": 0.0009
   },
   {
-   "kennung": "Mined with RMT Node on Umbrel",
+   "gruppe": "rmt",
    "bloecke": 4,
    "anteil": 0.0009
   },
   {
-   "kennung": "Mysolopool",
+   "gruppe": "mysolopool",
    "bloecke": 4,
    "anteil": 0.0009
   },
   {
-   "kennung": "themule",
+   "gruppe": "themule",
    "bloecke": 4,
    "anteil": 0.0009
   },
   {
-   "kennung": "SoloBCH Forge",
-   "bloecke": 4,
-   "anteil": 0.0009
-  },
-  {
-   "kennung": "emcd_R30",
-   "bloecke": 4,
-   "anteil": 0.0009
-  },
-  {
-   "kennung": "solopool'k",
-   "bloecke": 4,
-   "anteil": 0.0009
-  },
-  {
-   "kennung": "solopool&",
-   "bloecke": 4,
-   "anteil": 0.0009
-  },
-  {
-   "kennung": "K1Pool P3",
-   "bloecke": 4,
-   "anteil": 0.0009
-  },
-  {
-   "kennung": "solopool%",
-   "bloecke": 4,
-   "anteil": 0.0009
-  },
-  {
-   "kennung": "XP BCH PooL",
+   "gruppe": "nexuspool",
    "bloecke": 3,
    "anteil": 0.0007
   },
   {
-   "kennung": "NexusPool-BCH",
+   "gruppe": "luckyfastblocks",
    "bloecke": 3,
    "anteil": 0.0007
   },
   {
-   "kennung": "luckyfastblocks",
+   "gruppe": "directpool",
    "bloecke": 3,
    "anteil": 0.0007
   },
   {
-   "kennung": "Mined by AntPool900{",
+   "gruppe": "stratumx",
    "bloecke": 3,
    "anteil": 0.0007
   },
   {
-   "kennung": "directpool",
+   "gruppe": "kraskuspool",
    "bloecke": 3,
    "anteil": 0.0007
   },
   {
-   "kennung": "StratumX",
-   "bloecke": 3,
-   "anteil": 0.0007
-  },
-  {
-   "kennung": "KraskusPool",
-   "bloecke": 3,
-   "anteil": 0.0007
-  },
-  {
-   "kennung": "solopool:Q",
-   "bloecke": 3,
-   "anteil": 0.0007
-  },
-  {
-   "kennung": "FastPool",
+   "gruppe": "fastpool",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "Imrbtc pool",
+   "gruppe": "imrbtc",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "US",
+   "gruppe": "miningsystem",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "MiningSystem",
+   "gruppe": "dead",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "Dead Generation",
+   "gruppe": "oneclickminer",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "solopool@",
+   "gruppe": "cortexmining",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "Mined by OneClickMiner",
+   "gruppe": "ckpool",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "solopool;9",
+   "gruppe": "lsoftware",
    "bloecke": 2,
    "anteil": 0.0005
   },
   {
-   "kennung": "mined by cortexMining on 5tratumOS",
-   "bloecke": 2,
-   "anteil": 0.0005
-  },
-  {
-   "kennung": "solopool$",
-   "bloecke": 2,
-   "anteil": 0.0005
-  },
-  {
-   "kennung": "solopool>",
-   "bloecke": 2,
-   "anteil": 0.0005
-  },
-  {
-   "kennung": "ckpool",
-   "bloecke": 2,
-   "anteil": 0.0005
-  },
-  {
-   "kennung": "Mined by AntPool873",
-   "bloecke": 2,
-   "anteil": 0.0005
-  },
-  {
-   "kennung": "solopool>C",
-   "bloecke": 2,
-   "anteil": 0.0005
-  },
-  {
-   "kennung": "Binance",
+   "gruppe": "binance",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "&MR{$R w=wk",
+   "gruppe": "cashstratum",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "0kxx",
+   "gruppe": "blockforge",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "CashStratum",
+   "gruppe": "segpool",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "BCH Solo mining",
+   "gruppe": "diablos",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "n~7",
+   "gruppe": "hyperhashpool",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "BlockForge",
+   "gruppe": "second",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "solopool*",
+   "gruppe": "solominelabcom",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "emcd_R11",
+   "gruppe": "jasmairy",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "j//0",
+   "gruppe": "bcmonster",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "SegPool",
+   "gruppe": "shed-p00l",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "lwqR0lsD",
+   "gruppe": "solominers",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "emcd_R50",
+   "gruppe": "preblock",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "Diablos pool",
+   "gruppe": "luckyturtle",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "j//%>",
+   "gruppe": "cyberko-solo",
    "bloecke": 1,
    "anteil": 0.0002
   },
   {
-   "kennung": "<d",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool`c",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "7Pmk",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "HyperHashPool",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool^",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "KlLX",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "Second Chance Digital",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool~4",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "Rabid Pool",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "&A",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "k//F",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "p2p-spb",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool#'",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "Mined by AntPool874",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solo256",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "A8Qs",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool.orgf_&",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "SoloMineLabCom",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool`",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "Mined with Jasmairy",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "BCMonster",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "shed-p00l",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "emcd_R10",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool@'",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "SoloMiners",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool:",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool=",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool.",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "rodb2008",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "FOSS || GTFO",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool\\gf",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "preblock-bch",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "LuckyTurtle Harbor",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "Cyberko-Solo-BCH",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "K1Pool S2",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "qS u",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "<lHi;10:",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "(Kg",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "k//R.",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "bitcoincash",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "LSoftware DMCC 98108316",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "LSoftware DMCC 98108317",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool|ou",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "k//k",
-   "bloecke": 1,
-   "anteil": 0.0002
-  },
-  {
-   "kennung": "solopool!U7y",
+   "gruppe": "bitcoincash",
    "bloecke": 1,
    "anteil": 0.0002
   }
  ],
- "ohne_kennung": 166,
+ "ohne_kennung": 192,
+ "rohe_kennungen": 146,
+ "gruppen": 69,
  "quelle": "eigene Lesung ueber das P2P-Netz (getdata), Bloecke nach Hash aus unseren Koepfen",
  "art": "counted",
  "angefragt": 4347,
