@@ -1,9 +1,12 @@
 # bch-mainnet-probe.yml - Testlauf: BCH-Mainnet-Koepfe ueber P2P und gezaehlte
 # Wartezeit fuer 1, 3 und 6 Bestaetigungen (Ben, 22.11.2026: KW48, hoechstens ein Tag).
 #
+# Zweiter Testlauf (Ben, 8.12.2026, Miner je Fenster): Coinbase-Kennung je Block
+# der letzten 30 Tage, ganze Bloecke ueber getdata, und gleitende 12er-Fenster.
+#
 # Laeuft nur auf dem Branch messung/bch-mainnet-probe, ohne Secret, kein Commit
 # nach main. Header-Client und Werkzeuge kommen aus pulsehawk/methods, Branch
-# headers/bch-mainnet (Profil bch-mainnet). Seeds und Checkpoints liest der Lauf
+# main (Profil bch-mainnet). Seeds und Checkpoints liest der Lauf
 # aus BCHN src/chainparams.cpp (CMainParams); keine Adresse und kein Hostname
 # steht im Repo oder im Log, nur die Software der Peers.
 name: bch mainnet probe
@@ -36,7 +39,7 @@ jobs:
           python-version: "3.12"
 
       - name: methoden holen
-        run: git clone -q --depth 1 -b headers/bch-mainnet https://github.com/pulsehawk/methods "$RUNNER_TEMP/methods"
+        run: git clone -q --depth 1 -b main https://github.com/pulsehawk/methods "$RUNNER_TEMP/methods"
 
       - name: koepfe holen
         run: |
@@ -60,6 +63,17 @@ jobs:
             --target 600 --k 1 3 6 12 --json data/bch-mainnet/wartezeit.json
           { echo '## BCH mainnet, Wartezeit'; echo '```'; cat data/bch-mainnet/wartezeit.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: coinbase-kennung je block
+        run: |
+          set -eu
+          args=()
+          while read -r s; do args+=(--seed "$s"); done < <(python3 -I "$RUNNER_TEMP/methods/tools/bchn_chainparams.py" "$RUNNER_TEMP/chainparams.cpp" --class CMainParams --seeds)
+          python3 scripts/bch/coinbase_kennung.py --selbsttest
+          python3 scripts/bch/coinbase_kennung.py --methods "$RUNNER_TEMP/methods" \
+            --heads data/bch-mainnet/koepfe.csv.gz --tage 30 "${args[@]}" \
+            --csv data/bch-mainnet/coinbase-30d.csv --json data/bch-mainnet/miner-je-fenster.json
+          { echo '## BCH mainnet, Kennungen je 12er-Fenster'; echo '```'; head -c 3000 data/bch-mainnet/miner-je-fenster.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: secret-scan
         run: python3 scripts/secret_scan.py --baum
 
@@ -70,6 +84,6 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add data/bch-mainnet
           if git diff --cached --quiet; then echo "nichts neu"; exit 0; fi
-          git commit -m "bch mainnet: koepfe und wartezeit [bot]"
+          git commit -m "bch mainnet: koepfe, wartezeit, coinbase-kennungen [bot]"
           for v in 1 2 3; do git pull -q --rebase -X theirs origin messung/bch-mainnet-probe && git push -q origin HEAD:messung/bch-mainnet-probe && exit 0; sleep 10; done
           exit 1
