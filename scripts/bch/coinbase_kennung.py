@@ -36,6 +36,8 @@ Kennung (Regel, absichtlich einfach und hier dokumentiert):
    Jede Regel fasst nur zusammen und trennt nie. Die Zahl je Fenster kann dadurch
    nur kleiner werden, nie groesser; sie bleibt eine Untergrenze.
 Eine Kennung ist kein Miner: hinter einer Pool-Kennung koennen viele Miner stehen.
+(Pruefung je Block: Kopf-Hash = angefragter Hash, Merkle-Wurzel aus allen
+Transaktionen = Wurzel im Kopf, erste Transaktion ist eine Coinbase.)
 Die Zahl verschiedener Kennungen je Fenster ist darum eine Untergrenze.
 
   python3 scripts/bch/coinbase_kennung.py --methods METHODS_DIR --heads koepfe.csv.gz --tage 30 \\
@@ -75,12 +77,48 @@ def varint(b, i):
     return struct.unpack_from("<Q", b, i + 1)[0], i + 9
 
 
+def tx_ende(b, i):
+    """Ende einer Transaktion ab Byte i (BCH, ohne Segwit)."""
+    i += 4
+    n_in, i = varint(b, i)
+    for _ in range(n_in):
+        i += 36
+        n, i = varint(b, i)
+        i += n + 4
+    n_out, i = varint(b, i)
+    for _ in range(n_out):
+        i += 8
+        n, i = varint(b, i)
+        i += n
+    return i + 4
+
+
+def merkle(ids):
+    while len(ids) > 1:
+        if len(ids) % 2:
+            ids = ids + [ids[-1]]
+        ids = [sha256d(ids[k] + ids[k + 1]) for k in range(0, len(ids), 2)]
+    return ids[0]
+
+
 def coinbase_skript(block):
-    """Kopf-Hash und Coinbase-Skript aus den rohen Bytes eines Blocks."""
+    """Kopf-Hash und Coinbase-Skript aus den rohen Bytes eines Blocks. Prueft, dass
+    die Transaktionen genau den Block fuellen und ihre Merkle-Wurzel die im Kopf ist;
+    so gehoert die gelesene Coinbase sicher zu diesem Kopf."""
     kopf_hash = sha256d(block[:80])
     n_tx, i = varint(block, 80)
     if n_tx < 1:
         raise ValueError("block ohne transaktion")
+    start, ids = i, []
+    for _ in range(n_tx):
+        e = tx_ende(block, i)
+        ids.append(sha256d(block[i:e]))
+        i = e
+    if i != len(block):
+        raise ValueError("block laenge passt nicht")
+    if merkle(ids) != block[36:68]:
+        raise ValueError("merkle-wurzel passt nicht")
+    i = start
     i += 4                                   # version
     n_in, i = varint(block, i)
     if n_in < 1:
@@ -302,11 +340,17 @@ def selbsttest():
     # coinbase-skript aus einem kuenstlichen block
     skript = hoehe + b"/AntPool/"
     tx = struct.pack("<i", 1) + bytes([1]) + b"\0" * 32 + b"\xff" * 4 + bytes([len(skript)]) + skript + b"\xff" * 4 + bytes([0]) + b"\0" * 4
-    block = b"\x01" * 80 + bytes([1]) + tx
+    block = b"\x01" * 36 + sha256d(tx) + b"\x01" * 12 + bytes([1]) + tx
     kh, s = coinbase_skript(block)
     ok(kh == sha256d(block[:80]) and s == skript, "coinbase-skript gelesen")
     try:
-        coinbase_skript(b"\x01" * 80 + bytes([1]) + struct.pack("<i", 1) + bytes([1]) + b"\x01" * 36 + bytes([0]))
+        coinbase_skript(block[:40] + b"\x02" + block[41:])
+        ok(False, "falsche merkle-wurzel erkannt")
+    except ValueError:
+        ok(True, "falsche merkle-wurzel erkannt")
+    tx2 = struct.pack("<i", 1) + bytes([1]) + b"\x01" * 36 + bytes([0]) + b"\xff" * 4 + bytes([0]) + b"\0" * 4
+    try:
+        coinbase_skript(b"\x01" * 36 + sha256d(tx2) + b"\x01" * 12 + bytes([1]) + tx2)
         ok(False, "keine coinbase erkannt")
     except ValueError:
         ok(True, "keine coinbase erkannt")
