@@ -171,6 +171,28 @@ def holen(methods, heads, tage, seeds, ab_hoehe=None):
     sys.path.insert(0, os.path.join(methods, "headers"))
     import ph_headers as H
     net = H.NETWORKS["bch-mainnet"]
+    groesster = [0]
+
+    def receive(self):
+        # wie Peer.receive in ph_headers.py, aber mit Platz fuer ganze BCH-Bloecke
+        # (dort sind 8 MB die Grenze, Koepfe brauchen nicht mehr; BCH-Bloecke koennen
+        # groesser sein). Grenze hier 256 MB.
+        head = self._read(24)
+        if head[:4] != self.magic:
+            raise ConnectionError("wrong message start")
+        cmd = head[4:16].rstrip(b"\0").decode(errors="replace")
+        size = struct.unpack("<I", head[16:20])[0]
+        if size > 256 << 20:
+            raise ConnectionError("message too large")
+        payload = self._read(size)
+        if H.sha256d(payload)[:4] != head[20:24]:
+            raise ConnectionError("wrong checksum")
+        if cmd == "ping":
+            self.send("pong", payload)
+        if cmd == "block":
+            groesster[0] = max(groesster[0], size)
+        return cmd, payload
+    H.Peer.receive = receive
     with gzip.open(heads, "rt") as f:
         koepfe = [(int(r["hoehe"]), r["hash"], int(r["zeit"])) for r in csv.DictReader(f)]
     koepfe.sort()
@@ -211,8 +233,9 @@ def holen(methods, heads, tage, seeds, ab_hoehe=None):
                     raise TimeoutError("bloecke kamen nicht")
         except (OSError, ConnectionError, TimeoutError, ValueError, struct.error, IndexError) as e:
             fehler += 1
-            H.log(f"peer abgebrochen ({type(e).__name__}), {len(offen)} offen")
+            H.log(f"peer abgebrochen ({type(e).__name__}: {str(e)[:60]}), {len(offen)} offen")
         p.close()
+    H.log(f"groesster block {groesster[0]} bytes")
     return ziel, fertig, sorted(software), fehler
 
 
@@ -283,7 +306,7 @@ def main():
                 "abruf_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
     with open(a.json, "w") as f:
         json.dump(erg, f, indent=1, ensure_ascii=False)
-    print(json.dumps({k: erg[k] for k in ("bloecke", "fenster", "verschieden_ueblich", "verschieden_9_von_10_mindestens", "verschieden_min", "fehlend")}, default=str))
+    print(json.dumps({k: erg[k] for k in ("bloecke", "fenster", "verschieden_ueblich", "verschieden_9_von_10_mindestens", "verschieden_min")}, default=str), "fehlend:", len(fehlend))
     if len(fehlend) > 0.01 * len(hoehen):
         raise SystemExit("zu viele bloecke fehlen")
 
