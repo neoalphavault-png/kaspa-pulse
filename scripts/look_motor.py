@@ -145,9 +145,24 @@ def zahl_inhalt(s):
             "quelle": "%s, week to %s" % (s["quelle"], tag(s["woche"]))}
 
 
-def newsletter_inhalt():
-    return {"kicker": "free newsletter", "titel": "the kaspa numbers that moved, every monday",
-            "label": "dated and sourced, one short email a week.", "link": KURZLINK_NL}
+# Die zweite Zeile zum Cheat Sheet, im Wortlaut der Anmeldeseite (index.html,
+# #subscribe, die Zeile unter dem Knopf). Nur auf der letzten Seite des
+# Wochen-Karussells und der Top 5 wallets (Ben, 08.12.2026).
+ZEILE_CHEAT = "cheat sheet delivered after email confirmation."
+
+
+def newsletter_inhalt(cheat=False):
+    n = {"kicker": "free newsletter", "titel": "the kaspa numbers that moved, every monday",
+         "label": "dated and sourced, one short email a week.", "link": KURZLINK_NL}
+    if cheat:
+        n["label2"] = ZEILE_CHEAT
+    return n
+
+
+def _label(inh):
+    """Das Label, mit der Cheat-Sheet-Zeile als zweiter Zeile darunter."""
+    z2 = inh.get("label2")
+    return esc(inh["label"]) + ("<div class='zeile2' style='margin-top:14px'>%s</div>" % esc(z2) if z2 else "")
 
 
 # ------------------------------------------------------------ foto
@@ -245,7 +260,7 @@ def seite_html(look, inh, foto_bytes=None):
                 "<div class='t titel' data-rolle='titel' style='left:72px;right:72px;top:200px;color:%s'>%s</div>"
                 % (tinte, esc(inh["titel"])),
                 "<div class='t label' style='left:72px;right:72px;top:470px;color:%s'>%s</div>"
-                % (tinte, esc(inh["label"])),
+                % (tinte, _label(inh)),
                 "<div class='linie' style='left:72px;right:72px;top:700px;background:%s'></div>" % strich,
                 "<div class='t link' data-rolle='titel' data-fit='936' style='left:72px;top:740px;color:%s'>%s</div>"
                 % (tinte, esc(inh["link"])),
@@ -307,7 +322,7 @@ def seite_html(look, inh, foto_bytes=None):
                 % ("#F2F5F4" if dunkel else TINTE, esc(inh["link"])),
                 "<div class='linie' style='left:72px;width:220px;top:862px;height:6px;background:%s'></div>" % TEAL,
                 "<div class='t quelle' style='left:72px;right:72px;top:900px;color:%s'>%s</div>"
-                % (text, esc(inh["label"])),
+                % (text, _label(inh)),
             ]
         else:
             teile += [
@@ -446,7 +461,7 @@ def plan_woche(fuer, ss, stand, speicher, merken=True, schon=None):
         innen = ("A-papier", "D-dunkel", "A-teal") if titel == "A" else ("D-dunkel", "A-papier", "D-hell")
     for i, z in enumerate(zahlen):
         plan.append((innen[i % len(innen)], zahl_inhalt(z), "zahl"))
-    plan.append(("D-hell" if plan[-1][0].startswith("A") else "A-papier", newsletter_inhalt(), "newsletter"))
+    plan.append(("D-hell" if plan[-1][0].startswith("A") else "A-papier", newsletter_inhalt(cheat=True), "newsletter"))
     if merken:
         look_takt.richtung_merken(speicher, "karussell", fuer, "woche",
                                   erlaubt=None if str(fuer) == HALLOWEEN else ("A", "D"),
@@ -497,7 +512,7 @@ def texte(plan):
     """Alle sichtbaren Texte eines Plans, fuer die Textwache."""
     aus = []
     for _, inh, _ in plan:
-        for k in ("kicker", "kicker_r", "titel", "zahl", "label", "quelle", "link"):
+        for k in ("kicker", "kicker_r", "titel", "zahl", "label", "label2", "quelle", "link"):
             if inh.get(k):
                 aus.append(inh[k])
         for kk, vv in inh.get("paar") or ():
@@ -721,6 +736,19 @@ def selbsttest():
     ok("newsletter mit kurzlink, kein engagement-koeder",
        plan[-1][1]["link"] == "kaspapulse.com/nl"
        and not any(w in " ".join(texte([plan[-1]])).lower() for w in ("comment", "like", "share", "follow", "tag a")))
+    # cheat sheet als zweite zeile der letzten seite, im wortlaut der anmeldeseite (Ben, 08.12.2026)
+    nl = plan[-1][1]
+    ok("woche, letzte seite traegt die cheat-sheet-zeile unter dem newsletter-label",
+       nl.get("label2") == ZEILE_CHEAT and nl["label"] == newsletter_inhalt()["label"])
+    ok("die zeile ist wortgleich mit der anmeldeseite und klein geschrieben",
+       ZEILE_CHEAT.rstrip(".") in (REPO / "index.html").read_text(encoding="utf-8") and ZEILE_CHEAT == ZEILE_CHEAT.lower())
+    ok("ohne cheat bleibt die newsletter-seite wie vorher", "label2" not in newsletter_inhalt())
+    ok("die zeile steht in beiden looks der letzten seite, unter dem label",
+       all(seite_html(lk, nl).count(ZEILE_CHEAT) == 1
+           and seite_html(lk, nl).index(nl["label"]) < seite_html(lk, nl).index(ZEILE_CHEAT)
+           for lk in ("A-papier", "D-hell")))
+    ok("keine neue seite: das wochen-karussell hat weiter genau eine newsletter-seite",
+       [x[2] for x in plan].count("newsletter") == 1)
     alt = ("halloween-2026-10-31-01", "how fast is kaspa")
     ok("die alten bilder kommen in keinem plan vor", not any(a in json.dumps(texte(plan)) for a in alt))
     # kontrast der festen farben
