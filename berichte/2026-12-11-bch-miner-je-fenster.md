@@ -5,7 +5,7 @@
 - **Grenze:** Das ist eine **Untergrenze** für verschiedene Miner, keine Zahl der Miner. Eine Kennung ist kein Miner (Abschnitt „Grenzen“).
 - **Quelle:** Eigene Lesung ganzer Blöcke über das P2P-Netz, Etikett **counted**. Keine fremde Quelle.
 - **Zeitraum:** 30 Tage, Höhen 976501 bis 980847, Blockzeit 8.11.2026 15:26:14 bis 8.12.2026 15:24:48 UTC. 4347 Blöcke, keiner fehlt.
-- **PR:** Dieser Bericht, Skript und CSV liegen in einem PR (Nummer unten). Ben merged.
+- **PR:** #378 (Bericht, Skript und CSV). Ben merged.
 
 <!-- discord -->
 BCH Mainnet Miner je Fenster ist fertig. Über 4336 Fenster von 12 Blöcken in 30 Tagen zählen wir üblicherweise 7 verschiedene Coinbase Kennungen, 9 von 10 Fenstern erreichen mindestens 5. Das schwächste Fenster hat 2 Kennungen am 8.12. um 10 Uhr 54 UTC, fast nur solopool. Das ist eine Untergrenze für Miner, keine Minerzahl. Eigene Lesung ganzer Blöcke, kein Block fehlt. Bericht berichte/2026-12-11-bch-miner-je-fenster.md
@@ -133,7 +133,7 @@ python3 scripts/bch/coinbase_kennung.py --aus-csv /tmp/cb.csv --json /tmp/f.json
 
 ## PRs
 
-- **Dieser PR:** Bericht, beide CSV und das Skript. Ben merged, nicht Claude selbst, weil das Ergebnis an Mathieu Geukens geht und du es vorher sehen willst.
+- **#378 (dieser PR):** Bericht, beide CSV und das Skript. Ben merged, nicht Claude selbst, weil das Ergebnis an Mathieu Geukens geht und du es vorher sehen willst.
 - **Probe-Branch `messung/bch-mainnet-probe`:** kein PR, nach der Probe-Regel. Er enthält Workflow-Änderungen.
   - Methods wird von main statt von `headers/bch-mainnet` geholt.
   - Ein neuer Schritt „coinbase-kennung je block“ kam dazu.
