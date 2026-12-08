@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 7 2026",
+  "issue": "DEC 8 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "1.59M",
-  "value_label": "new KAS per day on 7 dec",
-  "headline": "*half* the new coins\nof a year ago.",
+  "value": "563,208",
+  "value_label": "addresses with at least 1 KAS on 5 dec",
+  "headline": "*5,835 fewer addresses*\nin four weeks.",
   "panes": [
     {
       "kind": "compare",
-      "title": "NEW KAS PER DAY",
-      "sub": "computed from the emission schedule",
+      "title": "ADDRESSES WITH 1 KAS OR MORE",
+      "sub": "source kaspalytics address thresholds",
       "rows": [
         {
-          "label": "7 dec",
+          "label": "5 dec",
           "sub": "",
-          "value": "1,585,790",
-          "pct": 50.00000000000003,
-          "tone": "teal"
+          "value": "563,208",
+          "pct": 98.97459418708252,
+          "tone": "red"
         },
         {
-          "label": "7 dec 2025",
+          "label": "7 nov",
           "sub": "",
-          "value": "3,171,580",
+          "value": "569,043",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -28,17 +28,17 @@
     },
     {
       "kind": "anchor",
-      "title": "WHY HALF",
+      "title": "WHAT THE NUMBER IS",
       "lines": [
-        "twelve monthly steps, *no single halving day*.",
-        "*computed* from the emission schedule."
+        "an address is not a person.",
+        "*read* from kaspalytics, both days."
       ]
     }
   ],
-  "sources": "emission schedule",
+  "sources": "kaspalytics.com",
   "site": "kaspapulse.com",
   "post": {
-    "x": "kaspa mints 1,585,790 new KAS a day on 7 dec, computed from the emission schedule. a year earlier it was 3,171,580. twelve monthly steps halve it, there is no single halving day.",
-    "reply": "the full schedule is on kaspapulse.com/kaspa-halving.html."
+    "x": "563,208 kaspa addresses held at least 1 KAS on 5 dec, against 569,043 on 7 nov, source kaspalytics. one wallet can use many addresses, so this counts addresses, not people.",
+    "reply": "the address counts are on kaspapulse.com."
   }
 }
