@@ -37,6 +37,11 @@ MEME. Ein Motiv geht nur einmal raus. Ist das Motiv aus meme_wahr.MOTIV schon
 gepostet, kommt kein Entwurf, nur eine Zeile nach #moderator-only, dass ein
 neues Motiv fehlt. Kein Meme ist besser als dasselbe Meme jede Woche.
 
+TOP 5 WALLETS (Ben, 08.12.2026). An einem Samstag in wallets_woche.FREIGABE
+(nur Sa 12.12.2026) baut der Meme-Takt statt des Memes das Karussell
+"largest balance changes of the week" aus scripts/wallets_woche.py. Art und
+Takt bleiben "meme", die Meme-Sperre gilt an dem Tag nicht.
+
 GEHEIMNISSE nur aus der Umgebung: INSTAGRAM_PAGE_TOKEN, MEDIA_REPO_TOKEN,
 DISCORD_WEBHOOK_LOG, GITHUB_TOKEN. Jede Ausgabe laeuft durch sauber().
 
@@ -211,7 +216,16 @@ def fuer_aufloesen(art, fuer, now=None):
 def bauen(art, fuer, out, look, motiv=None, speicher=None, merken=False):
     """(seiten-texte, caption, bilder, motiv) im Look aus dem Raster."""
     import karussell
-    if art == "meme":
+    if wallets(art, fuer):
+        # top 5 wallets statt meme, einmal freigegeben (Ben, 08.12.2026), scripts/wallets_woche.py
+        import wallets_woche
+        try:
+            ss, cap, bilder = wallets_woche.bauen(fuer, out, speicher, merken=merken)
+        except wallets_woche.Stopp as exc:
+            raise Stopp("wallets, %s" % exc)
+        fehler = karussell.caption_pruefen(cap) + karussell.deckblatt_pruefen(ss)
+        motiv = ""
+    elif art == "meme":
         import meme_wahr
         ss, cap, bilder = meme_wahr.bauen(fuer, out, "messung", (look,), motiv)
         fehler = meme_wahr.pruefen(ss, cap) + karussell.caption_pruefen(cap) + karussell.deckblatt_pruefen(ss)
@@ -235,6 +249,24 @@ def meme_wahr_bauen():
     return meme_wahr.bauen
 
 
+def wallets(art, fuer):
+    """Am freigegebenen Samstag laeuft im Meme-Takt das Karussell "largest
+    balance changes of the week" statt des Memes (Ben, 08.12.2026)."""
+    if art != "meme":
+        return False
+    import wallets_woche
+    return wallets_woche.dran(fuer)
+
+
+def bauer(art, fuer):
+    """Die Funktion, die bauplan und stimm_stand des Entwurfs traegt."""
+    import karussell
+    if wallets(art, fuer):
+        import wallets_woche
+        return wallets_woche.bauen
+    return meme_wahr_bauen() if art == "meme" else karussell.vorbereiten
+
+
 def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, senden=True, stimme_pfad=None):
     """Baut den Entwurf, legt das Manifest ab und schickt ihn nach ops.
     Gibt das Manifest zurueck, oder None, wenn nichts dran ist."""
@@ -242,7 +274,7 @@ def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, send
     import look_takt
     termin_pruefen(art, fuer)
     log = log_lesen(log_pfad)
-    if art == "meme":
+    if art == "meme" and not wallets(art, fuer):
         meme_sperre(log, fuer)
     sp = look_takt.lesen(speicher_pfad)
     serie = "meme" if art == "meme" else "karussell"
@@ -251,15 +283,16 @@ def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, send
     motiv = look_takt.raster_motiv(sp, serie, fuer) if hintergrund.aktiv(fuer) else None
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    if karussell.v2(art, fuer):
+    if karussell.v2(art, fuer) or wallets(art, fuer):
         motiv = None                      # look v2 traegt keine generativen hintergruende
     ss, cap, bilder, motiv_meme = bauen(art, fuer, out, look, motiv, speicher=sp, merken=not probe)
-    if karussell.v2(art, fuer):
-        info = getattr(karussell.rendern, "info", {}) or {}
+    if karussell.v2(art, fuer) or wallets(art, fuer):
+        import wallets_woche
+        info = (getattr(wallets_woche.bauen, "info", {}) if wallets(art, fuer)
+                else getattr(karussell.rendern, "info", {})) or {}
         look = "v2 " + "/".join(x["look"] for x in info.get("seiten", []))
     m = {"art": art, "fuer": fuer, "postzeit": postzeit(art, fuer).isoformat(), "look": look,
-         "caption": cap, "bauplan": getattr(meme_wahr_bauen() if art == "meme" else karussell.vorbereiten,
-                                             "bauplan", ""), "motiv": motiv_meme, "hintergrund": motiv, "probe": probe,
+         "caption": cap, "bauplan": getattr(bauer(art, fuer), "bauplan", ""), "motiv": motiv_meme, "hintergrund": motiv, "probe": probe,
          "bilder": [{"datei": Path(b).name, "sha256": sha(b)} for b in bilder],
          "zahlen": zahlen_aus(ss)}
     (out / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -279,8 +312,7 @@ def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, send
         look_takt.schreiben(sp, speicher_pfad)
         # stimm-regel (Ben, 07.11.2026): der bauplan der caption gilt ab jetzt
         # fuer den tag, die naechsten kanaele sehen ihn in data/stimme-stand.json
-        stimm_stand = getattr(meme_wahr_bauen(), "stimm_stand", None) if art == "meme" else \
-            getattr(karussell.vorbereiten, "stimm_stand", None)
+        stimm_stand = getattr(bauer(art, fuer), "stimm_stand", None)
         if stimm_stand is not None:
             import stimme
             stimme.schreiben(stimm_stand, stimme_pfad, heute=fuer)
@@ -630,7 +662,7 @@ def posten(art, fuer, quelle=None, start="hand", probe=False, log_pfad=None, now
     grund = faellig(art, fuer, start, log, now)
     if grund:
         raise NichtFaellig(grund)
-    if art == "meme":
+    if art == "meme" and not wallets(art, fuer):
         meme_sperre(log, fuer)
     if quelle is None:
         quelle = artefakt_holen(art, fuer, tempfile.mkdtemp(prefix="karussell-"))
@@ -1008,6 +1040,39 @@ def selbsttest():
             os.environ["GITHUB_OUTPUT"] = alt_out
     ok("nicht dran ist gruen (exit 0) mit meldung, nicht rot", rc == 0 and len(gemeldet) == 1
        and "nicht dran" in gemeldet[0] and "neues fehlt" in gemeldet[0])
+
+    # top 5 wallets im meme-takt, nur am freigegebenen samstag (Ben, 08.12.2026)
+    ok("wallets nur meme am 12.12., nicht am 19.12., nicht woche",
+       wallets("meme", "2026-12-12") and not wallets("meme", "2026-12-19") and not wallets("woche", "2026-12-12"))
+    alt_bauen = globals()["bauen"]
+    gebaut = []
+
+    def bauen_attrappe(art, fuer, out, look, motiv=None, speicher=None, merken=False):
+        gebaut.append((art, fuer, motiv))
+        png = Path(out) / "w.png"
+        png.write_bytes(b"x")
+        return [], "cap", [png], ""
+    globals()["bauen"] = bauen_attrappe
+    try:
+        try:
+            mw = entwurf("meme", "2026-12-12", tmp / "w", probe=True, log_pfad=logm, senden=False)
+        except NichtFaellig as exc:
+            mw = str(exc)
+        ok("am 12.12. haelt die meme-sperre die wallets nicht auf, ohne hintergrundmotiv",
+           isinstance(mw, dict) and mw["art"] == "meme" and gebaut == [("meme", "2026-12-12", None)])
+        try:
+            entwurf("meme", "2026-12-19", tmp / "w2", probe=True, log_pfad=logm, senden=False)
+            ok("am 19.12. gilt wieder die meme-sperre", False)
+        except NichtFaellig as exc:
+            ok("am 19.12. gilt wieder die meme-sperre", "neues fehlt" in str(exc))
+    finally:
+        globals()["bauen"] = alt_bauen
+    import contextlib
+    import io
+    import wallets_woche
+    with contextlib.redirect_stdout(io.StringIO()) as wo:
+        rc_w = wallets_woche.selbsttest()
+    ok("selbsttest wallets_woche (%s)" % wo.getvalue().strip().splitlines()[-1], rc_w == 0)
 
     # kaspa community (Ben, 28.10.2026), ohne netz, _post ist eine attrappe
     import io
