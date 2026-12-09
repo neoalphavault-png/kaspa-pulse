@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 8 2026",
+  "issue": "DEC 9 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "563,208",
-  "value_label": "addresses with at least 1 KAS on 5 dec",
-  "headline": "*5,835 fewer addresses*\nin four weeks.",
+  "value": "3.57B KAS",
+  "value_label": "KAS on exchange addresses in the week to 5 dec",
+  "headline": "*0.03B KAS fewer on*\nexchanges in four weeks.",
   "panes": [
     {
       "kind": "compare",
-      "title": "ADDRESSES WITH 1 KAS OR MORE",
-      "sub": "source kaspalytics address thresholds",
+      "title": "KAS ON EXCHANGE ADDRESSES",
+      "sub": "source kaspalytics, weekly reading",
       "rows": [
         {
           "label": "5 dec",
           "sub": "",
-          "value": "563,208",
-          "pct": 98.97459418708252,
-          "tone": "red"
+          "value": "3.57B",
+          "pct": 99.265393,
+          "tone": "teal"
         },
         {
           "label": "7 nov",
           "sub": "",
-          "value": "569,043",
+          "value": "3.60B",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "an address is not a person.",
-        "*read* from kaspalytics, both days."
+        "known exchange addresses only.",
+        "*read* from kaspalytics, both weeks."
       ]
     }
   ],
   "sources": "kaspalytics.com",
   "site": "kaspapulse.com",
   "post": {
-    "x": "563,208 kaspa addresses held at least 1 KAS on 5 dec, against 569,043 on 7 nov, source kaspalytics. one wallet can use many addresses, so this counts addresses, not people.",
-    "reply": "the address counts are on kaspapulse.com."
+    "x": "3.57B KAS were on known exchange addresses in the week to 5 dec, against 3.60B in the week to 7 nov, source kaspalytics. only addresses labelled as exchanges count.",
+    "reply": "the weekly numbers are on kaspapulse.com."
   }
 }
