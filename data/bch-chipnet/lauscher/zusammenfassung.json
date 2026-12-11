@@ -679,9 +679,16 @@
       "ende_utc": "2026-12-11T02:52:01Z",
       "peers_ohne_abzweig_abgelehnt": 40,
       "peers": 114
+    },
+    {
+      "lauf": "20261211T0244",
+      "start_utc": "2026-12-11T02:44:36Z",
+      "ende_utc": "2026-12-11T08:14:36Z",
+      "peers_ohne_abzweig_abgelehnt": 41,
+      "peers": 114
     }
   ],
-  "abgedeckt_h": 533.5,
+  "abgedeckt_h": 539.0,
   "peer_software": [
     "/Bitcoin Cash Node:29.2.0/",
     "/Bitcoin Cash Node:29.2.1",
@@ -699,35 +706,35 @@
     "/Rapids:[entfernt]/",
     "/Vcash:0.1/"
   ],
-  "kette_spitze": 369516,
-  "kettenbloecke": 30761,
-  "davon_angekuendigt_gesehen": 30755,
+  "kette_spitze": 369839,
+  "kettenbloecke": 31085,
+  "davon_angekuendigt_gesehen": 31079,
   "first_seen_typ": {
-    "inv": 29228,
-    "headers": 26,
-    "cmpctblock": 1501
+    "inv": 29550,
+    "headers": 27,
+    "cmpctblock": 1502
   },
   "timestamp_deviation_s": {
-    "n": 30755,
-    "mittel": 4.05,
+    "n": 31079,
+    "mittel": 4.069,
     "median": 3.348,
-    "p90": 21.684,
+    "p90": 21.683,
     "p99": 59.248,
     "min": -718.741,
     "max": 326.852
   },
   "propagation_spread_ms": {
-    "n": 30739,
-    "mittel": 1850.0,
-    "median": 214,
-    "p90": 1325,
-    "p99": 39650,
+    "n": 31063,
+    "mittel": 1861.0,
+    "median": 215,
+    "p90": 1330,
+    "p99": 39746,
     "min": 0,
     "max": 490602
   },
   "peers_je_block": {
-    "n": 30755,
-    "mittel": 54.3,
+    "n": 31079,
+    "mittel": 54.2,
     "median": 53,
     "p90": 92,
     "p99": 131,
@@ -735,10 +742,10 @@
     "max": 169
   },
   "compact": {
-    "bloecke_mit_cmpctblock": 30526,
-    "davon_von_selbst": 29303,
+    "bloecke_mit_cmpctblock": 30848,
+    "davon_von_selbst": 29622,
     "kurz_ids": {
-      "n": 30526,
+      "n": 30848,
       "mittel": 17.7,
       "median": 6,
       "p90": 44,
@@ -747,7 +754,7 @@
       "max": 418
     },
     "fehlend_geschaetzt": {
-      "n": 30526,
+      "n": 30848,
       "mittel": 0.2,
       "median": 0,
       "p90": 0,
@@ -755,13 +762,13 @@
       "min": 0,
       "max": 336
     },
-    "bloecke_ohne_fehlende": 30391,
+    "bloecke_ohne_fehlende": 30713,
     "hinweis": "geschaetzt gegen die bei uns per inv angekuendigten Transaktionen, kein eigener Mempool"
   },
   "stale": {
-    "anzahl": 553,
+    "anzahl": 560,
     "bestaetigungen": 6,
-    "anteil_prozent": 1.766,
+    "anteil_prozent": 1.77,
     "noch_offen_unter_6": 0,
     "ohne_kopf": 3,
     "bloecke": [
@@ -5741,6 +5748,69 @@
         "first_seen_type": "inv",
         "peers_announced": 66,
         "canonical_hash_at_height": "0000000000000c935b505c77e63446def7fbcc947bdb66a7b36c87223501457a"
+      },
+      {
+        "height": 369635,
+        "hash": "000000000000117804ed69e29220a3f6ab404e154177b2e8bc52c6f509a63896",
+        "header_time_utc": "2026-12-11T04:52:11Z",
+        "first_seen_utc": "2026-12-11T04:52:21.951Z",
+        "first_seen_type": "inv",
+        "peers_announced": 42,
+        "canonical_hash_at_height": "000000000000045f582b36177759c465b4d3e39db155219699470375f430d4db"
+      },
+      {
+        "height": 369649,
+        "hash": "00000000000002a9575ac51c375ff9a052dfd625664f920d9e93ea1e7e64b952",
+        "header_time_utc": "2026-12-11T05:06:35Z",
+        "first_seen_utc": "2026-12-11T05:06:35.886Z",
+        "first_seen_type": "inv",
+        "peers_announced": 41,
+        "canonical_hash_at_height": "00000000000013bc55f0e4cc19dc8505318edb24379d128d9432405bd9726d4a"
+      },
+      {
+        "height": 369668,
+        "hash": "00000000000008fbc7c694681e0ea895583b9fee25c7755fa8d4907a0a87e8da",
+        "header_time_utc": "2026-12-11T05:24:33Z",
+        "first_seen_utc": "2026-12-11T05:24:37.066Z",
+        "first_seen_type": "inv",
+        "peers_announced": 51,
+        "canonical_hash_at_height": "0000000000000d7a061d596f9e9bb20f15f0ed03fd482e2f3d12ab5707ba4995"
+      },
+      {
+        "height": 369730,
+        "hash": "00000000000007772005ee1cbc88ec9654b5609ce14027e9298367aca038a195",
+        "header_time_utc": "2026-12-11T06:24:18Z",
+        "first_seen_utc": "2026-12-11T06:24:38.493Z",
+        "first_seen_type": "inv",
+        "peers_announced": 63,
+        "canonical_hash_at_height": "000000000000149c23cd9178e06970066dc96eaeb002a8fcd47289cc89e4006b"
+      },
+      {
+        "height": 369756,
+        "hash": "000000000000090bf42144a69d2025fe0e75b8f72ecc258e6114b8cd267f84dd",
+        "header_time_utc": "2026-12-11T06:50:21Z",
+        "first_seen_utc": "2026-12-11T06:50:43.058Z",
+        "first_seen_type": "inv",
+        "peers_announced": 82,
+        "canonical_hash_at_height": "000000000000043162387021d16f630770a22df6eddc433d7c164a13692720f9"
+      },
+      {
+        "height": 369787,
+        "hash": "000000000001a7ee380be6ed371676270f16c822e1c81a6fe9dd890577a9e975",
+        "header_time_utc": "2026-12-11T07:20:01Z",
+        "first_seen_utc": "2026-12-11T07:20:02.830Z",
+        "first_seen_type": "cmpctblock",
+        "peers_announced": 1,
+        "canonical_hash_at_height": "00000000003257f1c86c84bd8d9db62a248ab56eb18c62c1429a239b02b387a6"
+      },
+      {
+        "height": 369791,
+        "hash": "0000000000154e418d379dbfdc37045f7f17f3c94f65c801d9ec92129c1cc5e8",
+        "header_time_utc": "2026-12-11T07:24:28Z",
+        "first_seen_utc": "2026-12-11T07:24:33.841Z",
+        "first_seen_type": "cmpctblock",
+        "peers_announced": 1,
+        "canonical_hash_at_height": "000000000033644b79935b783aeaaa469ebfd7850f139aa9981eacacb73a1384"
       }
     ]
   }
