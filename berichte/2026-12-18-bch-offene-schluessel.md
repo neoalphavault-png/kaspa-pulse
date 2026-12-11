@@ -5,7 +5,7 @@
 - **Grund:** Unser BCHN auf c2 ist geprunt und hat keinen Transaktionsindex. Damit fehlt die Auskunft, von welchen Adressen schon einmal ausgegeben wurde. Diese Auskunft braucht alle Eingaben seit dem Genesis-Block, also rund 250 GB Blöcke, die der Knoten gelöscht hat. Den UTXO-Bestand an einer Höhe gibt BCHN ebenfalls nicht als Liste heraus.
 - **Was in einem Tag ginge:** nur Gruppe (a), die Ausgaben direkt an einen öffentlichen Schlüssel (P2PK). Das braucht einen Lauf auf c2, den nur du starten kannst. Das wäre eine Untergrenze, nicht die gefragte Zahl. Entscheidung bei dir (Frage 1).
 - **Geliefert:** die Definition, die Gegenprobe zu Glassnode, die Grenzen und was fehlt, je mit Aufwand. Kein Code, keine Rohdaten.
-- **PR:** Nummer unten.
+- **PR:** #379.
 
 <!-- discord -->
 BCH offene Schlüssel, Schritt 1 Machbarkeit. Nicht in einem Tag machbar, daher keine Zahl. Unser BCHN ist geprunt und ohne Transaktionsindex, die Auskunft über Adressen mit früherer Ausgabe braucht alle Eingaben seit Genesis, rund 250 GB Blöcke. In einem Tag ginge nur der P2PK Teil als Untergrenze, mit einem Lauf auf c2 durch Ben. Definition, Gegenprobe zu Glassnode und Grenzen stehen im Bericht. Bericht berichte/2026-12-18-bch-offene-schluessel.md
@@ -157,7 +157,7 @@ Kein neuer Code, also kein neuer Selbsttest. Secret-Scan `--staged` und `--baum`
 
 ## PRs
 
-- **Dieser PR:** nur dieser Bericht.
+- **#379:** nur dieser Bericht, von mir nach grünen Checks selbst gemergt (Bericht-Regel).
 
 ## Offene Fragen an Ben
 
