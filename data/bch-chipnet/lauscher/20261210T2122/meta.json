@@ -1,0 +1,1498 @@
+{
+  "art": "ein Zuhoerer (kein eigener Knoten), Verbindungen zu Chipnet-Knoten aus BCHN chainparams",
+  "netz": "chipnet",
+  "start_utc": "2026-12-10T21:22:01Z",
+  "ende_utc": "2026-12-11T02:52:01Z",
+  "geplantes_ende_utc": "2026-12-11T02:52:01Z",
+  "dauer_min": 330.0,
+  "protokoll": 70016,
+  "peers": [
+    {
+      "peer": "peer_1",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369185,
+      "verbunden_utc": "2026-12-10T21:22:12Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 337
+    },
+    {
+      "peer": "peer_2",
+      "software": "/Knuth:1.9.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369185,
+      "verbunden_utc": "2026-12-10T21:22:14Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 26,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-10T21:55:10Z"
+    },
+    {
+      "peer": "peer_3",
+      "software": "/Rapids:[entfernt]/",
+      "version": 70016,
+      "gemeldete_hoehe": 369185,
+      "verbunden_utc": "2026-12-10T21:22:30Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 332,
+      "ganze_bloecke": 1,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_4",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369185,
+      "verbunden_utc": "2026-12-10T21:22:31Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 50,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-10T22:20:19Z"
+    },
+    {
+      "peer": "peer_5",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369186,
+      "verbunden_utc": "2026-12-10T21:22:44Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 330,
+      "getrennt_utc": "2026-12-11T02:52:01Z"
+    },
+    {
+      "peer": "peer_6",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369186,
+      "verbunden_utc": "2026-12-10T21:22:46Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 330
+    },
+    {
+      "peer": "peer_7",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369186,
+      "verbunden_utc": "2026-12-10T21:22:47Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 330
+    },
+    {
+      "peer": "peer_8",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369186,
+      "verbunden_utc": "2026-12-10T21:22:48Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 330
+    },
+    {
+      "peer": "peer_9",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369186,
+      "verbunden_utc": "2026-12-10T21:22:48Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 330
+    },
+    {
+      "peer": "peer_10",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369186,
+      "verbunden_utc": "2026-12-10T21:22:49Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 330,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_11",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369186,
+      "verbunden_utc": "2026-12-10T21:22:49Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 330
+    },
+    {
+      "peer": "peer_12",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:01Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 306
+    },
+    {
+      "peer": "peer_13",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:02Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 312,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_14",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:03Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 306,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_15",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:04Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 306
+    },
+    {
+      "peer": "peer_16",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:06Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 306
+    },
+    {
+      "peer": "peer_17",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:07Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 306,
+      "getrennt_utc": "2026-12-11T02:52:01Z"
+    },
+    {
+      "peer": "peer_18",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:21Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 306,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_19",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:22Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 306
+    },
+    {
+      "peer": "peer_20",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369210,
+      "verbunden_utc": "2026-12-10T21:53:22Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 306
+    },
+    {
+      "peer": "peer_21",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369238,
+      "verbunden_utc": "2026-12-10T22:23:33Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 277,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_22",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369238,
+      "verbunden_utc": "2026-12-10T22:23:33Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 283,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_23",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369238,
+      "verbunden_utc": "2026-12-10T22:23:34Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 281
+    },
+    {
+      "peer": "peer_24",
+      "software": "/Rapids:2026-12.4650fb18/",
+      "version": 70016,
+      "gemeldete_hoehe": 369238,
+      "verbunden_utc": "2026-12-10T22:23:35Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 278,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_25",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369238,
+      "verbunden_utc": "2026-12-10T22:23:37Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 1,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-10T22:24:44Z"
+    },
+    {
+      "peer": "peer_26",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369238,
+      "verbunden_utc": "2026-12-10T22:23:38Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 277
+    },
+    {
+      "peer": "peer_27",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369239,
+      "verbunden_utc": "2026-12-10T22:23:52Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 276,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_28",
+      "software": "/Rapids:[entfernt]/",
+      "version": 70016,
+      "gemeldete_hoehe": 369239,
+      "verbunden_utc": "2026-12-10T22:23:53Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 277,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_29",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369239,
+      "verbunden_utc": "2026-12-10T22:23:54Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 276
+    },
+    {
+      "peer": "peer_30",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369239,
+      "verbunden_utc": "2026-12-10T22:23:54Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 276,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_31",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369239,
+      "verbunden_utc": "2026-12-10T22:23:56Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 276
+    },
+    {
+      "peer": "peer_32",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369266,
+      "verbunden_utc": "2026-12-10T22:54:07Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 249
+    },
+    {
+      "peer": "peer_33",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369266,
+      "verbunden_utc": "2026-12-10T22:54:07Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 254
+    },
+    {
+      "peer": "peer_34",
+      "software": "/Knuth:1.9.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369266,
+      "verbunden_utc": "2026-12-10T22:54:08Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 3,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-10T22:55:29Z"
+    },
+    {
+      "peer": "peer_35",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:10Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 248
+    },
+    {
+      "peer": "peer_36",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:11Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 248,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_37",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:13Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 248,
+      "getrennt_utc": "2026-12-11T02:52:01Z"
+    },
+    {
+      "peer": "peer_38",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:13Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 248,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_39",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:14Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 248
+    },
+    {
+      "peer": "peer_40",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:14Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 248
+    },
+    {
+      "peer": "peer_41",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:15Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 248,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_42",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369266,
+      "verbunden_utc": "2026-12-10T22:54:17Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 3,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-10T22:55:26Z"
+    },
+    {
+      "peer": "peer_43",
+      "software": "/Rapids:[entfernt]/",
+      "version": 70016,
+      "gemeldete_hoehe": 369267,
+      "verbunden_utc": "2026-12-10T22:54:18Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 249,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_44",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:28Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 219,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_45",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:28Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 219
+    },
+    {
+      "peer": "peer_46",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:29Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 219
+    },
+    {
+      "peer": "peer_47",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:29Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 219,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_48",
+      "software": "/Rapids:2026-12.4650fb18/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:30Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 220,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_49",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:30Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 1,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-10T23:25:01Z"
+    },
+    {
+      "peer": "peer_50",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:32Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 64,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T00:24:31Z"
+    },
+    {
+      "peer": "peer_51",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:34Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 219,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_52",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:35Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 219
+    },
+    {
+      "peer": "peer_53",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:48Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 222,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_54",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369296,
+      "verbunden_utc": "2026-12-10T23:24:49Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 222
+    },
+    {
+      "peer": "peer_55",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:01Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 185,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_56",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:03Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 185
+    },
+    {
+      "peer": "peer_57",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:04Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 185,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_58",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:06Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 185
+    },
+    {
+      "peer": "peer_59",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:06Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 185,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_60",
+      "software": "/Knuth:1.9.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:07Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 69,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T00:55:06Z"
+    },
+    {
+      "peer": "peer_61",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:09Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 67,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T00:55:07Z"
+    },
+    {
+      "peer": "peer_62",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:09Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 185
+    },
+    {
+      "peer": "peer_63",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:10Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 185,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_64",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369330,
+      "verbunden_utc": "2026-12-10T23:55:12Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 185
+    },
+    {
+      "peer": "peer_65",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:25:37Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 153,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_66",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:25:52Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 153,
+      "getrennt_utc": "2026-12-11T02:52:01Z"
+    },
+    {
+      "peer": "peer_67",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:25:52Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 153,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_68",
+      "software": "/Rapids:2026-12.4650fb18/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:25:53Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 154,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_69",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:25:55Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 67,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T01:25:54Z"
+    },
+    {
+      "peer": "peer_70",
+      "software": "/Knuth:1.9.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:25:57Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 67,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T01:25:56Z"
+    },
+    {
+      "peer": "peer_71",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:25:59Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 153,
+      "getrennt_utc": "2026-12-11T02:52:01Z"
+    },
+    {
+      "peer": "peer_72",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:26:02Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 153
+    },
+    {
+      "peer": "peer_73",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369362,
+      "verbunden_utc": "2026-12-11T00:26:02Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 153
+    },
+    {
+      "peer": "peer_74",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:13Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 115,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_75",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:13Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 115
+    },
+    {
+      "peer": "peer_76",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:14Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 115
+    },
+    {
+      "peer": "peer_77",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:15Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 115,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_78",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:16Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 115
+    },
+    {
+      "peer": "peer_79",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:18Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 1,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T00:57:53Z"
+    },
+    {
+      "peer": "peer_80",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:18Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 115,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_81",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:19Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 115,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_82",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:33Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 115,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_83",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:34Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 115
+    },
+    {
+      "peer": "peer_84",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369400,
+      "verbunden_utc": "2026-12-11T00:56:36Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 115,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_85",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:46Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 84
+    },
+    {
+      "peer": "peer_86",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:47Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 86
+    },
+    {
+      "peer": "peer_87",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:48Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 84
+    },
+    {
+      "peer": "peer_88",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:50Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 84,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_89",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:51Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 84
+    },
+    {
+      "peer": "peer_90",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:55Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 64,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T02:26:53Z"
+    },
+    {
+      "peer": "peer_91",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:57Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 84,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_92",
+      "software": "/Rapids:[entfernt]/",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:26:58Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 84,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_93",
+      "software": "/Knuth:1.9.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369431,
+      "verbunden_utc": "2026-12-11T01:27:12Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 15,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T01:43:45Z"
+    },
+    {
+      "peer": "peer_94",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:23Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 53
+    },
+    {
+      "peer": "peer_95",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:24Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 53
+    },
+    {
+      "peer": "peer_96",
+      "software": "/Rapids:2026-12.4650fb18/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:26Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 53,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_97",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:26Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 53,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_98",
+      "software": "/Knuth:1.10.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:28Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 53
+    },
+    {
+      "peer": "peer_99",
+      "software": "/Knuth:1.9.0/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:29Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 3,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T02:01:17Z"
+    },
+    {
+      "peer": "peer_100",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:31Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 53
+    },
+    {
+      "peer": "peer_101",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:31Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 53,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_102",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:45Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 1,
+      "ende_grund": "ConnectionError",
+      "getrennt_utc": "2026-12-11T01:58:56Z"
+    },
+    {
+      "peer": "peer_103",
+      "software": "/Rapids:[entfernt]/",
+      "version": 70016,
+      "gemeldete_hoehe": 369462,
+      "verbunden_utc": "2026-12-11T01:57:46Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 53,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_104",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369495,
+      "verbunden_utc": "2026-12-11T02:28:10Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 20,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_105",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369495,
+      "verbunden_utc": "2026-12-11T02:28:11Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 20
+    },
+    {
+      "peer": "peer_106",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369495,
+      "verbunden_utc": "2026-12-11T02:28:12Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 19,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_107",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:14Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 19,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    },
+    {
+      "peer": "peer_108",
+      "software": "/Vcash:0.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:14Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 19
+    },
+    {
+      "peer": "peer_109",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:16Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 19,
+      "getrennt_utc": "2026-12-11T02:52:01Z"
+    },
+    {
+      "peer": "peer_110",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:18Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 19,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_111",
+      "software": "/Bitcoin Cash Node:29.2.1/",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:18Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 19
+    },
+    {
+      "peer": "peer_112",
+      "software": "/Rapids:2026-12.4650fb18/",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:19Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 19,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_113",
+      "software": "/Rapids:[entfernt]/",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:20Z",
+      "erbeten": [
+        "cmpctblock",
+        "inv"
+      ],
+      "ankuendigungen": 19,
+      "getrennt_utc": "2026-12-11T02:52:02Z"
+    },
+    {
+      "peer": "peer_114",
+      "software": "/Bitcoin Cash Node:29.2.1",
+      "version": 70016,
+      "gemeldete_hoehe": 369496,
+      "verbunden_utc": "2026-12-11T02:28:20Z",
+      "erbeten": [
+        "cmpctblock",
+        "headers"
+      ],
+      "ankuendigungen": 19,
+      "getrennt_utc": "2026-12-11T02:52:03Z"
+    }
+  ],
+  "peers_ohne_abzweig_abgelehnt": 40,
+  "block_hashes_gesehen": 333,
+  "koepfe_geholt": 333,
+  "zeitquelle": "Uhr des Runners (NTP), Millisekunden",
+  "labels": "peer_N je Lauf neu vergeben, nicht lauf-uebergreifend",
+  "uhr": {
+    "anfang": {
+      "zeit_utc": "2026-12-10T21:22:01Z",
+      "quelle": "chronyc tracking",
+      "werte": {
+        "System time": "0.000000002 seconds fast of NTP time",
+        "Last offset": "-0.000034563 seconds",
+        "RMS offset": "0.000034563 seconds",
+        "Leap status": "Normal"
+      }
+    },
+    "ende": {
+      "zeit_utc": "2026-12-11T02:52:03Z",
+      "quelle": "chronyc tracking",
+      "werte": {
+        "System time": "0.000000798 seconds fast of NTP time",
+        "Last offset": "+0.000001322 seconds",
+        "RMS offset": "0.000004915 seconds",
+        "Leap status": "Normal"
+      }
+    },
+    "synchron_beim_start": "ja",
+    "warten": {
+      "gewartet_s": 1,
+      "hoechstens_s": 120,
+      "quelle": "chronyc waitsync"
+    }
+  }
+}
