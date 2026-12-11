@@ -1194,14 +1194,17 @@ def bauen(p, edition, ziel=None):
 # man sich anmelden soll (ad1-whales-v3: 0 Anmeldungen). Gleiche Logik wie
 # kaspapulse.com/whales: 2 Zahlen offen, 6 gesperrt. Die gesperrten Werte sind
 # ein unscharfer Block ohne Ziffer, im HTML steht keine echte Zahl.
-#   seite 1  titel, alle 8 fragen, werte 1 und 5 offen, 6 gesperrt
+#   seite 1  titel, alle 8 fragen, die werte in TEASER_OFFEN offen, die anderen gesperrt
 #   seite 2  zahl 1 (biggest wallet) voll, wie im pdf
-#   seite 3  zahl 5 (next reward cut) voll, wie im pdf
-#   seite 4  "6 more numbers, dated and sourced, in the cheat sheet. free by email, link in bio."
+#   seite 3  zahl 2 (exchanges) voll, wie im pdf. bis 11.12.2026 war es zahl 5
+#   seite 4  "4 more numbers, dated and sourced, in the cheat sheet. free by email, link in bio."
 # Dazu das Titelmotiv als Anzeigenbild 1080x1350 und 1080x1920, unten frei,
 # dort liegt der Button von Instagram.
-TEASER_OFFEN = (1, 5)
-TEASER_SCHLUSS = ("6 more numbers, dated and sourced, in the cheat sheet.", "free by email, link in bio.")
+# wie /whales: offen 1, 2, 4 und 7, gesperrt 3, 5, 6 und 8 (Ben, 11.12.2026)
+TEASER_OFFEN = (1, 2, 4, 7)
+TEASER_VOLL = (1, 2)            # die zwei zahlen, die im teaser eine ganze seite bekommen
+TEASER_SCHLUSS = ("%d more numbers, dated and sourced, in the cheat sheet." % (8 - len(TEASER_OFFEN)),
+                  "free by email, link in bio.")
 ANZEIGE_FREI_UNTEN = {1350: 230, 1920: 380}      # px ohne text, dort liegt der instagram-button
 ANZEIGE_FREI_OBEN = {1350: 0, 1920: 250}         # story: profilzeile oben
 
@@ -1241,7 +1244,7 @@ def zu_block():
 
 
 def teaser_titel(p, k, edition, h=SEITE_PX[1], fuss=True):
-    """Das Titelmotiv: alle 8 Fragen, nur die Werte 1 und 5 offen."""
+    """Das Titelmotiv: alle 8 Fragen, nur die Werte in TEASER_OFFEN offen."""
     marke = edition_marke(p, edition)
     zeilen = []
     for c in k:
@@ -1254,7 +1257,8 @@ def teaser_titel(p, k, edition, h=SEITE_PX[1], fuss=True):
                       '<div class="v">%s</div></div>' % (c["n"], c["q"], klein, wert))
     frei_o, frei_u = ANZEIGE_FREI_OBEN.get(h, 0), (0 if fuss else ANZEIGE_FREI_UNTEN.get(h, 0))
     stil = "height:%dpx;padding-top:%dpx;padding-bottom:%dpx" % (h, 56 + frei_o, frei_u)
-    fusszeile = ('<div class="foot"><span>2 of 8 open · %s</span><b>kaspapulse.com</b></div>' % marke
+    fusszeile = ('<div class="foot"><span>%d of 8 open · %s</span><b>kaspapulse.com</b></div>'
+                 % (len(TEASER_OFFEN), marke)
                  if fuss else "")
     return """<section class="pg cv tz%s" style="%s">%s
 <h1>the 8 kaspa numbers <em>whales watch</em></h1>
@@ -1284,8 +1288,8 @@ def teaser_seiten(p, edition):
     k = karten(p)
     nach_n = {c["n"]: c for c in k}
     return [("teaser-1-titel", 1080, 1350, teaser_titel(p, k, edition)),
-            ("teaser-2-zahl-1", 1080, 1350, seite(nach_n[1])),
-            ("teaser-3-zahl-5", 1080, 1350, seite(nach_n[5])),
+            ("teaser-2-zahl-%d" % TEASER_VOLL[0], 1080, 1350, seite(nach_n[TEASER_VOLL[0]])),
+            ("teaser-3-zahl-%d" % TEASER_VOLL[1], 1080, 1350, seite(nach_n[TEASER_VOLL[1]])),
             ("teaser-4-schluss", 1080, 1350, teaser_ende(k, edition, p)),
             ("anzeige-1080x1350", 1080, 1350, teaser_titel(p, k, edition, 1350, fuss=False)),
             ("anzeige-1080x1920", 1080, 1920, teaser_titel(p, k, edition, 1920, fuss=False))]
@@ -1320,10 +1324,15 @@ def teaser_pruefen(p, edition, seiten=None):
 def teaser_caption(p, edition):
     """Ohne Engagement-Koeder, mit Edition und Monat (Ben, 01.11.2026)."""
     monat = dt.date.fromisoformat(p["stand"])
-    return ("the 8 kaspa numbers whales watch, edition %d, %s %d. 2 of them in this post, the biggest "
-            "wallet and the next block reward cut, each with its date and source. the other 6 are in "
-            "the cheat sheet, free by email, link in bio.\n\n#kaspa #kas #blockdag"
-            % (edition, MONATE_LANG[monat.month - 1], monat.year))
+    return ("the 8 kaspa numbers whales watch, edition %d, %s %d. %s of them in this post, the biggest "
+            "wallet, kas on exchanges, wallets with 100 kas or more and the hashrate, each with its date and "
+            "source. the other %s are in the cheat sheet, free by email, link in bio.\n\n#kaspa #kas #blockdag"
+            % (edition, MONATE_LANG[monat.month - 1], monat.year, wort_klein(len(TEASER_OFFEN)),
+               wort_klein(8 - len(TEASER_OFFEN))))
+
+
+def wort_klein(n):
+    return {2: "two", 4: "four", 6: "six"}.get(n, str(n))
 
 
 def teaser_rendern(p, edition, ordner):
@@ -1893,10 +1902,15 @@ def selbsttest():
     k2 = karten(p2)
     titel = ts[0][3]
     ok("teaser, alle 8 fragen auf dem titel", all(c["q"] in titel for c in k2))
-    ok("teaser, werte 1 und 5 offen mit datum", k2[0]["big"] in titel and k2[4]["big"] in titel
+    ok("teaser offen wie /whales, 1, 2, 4 und 7 (Ben, 11.12.2026)", TEASER_OFFEN == (1, 2, 4, 7)
+       and ts[1][0] == "teaser-2-zahl-1" and ts[2][0] == "teaser-3-zahl-2")
+    ok("teaser, zahl 5 (reward cut) nirgends im teaser", not re.search(
+       r"(?<![\w.,])%s(?![\w.,])" % re.escape(k2[4]["big"]), " ".join(x[3] for x in ts))
+       and k2[4]["date"] not in " ".join(x[3] for x in ts))
+    ok("teaser, werte 1, 2, 4 und 7 offen mit datum", all(k2[n - 1]["big"] in titel for n in TEASER_OFFEN)
        and "as of %s" % tag_lang(p2["zahlen"]["entityx"]["stichtag"]) in titel)
-    ok("teaser, 6 werte gesperrt, im html keine echte zahl",
-       titel.count('class="zu"') == 6 and not any(
+    ok("teaser, 4 werte gesperrt, im html keine echte zahl",
+       titel.count('class="zu"') == 4 and not any(
            re.search(r"(?<![\w.,])%s(?![\w.,])" % re.escape(c["big"]), " ".join(x[3] for x in ts))
            for c in k2 if c["n"] not in TEASER_OFFEN))
     ok("teaser, schlussseite mit bens satz", TEASER_SCHLUSS[0] in ts[3][3] and TEASER_SCHLUSS[1] in ts[3][3])

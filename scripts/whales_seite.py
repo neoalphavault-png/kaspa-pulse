@@ -28,8 +28,9 @@ die Zuordnung zur Kampagne laeuft ueber die versteckten UTM-Felder fuer Brevo.
 
 AB EDITION 2 (Ben, 29.10.2026)
 54 Besucher aus der Anzeige, 0 Anmeldungen: die ganze Edition stand offen da.
-Ab Edition 2 zeigt die Seite oben die Ueberschrift und genau 2 der 8 Zahlen
-(OFFEN) mit Datum und Quelle. Die anderen 6 sind gesperrte Karten: nur die
+Ab Edition 2 zeigt die Seite oben die Ueberschrift und die Zahlen in OFFEN
+mit Datum und Quelle, bis 11.12.2026 waren das 1 und 5, seitdem 1, 2, 4 und 7
+(Ben, Abmachung mit Muse). Die anderen sind gesperrte Karten: nur die
 Frage, statt der Zahl ein unscharfer Block ohne Ziffern, darunter "in the
 cheat sheet, free by email". Im HTML der gesperrten Karten steht keine echte
 Zahl, der Selbsttest prueft das. Darunter das eine Formular. Kein Countdown,
@@ -67,7 +68,9 @@ PROBE = REPO / "scripts" / "cheat-sheet-probe.json"
 STAND = REPO / "data" / "whales-stand.json"
 # die 2 offenen zahlen ab edition 2: die groesste wallet (die frage der anzeige)
 # und der reward cut, eine regel des protokolls, die jeder pruefen kann
-OFFEN = (1, 5)
+# offen 1, 2, 4 und 7, gesperrt 3, 5, 6 und 8 (Ben, 11.12.2026, Abmachung
+# mit Muse fuer den Instagram-Test). Bis dahin waren 1 und 5 offen.
+OFFEN = (1, 2, 4, 7)
 GESPERRT_TEXT = "in the cheat sheet, free by email"
 FORM_TITEL = "get all 8 numbers of the %s edition, plus the weekly numbers every monday"
 FORM_TEXT = ("free, one mail every monday, unsubscribe anytime. after you confirm, "
@@ -307,19 +310,20 @@ def seite_teaser(p):
     form = formular(FORM_TITEL % monat, FORM_TEXT)
     return SEITE_KOPF % dict(titel=esc(TITEL), beschr=esc(BESCHREIBUNG), url=URL, stil=STIL) + """<section class="kopf v2">
   <h1>%(versprechen)s</h1>
-  <p class="lead">the %(monat)s edition, numbers as of %(stand)s. 2 of the 8 are open here, each with its date and where it comes from.</p>
+  <p class="lead">the %(monat)s edition, numbers as of %(stand)s. %(n_offen)d of the 8 are open here, each with its date and where it comes from.</p>
 </section>
-<ul class="zahlen offen" aria-label="2 of the 8 numbers">
+<ul class="zahlen offen" aria-label="%(n_offen)d of the 8 numbers">
 %(offen)s
 </ul>
-<ul class="zahlen zu" aria-label="6 more numbers in the cheat sheet">
+<ul class="zahlen zu" aria-label="%(n_zu)d more numbers in the cheat sheet">
 %(zu)s
 </ul>
 <section class="unten">
 %(form)s
 </section>
 """ % dict(versprechen=VERSPRECHEN, monat=monat, stand=startseite.d_kurz(stand), offen=offen, zu=zu,
-           form=form) + SEITE_FUSS % dict(skript=SKRIPT + "\n" + zahl5_skript(), analytics=web_analytics.BLOCK)
+           form=form, n_offen=len(OFFEN), n_zu=8 - len(OFFEN)) + SEITE_FUSS % dict(
+        skript=SKRIPT + ("\n" + zahl5_skript() if 5 in OFFEN else ""), analytics=web_analytics.BLOCK)
 
 
 SEITE_KOPF = """<!DOCTYPE html>
@@ -586,9 +590,13 @@ def selbsttest():
     # ab edition 2 (Ben, 29.10.2026)
     t = seite(p, 2)
     ok("edition 2, wachen gruen", pruefen_inhalt(t, ks, 2) == [], pruefen_inhalt(t, ks, 2))
-    ok("edition 2, genau 2 zahlen offen", t.count('<p class="big">') == 2
-       and all(esc(ks[n - 1]["big"]) in t for n in OFFEN))
-    ok("edition 2, 6 gesperrte karten mit frage", t.count('<li class="gesperrt">') == 6
+    ok("offen 1, 2, 4 und 7, gesperrt 3, 5, 6 und 8 (Ben, 11.12.2026)", OFFEN == (1, 2, 4, 7))
+    ok("edition 2, genau 4 zahlen offen", t.count('<p class="big">') == 4
+       and all(esc(ks[n - 1]["big"]) in t for n in OFFEN) and "4 of the 8 are open here" in t
+       and 'aria-label="4 more numbers in the cheat sheet"' in t)
+    ok("zahl 5 gesperrt, kein browser-skript fuer zahl 5 und kein reward-datum im html",
+       'data-zahl="5"' not in t and "emissionsplan" not in t and esc(ks[4]["big"]) not in t)
+    ok("edition 2, 4 gesperrte karten mit frage", t.count('<li class="gesperrt">') == 4
        and all(esc(k["q"]) in t for k in ks))
     ok("edition 2, keine echte zahl im html der gesperrten",
        all(esc(k[f]) not in t for k in ks if k["n"] not in OFFEN for f in ("big", "unit", "date")),
