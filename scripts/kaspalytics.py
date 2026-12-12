@@ -69,6 +69,36 @@ verschoben. Deshalb greift die Korrektur hier nur in der ersten Stunde
 nach Mitternacht; fuer die Covenant-Reihe liefern beide Fassungen
 Zeichen fuer Zeichen dasselbe.
 
+MOMENT, KORREKTUR VOM 12.12.2026
+Das Cheat Sheet liest die Boersenreihe (supply/exchange-holdings) seit
+Edition 1 mit der Art "moment". Bis zum 12.12. kannte stichtag() diese Art
+nicht und nahm das reine Datum des Stempels. Solange Kaspalytics kurz NACH
+Mitternacht misst, ist das gleichbedeutend. Seit dem 30.11.2026 landet die
+Messung aber manchmal Sekunden VOR Mitternacht:
+
+    2026-11-30T00:00:01.398Z   und   2026-11-30T23:59:57.437Z   (kein 01.12.)
+    2026-12-05T00:00:01.300Z   und   2026-12-05T23:59:57.786Z   (kein 06.12.)
+    2026-12-07T00:00:00.398Z   und   2026-12-07T23:59:58.432Z   (kein 08.12.)
+
+Der Sonntag 06.12. fehlte, die Wochenreihe endete am 29.11., und die
+Zehn-Tage-Wache brach den scharfen Lauf vom 12.12. ab. Ab dem 12.12. gilt
+fuer "moment": ein Stempel ab dem 30.11.2026 (MOMENT_AB) in der letzten
+Stunde vor Mitternacht traegt den Folgetag. Damit traegt jede Messung den
+Tag, den sie eroeffnet, so wie die Stempel kurz nach Mitternacht es immer
+taten.
+
+Die Regel greift bewusst erst ab dem 30.11. In der Reihe liegen 109 aeltere
+Stempel um 23:59, zwei davon auf einem Sonntag, an dem auch einer kurz nach
+Mitternacht liegt: 06.09. und 04.10.2026. Dort gewann bisher der spaetere,
+und der 04.10. ist der Stichtag von Edition 1. Ohne Grenze haette die Regel
+beide Wochenpunkte still getauscht. Mit ihr bleiben alle Punkte bis zum
+29.11. Zeichen fuer Zeichen gleich.
+
+"bestand" ordnet dieselbe Messung dem Tag zu, den sie ABSCHLIESST, und
+liegt deshalb einen Tag frueher. Den Wechsel des Cheat Sheets von "moment"
+auf "bestand" entscheidet Ben, er wuerde jeden Wochenpunkt um einen Tag
+verschieben.
+
 DIE TPS-KORREKTUR VOM 16.09.2026
 Bis zum 14.09. war tps die Summe aus "Standard" UND "Coinbase" eines
 EINZELNEN Tages, geteilt durch 86400. Am Zaehltag 06.09. ergab das 2,83.
@@ -119,6 +149,7 @@ VERSUCHE = 3
 # die ART entscheidet, wie der zeitstempel gelesen wird, siehe stichtag():
 #   "fluss"   tagessumme, der stempel traegt den gezaehlten tag
 #   "bestand" momentaufnahme, der stempel faellt um mitternacht
+#   "moment"  momentaufnahme, traegt den tag, den sie eroeffnet (nur cheat sheet)
 QUELLEN = {
     "active_addr":  ("transactions/accepted/addresses/all", ["Addresses"], "int", "fluss"),
     "holder_addr":  ("address/count/meaningful-balance", ["Addresses"], "int", "bestand"),
@@ -179,6 +210,11 @@ def zeit_von(label):
     return t.astimezone(dt.timezone.utc)
 
 
+# ab diesem tag gilt die regel fuer "moment", davor bleibt jeder stempel auf
+# seinem datum (Ben, 12.12.2026: edition 1 und 2 verschieben sich nicht)
+MOMENT_AB = "2026-11-30"
+
+
 def stichtag(label, art):
     """Welchen Kalendertag dieser Messpunkt traegt. Siehe Kopf, Abschnitt
     MITTERNACHTSSCHLUPF.
@@ -189,6 +225,11 @@ def stichtag(label, art):
     bestand   eine momentaufnahme. faellt sie in die erste stunde nach
               mitternacht, ist sie der stand vom ende des VORTAGS und
               gehoert dorthin. alles andere behaelt seinen tag.
+    moment    eine momentaufnahme, die den tag traegt, den sie eroeffnet.
+              faellt sie ab MOMENT_AB in die letzte stunde VOR mitternacht,
+              gehoert sie zum folgetag, alles andere behaelt seinen tag.
+              nur das cheat sheet, zahl 2 (boersen), liest so, siehe
+              MOMENT im kopf.
 
     Die Bedingung ist bewusst an die erste Stunde geknuepft und nicht
     pauschal an "einen Tag zurueck". Die Versorgungsreihen wurden bis
@@ -196,6 +237,13 @@ def stichtag(label, art):
     ein pauschaler Abzug wuerde die gesamte alte Haelfte der Reihe um einen
     Tag verschieben, ohne dass es je jemandem auffiele.
     """
+    if art == "moment":
+        # die stunde vor mitternacht zaehlt zum tag, der dort beginnt
+        # (Ben, 12.12.2026), siehe MOMENT im kopf
+        t = zeit_von(label)
+        if t.hour == 23 and t.date().isoformat() >= MOMENT_AB:
+            return t.date() + dt.timedelta(days=1)
+        return t.date()
     if art != "bestand":
         return tag_von(label)
     t = zeit_von(label)
@@ -561,6 +609,42 @@ def run_selftest():
     check("mit korrektur fuenf tage am stueck",
           [str(stichtag(x, "bestand")) for x in echt],
           ["2026-09-06", "2026-09-07", "2026-09-08", "2026-09-09", "2026-09-10"])
+
+    # ------------------------------------------------ moment, 12.12.2026
+    # die sechs stempel der boersenreihe, gelesen am 12.12.2026 nach dem
+    # abbruch von cheat sheet lauf 13. je tag einer, keiner doppelt.
+    sechs = ["2026-11-30T00:00:01.398Z", "2026-11-30T23:59:57.437Z",
+             "2026-12-05T00:00:01.300Z", "2026-12-05T23:59:57.786Z",
+             "2026-12-07T00:00:00.398Z", "2026-12-07T23:59:58.432Z"]
+    check("moment, ohne regel drei doppeltage und kein 01.12., 06.12., 08.12.",
+          [str(tag_von(x)) for x in sechs],
+          ["2026-11-30", "2026-11-30", "2026-12-05", "2026-12-05", "2026-12-07", "2026-12-07"])
+    check("moment, die stunde vor mitternacht traegt den folgetag",
+          [str(stichtag(x, "moment")) for x in sechs],
+          ["2026-11-30", "2026-12-01", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08"])
+    check("moment, kein tag doppelt", len({stichtag(x, "moment") for x in sechs}), 6)
+    check("moment, der sonntag 06.12. ist da",
+          "2026-12-06" in [str(stichtag(x, "moment")) for x in sechs], True)
+    # kurz nach mitternacht, 09:00 und 22:59 bleiben auf ihrem tag, so wie
+    # bis zum 29.11. jeder punkt der reihe
+    check("moment, 00:00:11 bleibt",
+          str(stichtag("2026-11-29T00:00:11.541Z", "moment")), "2026-11-29")
+    check("moment, 09:00 bleibt",
+          str(stichtag("2024-03-11T08:59:58.000Z", "moment")), "2024-03-11")
+    check("moment, 22:59 bleibt",
+          str(stichtag("2026-12-05T22:59:59.999Z", "moment")), "2026-12-05")
+    check("moment, 23:00 zaehlt schon zum folgetag",
+          str(stichtag("2026-12-05T23:00:00.000Z", "moment")), "2026-12-06")
+    check("moment, monats- und jahreswechsel",
+          [str(stichtag("2026-11-30T23:59:57.437Z", "moment")),
+           str(stichtag("2026-12-31T23:59:58.000Z", "moment"))], ["2026-12-01", "2027-01-01"])
+    check("moment, vor dem 30.11. bleibt 23:59 auf seinem tag (sonntag 04.10., edition 1)",
+          [str(stichtag("2026-10-04T23:59:59.533Z", "moment")),
+           str(stichtag("2026-09-06T23:59:59.410Z", "moment")),
+           str(stichtag("2026-11-29T23:59:59.000Z", "moment"))],
+          ["2026-10-04", "2026-09-06", "2026-11-29"])
+    check("bestand bleibt wie vorher, 23:59 auf seinem tag",
+          str(stichtag("2026-12-05T23:59:57.786Z", "bestand")), "2026-12-05")
 
     # und der lesefall, der am 21.09. schiefging: zwei messungen auf
     # demselben kalendertag, die aeltere hat gewonnen.
