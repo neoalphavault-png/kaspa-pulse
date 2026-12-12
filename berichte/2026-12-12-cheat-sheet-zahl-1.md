@@ -117,7 +117,7 @@ Alle Abbrüche haben einen Namen, keiner enthält eine Adresse:
   - Seite 2 und das Deckblatt habe ich angesehen. Eine erste, längere Quellenzeile lief in „kaspapulse.com“ hinein. Sie ist jetzt wieder „counted by kaspa pulse · supply as of 12 dec 2026“.
 - **`whales_seite.py --aus <probe> --edition 3 --vorschau`:** gebaut und angesehen, die Bruchzeile steht unter dem Datum.
 - **Nichts geschrieben:** Keine Datei in `data/` und keine Webseite ist verändert.
-- **Secret-Scan:** `python3 scripts/secret_scan.py --bereich origin/main..HEAD` siehe unten im Kopf.
+- **Secret-Scan:** `python3 scripts/secret_scan.py --bereich origin/main..HEAD`, 4 Commits, nichts gefunden. Keine echte Adresse im Diff.
 
 ## Kann „cheat sheet“ mit veröffentlichen laufen?
 Ja, sobald #380 und dieser PR gemerged sind. Der Probelauf vom 12.12. baut alle 8 Zahlen grün. Liest der Lauf am So 13.12., gilt Stichtag 13.12., und die Bruchzeile bleibt drin.
