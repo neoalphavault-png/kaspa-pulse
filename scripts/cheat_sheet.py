@@ -217,26 +217,90 @@ def _json(pfad):
     return json.loads(Path(pfad).read_text(encoding="utf-8"))
 
 
-def z_entityx(heute):
-    """Balance von Entity X live, Umlauf aus weekly.json mit eigenem Stand,
-    letzter gemeldeter Abfluss aus unserem Abflusslog."""
+# zahl 1 ab 12.12.2026 (Ben): die groesste wallet wird gemessen, nicht mehr
+# fest verdrahtet. rang 1 der eigenen rangliste (dieselben endpunkte und
+# pruefungen wie scripts/richlist_log.py), kontostand und umlauf im selben
+# lauf, also mit gemeinsamem stichtag. keine adresse im skript, in der probe,
+# im log oder in einer meldung. traegt rang 1 bei der quelle ein etikett aus
+# diesen kategorien (data/label-kategorien.json) oder ein unbekanntes, haelt
+# der lauf an und Ben entscheidet.
+ZAHL1_HALT = ("boerse", "pool", "miner", "bruecke", "offen")
+ZAHL1_EINHEIT = 0.01                  # rang 1 laut liste gegen seinen kontostand, ein prozent
+ZAHL1_LISTE_TAGE = 2                  # so alt darf die rangliste hoechstens sein
+# der bruch vom 12.12.2026, gezaehlt aus der kaspa rest api (8 abgaenge,
+# netto 1,585,601,888 KAS, kontostand danach 0). die karte nennt ihn, solange
+# die vorausgabe noch die alte wallet zeigte.
+BRUCH = {"tag": "2026-12-12", "etikett": "entity x", "kas": 1585601888, "tx": 8}
+
+
+def _rangliste_live():
+    import richlist_log as rl
+    ts, liste = rl.pruefe_rangliste(rl.als_json(rl.hole_roh(rl.PFAD_TOP), rl.PFAD_TOP))
+    names = rl.pruefe_names(rl.als_json(rl.hole_roh(rl.PFAD_NAMES), rl.PFAD_NAMES))
+    return ts, liste, names
+
+
+def _vorausgabe_stichtag(heute, log_pfad=None):
+    """Stichtag von zahl 1 in der letzten ausgabe vor diesem monat, oder None."""
+    pfad = Path(log_pfad) if log_pfad else LOG
+    try:
+        ed = _json(pfad).get("editionen", [])
+    except FileNotFoundError:
+        return None
+    monat = heute.isoformat()[:7]
+    vor = [e for e in ed if e.get("monat", "") < monat]
+    if not vor:
+        return None
+    return max(vor, key=lambda e: e["n"]).get("stichtage", {}).get("entityx")
+
+
+def z_entityx(heute, rangliste=None, jetzt=None, log_pfad=None):
+    """Zahl 1, die groesste wallet. Schluessel "entityx" bleibt wegen log und
+    frischepruefung. Rang 1 aus der rangliste, kontostand live ueber
+    /addresses/{adr}/balance, umlauf live ueber /info/coinsupply, beides im
+    selben lauf. Abbruch, wenn die rangliste nicht lesbar ist, rang 1 ein
+    boersen-, pool-, miner- oder brueckenetikett traegt, die einheit nicht
+    passt oder der kontostand leer ist."""
+    import richlist_log as rl
+    import kohorte
     tg = _tg()
-    bal = tg.m_balance(tg.EX_ADR)
-    # ein leerer kontostand ist keine zahl fuer die karte (Ben, 12.12.2026):
-    # seite 1 rechnet "one in N" daraus und brach am 12.12. mit einer
-    # division durch null ab. was zahl 1 dann zeigt, entscheidet Ben.
+    jetzt = jetzt or dt.datetime.now(dt.timezone.utc)
+    try:
+        ts, liste, names = (rangliste or _rangliste_live)()
+        stand = rl.pruefe_zeit(ts, jetzt)
+    except rl.Abbruch as exc:
+        raise Abbruch("zahl 1, rangliste nicht lesbar, %s" % exc)
+    if (jetzt - stand).days >= ZAHL1_LISTE_TAGE:
+        raise Abbruch("zahl 1, rangliste vom %s ist aelter als %d tage"
+                      % (stand.date().isoformat(), ZAHL1_LISTE_TAGE))
+    erster = liste[0]
+    adr = erster["address"]
+    label = names.get(adr)
+    etikett = None
+    if label is not None:
+        kat, bekannt = kohorte.kategorie(rl.maske(label), kohorte.lade_tabelle())
+        if not bekannt or kat in ZAHL1_HALT:
+            raise Abbruch("zahl 1, rang 1 traegt bei der quelle das etikett %s (kategorie %s), "
+                          "Ben entscheidet" % (kohorte.zeige_label(label), kat or "unbekannt"))
+        if kat == "entity_x":
+            etikett = "entity x"
+    bal = tg.m_balance(adr)
+    # ein leerer kontostand ist keine zahl fuer die karte (Ben, 12.12.2026)
     if not bal > 0:
-        raise Abbruch("entity x, kontostand %s KAS laut kaspa rest api, zahl 1 wartet auf bens entscheidung"
-                      % fmt(bal))
-    w = _json(REPO / "data" / "weekly.json")
-    o = _json(REPO / "data" / "entity-x-outflows.json")
-    gross = [x for x in o.get("outflows", []) if x["net_out_kas"] >= EX_MELDESCHWELLE]
-    if not gross:
-        raise Abbruch("entity x, kein abfluss ab %s KAS im log" % fmt(EX_MELDESCHWELLE))
-    letzt = gross[-1]
-    return {"stichtag": heute.isoformat(), "balance": bal,
-            "umlauf": float(w["circ_supply"]), "umlauf_stichtag": w["circ_supply_as_of"][:10],
-            "abfluss_tag": letzt["day"], "abfluss_kas": letzt["net_out_kas"]}
+        raise Abbruch("zahl 1, kontostand von rang 1 ist %s KAS laut kaspa rest api" % fmt(bal))
+    abw = erster["amount"] / bal - 1
+    if abs(abw) > ZAHL1_EINHEIT:
+        raise Abbruch("zahl 1, rang 1 laut rangliste %s KAS, kontostand %s KAS, abweichung %+.2f%%"
+                      % (fmt(erster["amount"]), fmt(bal), 100 * abw))
+    if len(liste) > 1 and bal < liste[1]["amount"]:
+        raise Abbruch("zahl 1, rang 1 haelt live weniger als rang 2 laut rangliste")
+    circ = tg.m_supply()[0]
+    vor = _vorausgabe_stichtag(heute, log_pfad)
+    bruch = dict(BRUCH) if (vor and vor < BRUCH["tag"] <= heute.isoformat()
+                            and etikett != BRUCH["etikett"]) else None
+    return {"stichtag": heute.isoformat(), "balance": bal, "umlauf": circ,
+            "umlauf_stichtag": heute.isoformat(), "rangliste_stand": stand.date().isoformat(),
+            "rang": 1, "etikett": etikett, "bruch": bruch}
 
 
 def umlauf_je_tag(tage, jetzt=None, umlauf_jetzt=None, emission=None):
@@ -767,6 +831,41 @@ def fast(n, stufe=100000):
     return "%s %s" % ("almost" if n < ziel else "just over", fmt(ziel))
 
 
+def karte_1(ex, ex_pct, ex_eins_von):
+    """Zahl 1. Ausgaben bis november 2026 (fest verdrahtete wallet, mit
+    abfluss im log) behalten ihren text, damit /whales und alte proben sich
+    nicht still aendern. Ab dezember 2026 rang 1 der rangliste (Ben, 12.12.2026)."""
+    kopf = dict(n=1, tag="whales", q="how much does the biggest wallet hold?",
+                big="%.1f%%" % ex_pct, unit="of all KAS in circulation",
+                date="%s KAS · %s" % (fmt(ex["balance"]), tag_lang(ex["stichtag"])),
+                chart=g_coins(ex_eins_von))
+    if "rangliste_stand" not in ex:
+        return dict(kopf,
+                    plain="one wallet holds about one in every %d KAS. explorers call it entity x. "
+                          "it has never been named." % ex_eins_von,
+                    nerd="its address is public. we check it several times a day. last move of %s KAS "
+                         "or more, %s, %s KAS left." % (fmt(EX_MELDESCHWELLE), tag_lang(ex["abfluss_tag"]),
+                                                        fmt(ex["abfluss_kas"])),
+                    signal="large amounts leaving it, and where they land.",
+                    src="counted by kaspa pulse · supply as of %s" % tag_lang(ex["umlauf_stichtag"]))
+    plain = ("the biggest wallet holds about one in every %d KAS. it is rank 1 of the 10,000 "
+             "largest addresses on %s." % (ex_eins_von, tag_kurz(ex["stichtag"])))
+    if ex.get("etikett") == "entity x":
+        plain += " explorers call it entity x."
+    b = ex.get("bruch")
+    if b:
+        nerd = ("until %s this was the address labelled %s. that day %s KAS went out of it in %d "
+                "transactions. since then a different address is rank 1, so this number does not "
+                "continue the last edition." % (tag_kurz(b["tag"]), b["etikett"], fmt(b["kas"]), b["tx"]))
+    else:
+        nerd = ("we read the list of the 10,000 largest addresses, the balance of rank 1 and the "
+                "supply on the same day. rank 1 can be a different address in the next edition.")
+    return dict(kopf, plain=plain, nerd=nerd,
+                signal="large amounts leaving it, or a new address at rank 1.",
+                # so lang wie bisher, laenger laeuft die zeile in die domain (probe 12.12.2026)
+                src="counted by kaspa pulse · supply as of %s" % tag_lang(ex["umlauf_stichtag"]))
+
+
 def karten(p):
     """Die acht Seiten als dicts, Zahlen aus der Probe eingesetzt."""
     z = p["zahlen"]
@@ -804,17 +903,7 @@ def karten(p):
     co = z["covenants"]
 
     return [
-        dict(n=1, tag="whales", q="how much does the biggest wallet hold?",
-             big="%.1f%%" % ex_pct, unit="of all KAS in circulation",
-             date="%s KAS · %s" % (fmt(ex["balance"]), tag_lang(ex["stichtag"])),
-             chart=g_coins(ex_eins_von),
-             plain="one wallet holds about one in every %d KAS. explorers call it entity x. "
-                   "it has never been named." % ex_eins_von,
-             nerd="its address is public. we check it several times a day. last move of %s KAS "
-                  "or more, %s, %s KAS left." % (fmt(EX_MELDESCHWELLE), tag_lang(ex["abfluss_tag"]),
-                                                 fmt(ex["abfluss_kas"])),
-             signal="large amounts leaving it, and where they land.",
-             src="counted by kaspa pulse · supply as of %s" % tag_lang(ex["umlauf_stichtag"])),
+        karte_1(ex, ex_pct, ex_eins_von),
         dict(n=2, tag="whales", q="how much KAS sits on exchanges?",
              big="%.1f%%" % bo["pct"], unit="of all KAS, about one in %s" % wort(bo_eins_von),
              date="%s KAS · %s" % (fmt(bo["kas"]), tag_lang(bo["stichtag"])),
@@ -931,8 +1020,9 @@ def uebersicht(p, k):
     """Die acht Zeilen auf dem Deckblatt, in derselben Reihenfolge."""
     z = p["zahlen"]
     return [
-        ("biggest wallet, share of supply", "entity x · %s"
-         % tag_kurz(z["entityx"]["stichtag"]), k[0]["big"]),
+        ("biggest wallet, share of supply", "%s · %s"
+         % ("rank 1, counted" if "rangliste_stand" in z["entityx"] else "entity x",
+            tag_kurz(z["entityx"]["stichtag"])), k[0]["big"]),
         ("KAS on exchanges", tag_kurz(z["boersen"]["stichtag"]) + KL, k[1]["big"]),
         ("untouched for a year or more", tag_kurz(z["unbewegt"]["stichtag"]) + KL, k[2]["big"]),
         ("addresses with 100 KAS or more", tag_kurz(z["halter"]["stichtag"]) + KL, k[3]["big"]),
@@ -2095,21 +2185,101 @@ def selbsttest():
        alter(zb["stichtag"], dt.date(2026, 12, 12)) == 6 <= FRIST_TAGE
        and alter(zalt["stichtag"], dt.date(2026, 12, 12)) == 13 > FRIST_TAGE)
 
-    # entity x mit kontostand 0 bricht sauber ab, nicht mit einer division durch null (12.12.2026)
-    class LeerTG:
-        EX_ADR = "probe"
+    # zahl 1 aus der rangliste, rang 1 wechselt (Ben, 12.12.2026). keine echte
+    # adresse im test: die proben-adressen tragen nur "kaspa:probe" plus nummer.
+    import richlist_log as _rl
+    import tempfile as _tf1
+    jetzt1 = dt.datetime(2026, 12, 12, 14, tzinfo=dt.timezone.utc)
+    ts1 = int((jetzt1 - dt.timedelta(hours=1)).timestamp() * 1000)
 
-        @staticmethod
-        def m_balance(adr):
-            return 0.0
-    _tg = lambda: LeerTG  # noqa: E731
-    try:
-        z_entityx(dt.date(2026, 12, 12))
-        ok("entity x mit kontostand 0 bricht mit namen ab", False)
-    except Abbruch as exc:
-        ok("entity x mit kontostand 0 bricht mit namen ab", "entity x, kontostand 0" in str(exc), exc)
-    finally:
-        _tg = echt_tg
+    def liste_mit(erste, betraege=None):
+        betraege = betraege or [1591076403, 762709855, 711245534]
+        adr = [erste] + ["kaspa:probe%d" % i for i in range(1, 200)]
+        bt = betraege + [700000000 - i for i in range(len(betraege), 200)]
+        return [{"rank": i, "address": adr[i], "amount": bt[i]} for i in range(200)]
+
+    def tg_mit(konten):
+        class ZTG:
+            @staticmethod
+            def m_balance(adr):
+                return konten.get(adr, 0.0)
+
+            @staticmethod
+            def m_supply():
+                return 27.857e9, 28.7e9
+        return ZTG
+
+    with _tf1.TemporaryDirectory() as td1:
+        lg1 = Path(td1) / "log.json"
+        lg1.write_text(json.dumps({"editionen": [{"n": 2, "monat": "2026-11", "stichtage": {"entityx": "2026-11-01"}}]}))
+        lg2 = Path(td1) / "log2.json"
+        lg2.write_text(json.dumps({"editionen": [{"n": 3, "monat": "2026-12", "stichtage": {"entityx": "2026-12-12"}}]}))
+        konten = {"kaspa:probe-alt": 1585601886.59, "kaspa:probe-neu": 1591076403.2}
+
+        def lauf(erste, names, log, heute=dt.date(2026, 12, 12), konto=None, quelle=None):
+            _tg_alt = globals()["_tg"]
+            globals()["_tg"] = lambda: tg_mit(konto or konten)
+            try:
+                return z_entityx(heute, rangliste=quelle or (lambda: (ts1, liste_mit(erste), names)),
+                                 jetzt=jetzt1, log_pfad=log)
+            finally:
+                globals()["_tg"] = _tg_alt
+
+        def abbruch(name, wort, *arg, **kw):
+            try:
+                lauf(*arg, **kw)
+                ok(name, False, "kein abbruch")
+            except Abbruch as exc:
+                ok(name, wort in str(exc) and "kaspa:" not in str(exc), exc)
+
+        # vorher: rang 1 ist die wallet mit dem etikett entity x
+        z_vor = lauf("kaspa:probe-alt", {"kaspa:probe-alt": "Entity X"}, lg1,
+                     konto={"kaspa:probe-alt": 1591076403.2})
+        k_vor = karte_1(z_vor, 100.0 * z_vor["balance"] / z_vor["umlauf"], 18)
+        ok("zahl 1, rang 1 mit etikett entity x heisst so, kein bruch",
+           z_vor["etikett"] == "entity x" and z_vor["bruch"] is None
+           and "explorers call it entity x" in k_vor["plain"], z_vor, k_vor)
+        # rang 1 wechselt: eine andere adresse ohne etikett fuehrt die liste
+        z_neu = lauf("kaspa:probe-neu", {"kaspa:probe-alt": "Entity X"}, lg1)
+        k_neu = karte_1(z_neu, 100.0 * z_neu["balance"] / z_neu["umlauf"], 18)
+        ok("zahl 1, rang 1 wechselt, wert und stichtag von der neuen adresse, umlauf im selben lauf",
+           z_neu["balance"] == 1591076403.2 and z_neu["stichtag"] == z_neu["umlauf_stichtag"] == "2026-12-12"
+           and z_neu["umlauf"] == 27.857e9 and z_neu["etikett"] is None, z_neu)
+        ok("zahl 1, rang 1 wechselt, die karte nennt den bruch vom 12.12., nur gezaehltes",
+           "until 12 dec this was the address labelled entity x" in k_neu["nerd"]
+           and "1,585,601,888 KAS went out of it in 8 transactions" in k_neu["nerd"]
+           and "a different address is rank 1" in k_neu["nerd"]
+           and "does not continue the last edition" in k_neu["nerd"]
+           and "entity x" not in k_neu["plain"], k_neu)
+        ok("zahl 1, keine adresse in ergebnis und karte",
+           "kaspa:" not in json.dumps(z_neu) + json.dumps(k_neu) + json.dumps(z_vor) + json.dumps(k_vor))
+        ok("zahl 1, karte ohne doppelpunkt, gedankenstrich, pfeil",
+           not re.search(r"[:\u2013\u2014\u2192]| - ", k_neu["plain"] + k_neu["nerd"] + k_neu["signal"]), k_neu)
+        # in der ausgabe danach (vorausgabe schon mit neuer wallet) kein bruch mehr
+        z_jan = lauf("kaspa:probe-neu", {}, lg2, heute=dt.date(2027, 1, 1))
+        ok("zahl 1, januar-ausgabe ohne bruchzeile", z_jan["bruch"] is None
+           and "does not continue" not in karte_1(z_jan, 5.7, 18)["nerd"], z_jan)
+        # anhalten
+        abbruch("zahl 1, rang 1 mit boersen-etikett haelt an", "kategorie boerse",
+                "kaspa:probe-neu", {"kaspa:probe-neu": "Bitget"}, lg1)
+        abbruch("zahl 1, rang 1 mit unbekanntem etikett haelt an", "kategorie unbekannt",
+                "kaspa:probe-neu", {"kaspa:probe-neu": "Neues Etikett"}, lg1)
+
+        def kaputt():
+            raise _rl.Abbruch("/addresses/top antwortet 503, der endpunkt ist auf der gegenseite abgeschaltet")
+        abbruch("zahl 1, rangliste nicht lesbar bricht sauber ab", "rangliste nicht lesbar",
+                "kaspa:probe-neu", {}, lg1, quelle=kaputt)
+        abbruch("zahl 1, alte rangliste bricht ab", "aelter als",
+                "kaspa:probe-neu", {}, lg1,
+                quelle=lambda: (ts1 - 3 * 86400000, liste_mit("kaspa:probe-neu"), {}))
+        abbruch("zahl 1, kontostand 0 bricht sauber ab, keine division durch null", "kontostand von rang 1 ist 0",
+                "kaspa:probe-neu", {}, lg1, konto={"kaspa:probe-neu": 0.0})
+        abbruch("zahl 1, einheit passt nicht, abbruch", "abweichung",
+                "kaspa:probe-neu", {}, lg1, konto={"kaspa:probe-neu": 15.9})
+        abbruch("zahl 1, live unter rang 2, abbruch", "weniger als rang 2",
+                "kaspa:probe-neu", {}, lg1, quelle=lambda: (ts1, liste_mit(
+                    "kaspa:probe-neu", [700000000, 699000000, 698000000]), {}),
+                konto={"kaspa:probe-neu": 698500000.0})
 
     # umlauf je tag, zurueckgerechnet (28.10.2026)
     jetzt = dt.datetime(2026, 10, 28, 6, tzinfo=dt.timezone.utc)
