@@ -90,7 +90,10 @@ def herkunft(p):
     """Herkunft je Zahl. counted nur fuer eigene Zaehlung, sonst source oder computed."""
     ex = p["zahlen"]["entityx"]
     return {
-        1: "counted by kaspa pulse from the public address, supply as of %s" % cheat_sheet.tag_lang(
+        # ab dezember 2026 rang 1 der rangliste statt einer festen adresse (Ben, 12.12.2026)
+        1: ("counted by kaspa pulse from the ranking of the 10,000 largest addresses, balance and supply "
+            "as of %s" if "rangliste_stand" in ex else
+            "counted by kaspa pulse from the public address, supply as of %s") % cheat_sheet.tag_lang(
             ex["umlauf_stichtag"]),
         2: "source kaspalytics",
         3: "source kaspalytics",
@@ -137,7 +140,11 @@ def gross(k):
 
 def karten(p):
     h = herkunft(p)
-    return [dict(n=k["n"], q=k["q"], big=gross(k), unit=einheit(k), date=k["date"], src=h[k["n"]])
+    # der bruch vom 12.12.2026 steht auch hier, sonst liest sich der wert gegen
+    # die vorausgabe wie eine bewegung derselben wallet (Ben, 12.12.2026)
+    bruch = p["zahlen"]["entityx"].get("bruch")
+    return [dict(n=k["n"], q=k["q"], big=gross(k), unit=einheit(k), date=k["date"], src=h[k["n"]],
+                 note=k["nerd"] if k["n"] == 1 and bruch else "")
             for k in cheat_sheet.karten(p)]
 
 
@@ -262,9 +269,12 @@ def karte_offen(k):
             '    <p class="big">%s</p>\n'
             '    <p class="unit">%s</p>\n'
             '    <p class="date">%s</p>\n'
+            '%s'
             '    <p class="src">%s</p>\n'
             '  </li>' % (Z5_ATTR if k["n"] == 5 else "", esc(k["q"]), esc(k["big"]), esc(k["unit"]),
-                         esc(k["date"]), esc(k["src"])))
+                         esc(k["date"]),
+                         '    <p class="date">%s</p>\n' % esc(ziffern(k["note"])) if k.get("note") else "",
+                         esc(k["src"])))
 
 
 # Zahl 5 rechnet der Browser aus dem Emissionsplan (Ben, 20.11.2026, Weg 3).
