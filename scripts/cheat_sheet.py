@@ -222,6 +222,12 @@ def z_entityx(heute):
     letzter gemeldeter Abfluss aus unserem Abflusslog."""
     tg = _tg()
     bal = tg.m_balance(tg.EX_ADR)
+    # ein leerer kontostand ist keine zahl fuer die karte (Ben, 12.12.2026):
+    # seite 1 rechnet "one in N" daraus und brach am 12.12. mit einer
+    # division durch null ab. was zahl 1 dann zeigt, entscheidet Ben.
+    if not bal > 0:
+        raise Abbruch("entity x, kontostand %s KAS laut kaspa rest api, zahl 1 wartet auf bens entscheidung"
+                      % fmt(bal))
     w = _json(REPO / "data" / "weekly.json")
     o = _json(REPO / "data" / "entity-x-outflows.json")
     gross = [x for x in o.get("outflows", []) if x["net_out_kas"] >= EX_MELDESCHWELLE]
@@ -265,7 +271,9 @@ def umlauf_je_tag(tage, jetzt=None, umlauf_jetzt=None, emission=None):
 
 def z_boersen(heute):
     """KAS in Boersen-Wallets, Anteil am Umlauf. Wochenreihe aus derselben
-    Quelle, ein Punkt je Montag, Stichtag der letzte volle Tag davor."""
+    Quelle, ein Punkt je Montag, Stichtag der letzte volle Tag davor.
+    Die Art "moment" ordnet ab dem 30.11.2026 einen Stempel kurz vor
+    Mitternacht dem Folgetag zu (kaspalytics.stichtag, Ben 12.12.2026)."""
     tg = _tg()
     bestand = tg.m_kl_reihe("supply/exchange-holdings", "Balance", "moment")
     heute_iso = heute.isoformat()
@@ -2027,6 +2035,79 @@ def selbsttest():
         ub = z_unbewegt(dt.date(2026, 11, 1))
         ok("unbewegt-spanne erst ab 26.07.2026, nicht ab 2023",
            ub["wochen_von"] == UNBEWEGT_SEIT and ub["wochen_min"] == 51.0, ub)
+    finally:
+        _tg = echt_tg
+
+    # boersen, die stunde vor mitternacht (Ben, 12.12.2026). die sechs stempel
+    # aus der echten reihe, gelesen nach dem abbruch von lauf 13, davor ein
+    # stempel kurz nach mitternacht je tag wie bis zum 29.11.
+    import kaspalytics as _kl
+    sechs = ["2026-11-30T00:00:01.398Z", "2026-11-30T23:59:57.437Z",
+             "2026-12-05T00:00:01.300Z", "2026-12-05T23:59:57.786Z",
+             "2026-12-07T00:00:00.398Z", "2026-12-07T23:59:58.432Z"]
+    vorher = ["%sT00:00:05.000Z" % (dt.date(2026, 9, 1) + dt.timedelta(days=k)).isoformat()
+              for k in range(90)]
+    labels = vorher + sechs[:2] + ["2026-12-02T00:00:00.805Z", "2026-12-03T00:00:01.446Z",
+                                   "2026-12-04T00:00:01.109Z"] + sechs[2:] + \
+        ["2026-12-09T00:00:01.728Z", "2026-12-10T00:00:01.422Z", "2026-12-11T00:00:01.117Z",
+         "2026-12-12T00:00:01.562Z"]
+    wert = {lab: 3.7e9 - 1e6 * i for i, lab in enumerate(labels)}
+
+    def reihe_mit(lesen):
+        class BoersenTG:
+            @staticmethod
+            def m_kl_reihe(pfad, name, art):
+                aus = {}
+                for lab in labels:
+                    aus[lesen(lab, art).isoformat()] = wert[lab]
+                return aus
+
+            @staticmethod
+            def m_supply():
+                return 27.9e9, 28.7e9
+
+            @staticmethod
+            def emission_am_tag(d):
+                return 1.68e6
+        return BoersenTG
+    _tg = lambda: reihe_mit(_kl.stichtag)  # noqa: E731
+    try:
+        zb = z_boersen(dt.date(2026, 12, 12))
+    finally:
+        _tg = echt_tg
+    _tg = lambda: reihe_mit(lambda lab, art: _kl.tag_von(lab))  # noqa: E731
+    try:
+        zalt = z_boersen(dt.date(2026, 12, 12))
+    finally:
+        _tg = echt_tg
+    ok("boersen, der sonntag 06.12. ist der stichtag am 12.12.", zb["stichtag"] == "2026-12-06", zb["stichtag"])
+    ok("boersen, 06.12. ist die messung 2026-12-05T23:59:57.786Z",
+       zb["kas"] == wert["2026-12-05T23:59:57.786Z"], zb["kas"])
+    ok("boersen, ohne regel endete die reihe am 29.11. (der abbruch von lauf 13)",
+       zalt["stichtag"] == "2026-11-29")
+    ok("boersen, die wochenpunkte bis 29.11. bleiben gleich",
+       [x[:2] for x in zb["reihe"] if x[0] <= "2026-11-29"]
+       == [x[:2] for x in zalt["reihe"] if x[0] <= "2026-11-29"][-len([x for x in zb["reihe"] if x[0] <= "2026-11-29"]):])
+    ok("boersen, jeder wochenpunkt ein sonntag, keiner doppelt",
+       all(dt.date.fromisoformat(x[0]).weekday() == 6 for x in zb["reihe"])
+       and len({x[0] for x in zb["reihe"]}) == len(zb["reihe"]))
+    ok("boersen, die zehn-tage-wache laesst den 06.12. am 12.12. durch",
+       alter(zb["stichtag"], dt.date(2026, 12, 12)) == 6 <= FRIST_TAGE
+       and alter(zalt["stichtag"], dt.date(2026, 12, 12)) == 13 > FRIST_TAGE)
+
+    # entity x mit kontostand 0 bricht sauber ab, nicht mit einer division durch null (12.12.2026)
+    class LeerTG:
+        EX_ADR = "probe"
+
+        @staticmethod
+        def m_balance(adr):
+            return 0.0
+    _tg = lambda: LeerTG  # noqa: E731
+    try:
+        z_entityx(dt.date(2026, 12, 12))
+        ok("entity x mit kontostand 0 bricht mit namen ab", False)
+    except Abbruch as exc:
+        ok("entity x mit kontostand 0 bricht mit namen ab", "entity x, kontostand 0" in str(exc), exc)
     finally:
         _tg = echt_tg
 
