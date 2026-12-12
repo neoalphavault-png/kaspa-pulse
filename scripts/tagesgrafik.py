@@ -635,6 +635,10 @@ def vorlage_1(w, now):
 def messen_2(now):
     circ, _ = m_supply()
     bal = m_balance(EX_ADR)
+    # seit 12.12.2026 steht entity x auf 0 KAS (Ben, 12.12.2026): dann faellt
+    # form 2 aus der rotation, statt durch null zu teilen oder 0.00% zu zeigen
+    if not bal > 0:
+        raise Stop("entity x kontostand %s KAS laut kaspa rest api" % kurz(bal))
     bew = m_entityx_bewegungen(7)
     return {"circ": circ, "bal": bal, "bewegungen": bew}
 
@@ -2518,6 +2522,7 @@ def main(argv=None):
                 print("%s steht heute im karussell, formen %s gesperrt" % (k_kar, sorted(f_kar)))
             print("zahl des tages %s (%s), uebersprungen %s" % (notd, woher, sorted(ausgeschl) or "keine"))
             m = None
+            ausfall = []
             while m is None:
                 verf = FREIGESCHALTET - ausgeschl - cut_sperre
                 if not verf:
@@ -2528,10 +2533,13 @@ def main(argv=None):
                 if notd:
                     grund += ", zahl des tages %s (%s)%s" % (
                         notd, woher, ", uebersprungen %s" % sorted(ausgeschl) if ausgeschl else "")
+                if ausfall:
+                    grund += ", " + ", ".join(ausfall)
                 try:
                     m = messen(form, now)
                 except Stop as exc:
                     print("form %d faellt heute aus: %s" % (form, exc))
+                    ausfall.append("form %d faellt aus (%s)" % (form, exc))
                     ausgeschl.add(form)
         m["grund"] = grund
         messzeit = dt.datetime.fromisoformat(m["messzeit_utc"])
@@ -3114,6 +3122,21 @@ def selbsttest():
     ok("montag gibt form 1", waehle_form(mo, log)[0] == 1)
     ok("reward-senkung schlaegt montag", waehle_form(mo, log, ereignis_cut=True)[0] == 3)
     ok("entity x schlaegt montag", waehle_form(mo, log, ereignis_ex=True)[0] == 2)
+    # entity x mit 0 KAS (12.12.2026): form 2 faellt mit namen aus, keine division
+    _alt = (globals()["m_supply"], globals()["m_balance"], globals()["m_entityx_bewegungen"])
+    globals()["m_supply"] = lambda: (27.85e9, 28.7e9)
+    globals()["m_balance"] = lambda adr: 0.0
+    globals()["m_entityx_bewegungen"] = lambda tage=7: [{"zeit_utc": "2026-12-12T07:39:00+00:00",
+                                                        "netto": -1585601888.0}]
+    try:
+        messen_2(dt.datetime(2026, 12, 15, 6, 30, tzinfo=dt.timezone.utc))
+        ok("form 2 bei kontostand 0 faellt aus", False)
+    except Stop as exc:
+        ok("form 2 bei kontostand 0 faellt aus, mit namen", "entity x kontostand 0" in str(exc))
+    except ZeroDivisionError:
+        ok("form 2 bei kontostand 0 ohne division durch null", False)
+    finally:
+        globals()["m_supply"], globals()["m_balance"], globals()["m_entityx_bewegungen"] = _alt
     di = dt.date(2026, 10, 6)
     log2 = {"laeufe": [{"datum": "2026-10-05", "form": 1}, {"datum": "2026-10-02", "form": 2}]}
     f, _ = waehle_form(di, log2)

@@ -459,7 +459,8 @@ def main():
         "last_outflow": outflows[-1]["day"] if outflows else None,
         "outflows": [{"day": f["day"], "kas": round(f["kas"], 2),
                       "tx": f["tx"]} for f in outflows],
-        "balance_kas": round(bal, 2) if bal else None,
+        # 0 KAS seit 12.12.2026 ist ein gemessener bestand, None heisst nicht abrufbar
+        "balance_kas": round(bal, 2) if bal is not None else None,
         "first_deposit": inflows[0]["day"],
         "last_deposit": inflows[-1]["day"],
         "largest_deposit_kas": round(largest["kas"], 2),
