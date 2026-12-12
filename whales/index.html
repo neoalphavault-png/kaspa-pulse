@@ -77,47 +77,52 @@ footer a:hover{color:var(--ink)}
 <main>
 <section class="kopf v2">
   <h1>the 8 kaspa numbers whales watch</h1>
-  <p class="lead">the november edition, numbers as of 1 nov 2026. 2 of the 8 are open here, each with its date and where it comes from.</p>
+  <p class="lead">the december edition, numbers as of 12 dec 2026. 4 of the 8 are open here, each with its date and where it comes from.</p>
 </section>
-<ul class="zahlen offen" aria-label="2 of the 8 numbers">
+<ul class="zahlen offen" aria-label="4 of the 8 numbers">
   <li>
     <h2 class="q">how much does the biggest wallet hold?</h2>
-    <p class="big">5.6%</p>
+    <p class="big">5.7%</p>
     <p class="unit">of all KAS in circulation</p>
-    <p class="date">1,542,974,288 KAS · 1 nov 2026</p>
-    <p class="src">counted by kaspa pulse from the public address, supply as of 26 oct 2026</p>
+    <p class="date">1,591,076,403 KAS · 12 dec 2026</p>
+    <p class="date">until 12 dec this was the address labelled entity x. that day 1,585,601,888 KAS went out of it in 8 transactions. since then a different address is rank 1, so this number does not continue the last edition.</p>
+    <p class="src">counted by kaspa pulse from the ranking of the 10,000 largest addresses, balance and supply as of 12 dec 2026</p>
   </li>
-  <li data-zahl="5">
-    <h2 class="q">when do miners get paid less again?</h2>
-    <p class="big">around 5 dec</p>
-    <p class="unit">next block reward cut, estimate</p>
-    <p class="date">1.94 to 1.84 KAS per block · about 18 days from 17 nov</p>
-    <p class="src">computed from the emission schedule</p>
+  <li>
+    <h2 class="q">how much KAS sits on exchanges?</h2>
+    <p class="big">13.0%</p>
+    <p class="unit">of all KAS, about 1 in 8</p>
+    <p class="date">3,612,893,282 KAS · 6 dec 2026</p>
+    <p class="src">source kaspalytics</p>
+  </li>
+  <li>
+    <h2 class="q">how many wallets hold a real stake?</h2>
+    <p class="big">286,892</p>
+    <p class="unit">addresses with 100 KAS or more</p>
+    <p class="date">10 dec 2026 · −330 in 7 days · −8,931 in 30 · −5,396 in 90</p>
+    <p class="src">source kaspalytics</p>
+  </li>
+  <li>
+    <h2 class="q">how much computing power guards kaspa?</h2>
+    <p class="big">241</p>
+    <p class="unit">PH/s, mean of the last 7 days</p>
+    <p class="date">5 to 11 dec 2026 · single day 282 on 5 dec</p>
+    <p class="src">source kaspa rest api, 7 day mean by kaspa pulse</p>
   </li>
 </ul>
-<ul class="zahlen zu" aria-label="6 more numbers in the cheat sheet">
-  <li class="gesperrt">
-    <h2 class="q">how much KAS sits on exchanges?</h2>
-    <div class="schleier" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <p class="hinweis">in the cheat sheet, free by email</p>
-  </li>
+<ul class="zahlen zu" aria-label="4 more numbers in the cheat sheet">
   <li class="gesperrt">
     <h2 class="q">how much KAS has not moved in a year?</h2>
     <div class="schleier" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <p class="hinweis">in the cheat sheet, free by email</p>
   </li>
   <li class="gesperrt">
-    <h2 class="q">how many wallets hold a real stake?</h2>
+    <h2 class="q">when do miners get paid less again?</h2>
     <div class="schleier" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <p class="hinweis">in the cheat sheet, free by email</p>
   </li>
   <li class="gesperrt">
     <h2 class="q">what actually pays the miners?</h2>
-    <div class="schleier" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <p class="hinweis">in the cheat sheet, free by email</p>
-  </li>
-  <li class="gesperrt">
-    <h2 class="q">how much computing power guards kaspa?</h2>
     <div class="schleier" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <p class="hinweis">in the cheat sheet, free by email</p>
   </li>
@@ -129,7 +134,7 @@ footer a:hover{color:var(--ink)}
 </ul>
 <section class="unten">
   <div class="subscribe" id="subscribe">
-    <h2>get all 8 numbers of the november edition, plus the weekly numbers every monday</h2>
+    <h2>get all 8 numbers of the december edition, plus the weekly numbers every monday</h2>
     <p>free, one mail every monday, unsubscribe anytime. after you confirm, the cheat sheet pdf comes with the welcome mail.</p>
     <form class="subform" action="https://f926321f.sibforms.com/serve/MUIFAFRuw_TYaNSX3EkJvy138Dd428wMUmHj9SzFap7QLCSAeGmK2p9tHNGmw4FZsutIFsyZ5cbZXGXBYqZGd1a7G_WknNhFvbOZBCI4w0NMVg902P0LTdsllkJVLWfGjkublTW32QT5hFY_LTqkN6ihwbEvTmL5P34zQ6SKTHugFPnR90YZeWSMdEkK8mr6HAvO4-S9dXwuZdkQMA==" method="POST" target="_blank">
       <input type="email" name="EMAIL" placeholder="you@example.com" aria-label="email" autocomplete="email" spellcheck="false" required>
@@ -172,21 +177,6 @@ footer a:hover{color:var(--ink)}
         .then(function () { btn.disabled = false; btn.textContent = alt; });
     });
   });
-})();
-</script>
-<script>
-(function(){
-  // zahl 5 aus dem emissionsplan, dieselben konstanten wie scripts/number_of_day_data.py
-  var A = 1783280744 * 1000, R0 = 2.44997148, S = (365.25 / 12) * 86400000, R = Math.pow(0.5, 1 / 12);
-  var M = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-  var li = document.querySelector('[data-zahl="5"]'); if (!li) return;
-  var jetzt = Date.now(), n = Math.floor((jetzt - A) / S), cur = R0 * Math.pow(R, n), nxt = cur * R;
-  var t = new Date(A + (n + 1) * S), tage = Math.max(1, Math.round((t - jetzt) / 86400000));
-  li.querySelector('.big').textContent = 'around ' + t.getUTCDate() + ' ' + M[t.getUTCMonth()];
-  li.querySelector('.unit').textContent = 'next block reward cut, estimate';
-  li.querySelector('.date').textContent = cur.toFixed(2) + ' to ' + nxt.toFixed(2) +
-    ' KAS per block, about ' + tage + ' days, estimate';
-  li.querySelector('.src').textContent = 'computed in your browser from the emission schedule';
 })();
 </script>
 <script src="/utm.js" defer></script>
