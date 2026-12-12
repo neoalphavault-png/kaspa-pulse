@@ -1,4 +1,4 @@
-# Automatik-Pruefung, Stand 11.12.2026 10:00 Berlin
+# Automatik-Pruefung, Stand 12.12.2026 10:00 Berlin
 
 ## FÜR DAS FENSTER
 Status: gelb
@@ -9,9 +9,9 @@ Für das Fenster: 2 Zeilen
 
 ## Meldung (wörtlich)
 
-NOD grün: Lauf 444, Run-ID 48690732967, schedule 01:30 utc, veröffentlicht; Läufe 445 und 446 grün über die Sperre; nicht von der Prüfung gestartet.
+NOD grün: Lauf 448, Run-ID 48913023055, schedule 01:28 utc; Läufe 449 und 450 grün über die Sperre; nicht von der Prüfung gestartet.
 X-Post: nein, Schritt "x pausiert" (Schalter), post to x skipped; letzter Eintrag nod-2026-11-08.
-Datenstände ok: kas-candles.json auf 11.12. 00:27 utc; Multibagger-Pick 10.12. (690 Scan-Werte noch mit Kurs 09.12.).
-Wachstumslog: Erklärer qBAvvgpHPcM vom 10.12. eingetragen (Wiedergabedauer, Impressionen, Klickrate, Abos offen), kein Short 09.12., keins offen. Diff: 39 Einfügungen, 0 Löschungen (pulse-studio claude/wachstumslog-2026-12-11, Commit 63a3f52).
-Reels: 0 eingetragen, keins im Fenster 08.12./09.12., kein Ansehen fällig.
+Datenstände ok: kas-candles.json auf 12.12. 00:40 utc; Multibagger-Pick 11.12. (Fr, letzter Handelstag).
+Wachstumslog: kein Video fällig (kein langes Video 11.12., kein Short 10.12.), keins offen. Diff: 32 Einfügungen, 0 Löschungen (pulse-studio claude/wachstumslog-2026-12-12, Commit 1538dfa).
+Reels: 0 eingetragen, keins im Fenster 09.12./10.12., kein Ansehen fällig.
 Ablage: claude/ablage-automatik-pruefung, Head siehe Branch-Head (dieser Commit)
