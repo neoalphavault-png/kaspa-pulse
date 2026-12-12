@@ -29,10 +29,17 @@ Am 24.09.2026 im Runner nachgesehen (Lauf 36016758837):
 Die Rangliste nennt ganze KAS, abgeschnitten, der Kontostand nennt Sompi.
 Dieselbe API, zwei Einheiten. Wer eine davon voraussetzt, liegt bei der
 anderen um den Faktor hundert Millionen daneben. Deshalb wird Rang 0 jede
-Woche gegen den Kontostand von Entity X gestellt, den wir ueber den
-stabilen /balance-Endpunkt kennen. Weicht er um mehr als ein Prozent ab,
-bricht der Lauf ab. Passt er nur, wenn man durch 1e8 teilt, hat die Quelle
-ihre Einheit gewechselt, und auch dann bricht er ab und sagt genau das.
+Woche gegen seinen eigenen Kontostand gestellt, gelesen ueber den stabilen
+/balance-Endpunkt. Weicht er um mehr als ein Prozent ab, bricht der Lauf
+ab. Passt er nur, wenn man durch 1e8 teilt, hat die Quelle ihre Einheit
+gewechselt, und auch dann bricht er ab und sagt genau das.
+
+Bis zum 12.12.2026 war der Anker Entity X auf Rang 0. An dem Tag ging ihr
+Kontostand auf 0 KAS, Rang 0 wechselte, und der Lauf haette am 13.12.
+abgebrochen. Seitdem prueft er Rang 0 gegen dessen eigenen Kontostand,
+wie Zahl 1 im Cheat Sheet (Ben, 12.12.2026). Keine Meldung, keine
+Abbruchzeile und keine neue Zeile im Log nennt dabei eine Adresse; die
+Zeile traegt nur das Label von Rang 0, falls es eines gibt.
 
 WO DIE ROHDATEN LIEGEN
 Die Rangliste hat 10.000 Eintraege und ist 1,1 MB gross. In einer einzigen
@@ -104,9 +111,7 @@ PFAD_NAMES = "/addresses/names"
 # dasselbe muster wie in scripts/kohorte.py
 VORWURF = re.compile(r"scam|launder|fraud|hack|exploit|stolen|theft|phish|ponzi", re.I)
 PFAD_SUPPLY = "/info/coinsupply"
-ENTITY_X = "kaspa:qpz2vgvlxhmyhmt22h538pjzmvvd52nuut80y5zulgpvyerlskvvwm7n4uk5a"
-PFAD_EX = "/addresses/%s/balance" % ENTITY_X
-EX_STATE = os.path.join(HERE, "entity_x_state.json")   # rueckfall, siehe referenz()
+PFAD_BAL = "/addresses/%s/balance"     # kontostand von rang 0, in sompi
 
 SOMPI = 100_000_000
 TIMEOUT = 60
@@ -116,7 +121,7 @@ VERSUCHE = 3
 FENSTER_RANGLISTE = (100, 100_000)       # (10.000 eintraege)
 FENSTER_NAMES = (1, 10_000)              # (138 labels)
 FENSTER_UMLAUF_KAS = (2.0e10, 2.9e10)    # (27.718.894.232, max 28.704.035.605)
-TOLERANZ_EINHEIT = 0.01                  # rang 0 gegen entity x, ein prozent
+TOLERANZ_EINHEIT = 0.01                  # rang 0 gegen seinen kontostand, ein prozent
 MAX_ALTER_TAGE = 8                       # zeitstempel der rangliste
 MAX_ZUKUNFT_STUNDEN = 1
 
@@ -234,24 +239,23 @@ def pruefe_umlauf(d):
 
 
 def pruefe_einheit(liste, referenz_kas):
-    """Rang 0 muss Entity X sein, und sein Betrag muss auf ein Prozent an
-    unserer Entity-X-Zahl liegen. Die Richtung des Fehlers wird benannt:
-    passt der Betrag erst nach Division durch 1e8, stehen die Betraege
-    jetzt in Sompi, und das ist eine Einheitenaenderung, keine Rundung."""
-    erster = liste[0]
-    if erster["address"] != ENTITY_X:
-        raise Abbruch("rang 0 ist nicht mehr entity x, sondern %s. ohne diesen "
-                      "anker laesst sich die einheit nicht pruefen" % erster["address"])
-    betrag = erster["amount"]
+    """Der Betrag von Rang 0 muss auf ein Prozent an seinem eigenen
+    Kontostand liegen. Die Richtung des Fehlers wird benannt: passt der
+    Betrag erst nach Division durch 1e8, stehen die Betraege jetzt in Sompi,
+    und das ist eine Einheitenaenderung, keine Rundung. Keine Adresse in
+    der Meldung."""
+    betrag = liste[0]["amount"]
+    if not referenz_kas > 0:
+        raise Abbruch("rang 0 hat laut /balance einen kontostand von %s KAS" % referenz_kas)
     abw = betrag / referenz_kas - 1
     if abs(abw) <= TOLERANZ_EINHEIT:
         return abw
     if abs(betrag / SOMPI / referenz_kas - 1) <= TOLERANZ_EINHEIT:
         raise Abbruch("einheit gewechselt: rang 0 passt erst durch 1e8 geteilt. "
                       "die rangliste nennt jetzt sompi statt KAS")
-    raise Abbruch("rang 0 haelt %d, entity x steht bei %.0f KAS, abweichung %+.2f%%, "
-                  "erlaubt sind %.0f%%" % (betrag, referenz_kas, abw * 100,
-                                           TOLERANZ_EINHEIT * 100))
+    raise Abbruch("rang 0 haelt laut rangliste %d, sein kontostand steht bei %.0f KAS, "
+                  "abweichung %+.2f%%, erlaubt sind %.0f%%" % (betrag, referenz_kas, abw * 100,
+                                                             TOLERANZ_EINHEIT * 100))
 
 
 def pruefe_zeit(ts_ms, jetzt):
@@ -264,28 +268,20 @@ def pruefe_zeit(ts_ms, jetzt):
     return t
 
 
-def referenz(holer):
-    """Unsere Entity-X-Zahl. Zuerst live ueber /balance, den stabilen
-    Endpunkt, den auch entity-x.html und entity_x_alert.py lesen (Sompi).
-    Faellt der aus, der letzte Stand aus scripts/entity_x_state.json.
-    Entity X bewegt sich um rund 0,03 Prozent am Tag; ein Stand von einer
-    Woche liegt damit weit innerhalb der Toleranz."""
+def referenz(holer, adresse):
+    """Der Kontostand von Rang 0, live ueber /balance (Sompi). Faellt der
+    aus, bricht der Lauf ab: einen gespeicherten Stand gibt es nur fuer
+    Entity X, und die ist seit dem 12.12.2026 nicht mehr Rang 0. Die
+    Adresse wird in jeder Meldung durch "{rang 0}" ersetzt."""
+    pfad = PFAD_BAL % adresse
     try:
-        d = als_json(holer(PFAD_EX), PFAD_EX)
-        if d.get("address") != ENTITY_X:
-            raise Abbruch("balance-antwort fuer die falsche adresse")
-        return int(d["balance"]) / SOMPI, "live /addresses/{entity x}/balance"
-    except Abbruch as exc:
-        live_fehler = str(exc)
+        d = als_json(holer(pfad), pfad)
+        if d.get("address") != adresse:
+            raise Abbruch("balance-antwort fuer eine andere adresse")
+        return int(d["balance"]) / SOMPI, "live /addresses/{rang 0}/balance"
     except Exception as exc:          # noqa: BLE001
-        live_fehler = str(exc)
-    try:
-        with open(EX_STATE, encoding="utf-8") as fh:
-            return float(json.load(fh)["balance_kas"]), \
-                "scripts/entity_x_state.json (live fiel aus: %s)" % live_fehler
-    except Exception as exc:          # noqa: BLE001
-        raise Abbruch("keine entity-x-zahl zum vergleichen, live: %s, datei: %s"
-                      % (live_fehler, exc))
+        raise Abbruch("kontostand von rang 0 nicht abrufbar, %s"
+                      % str(exc).replace(adresse, "{rang 0}"))
 
 
 # ------------------------------------------------------------------ bauen
@@ -323,7 +319,7 @@ def schnappschuss(holer=None, jetzt=None):
     labels = {a: maske(n) for a, n in pruefe_names(als_json(roh_names_api, PFAD_NAMES)).items()}
     roh_names, maskiert = maskiere_names(roh_names_api)
     umlauf_sompi, umlauf_kas = pruefe_umlauf(als_json(holer(PFAD_SUPPLY), PFAD_SUPPLY))
-    ref_kas, ref_quelle = referenz(holer)
+    ref_kas, ref_quelle = referenz(holer, liste[0]["address"])
     abw = pruefe_einheit(liste, ref_kas)
     t = pruefe_zeit(ts_ms, jetzt)
 
@@ -350,7 +346,8 @@ def schnappschuss(holer=None, jetzt=None):
         "anteil_rangliste_pct": round(100.0 * summe / umlauf_kas, 4),
         "einheit": "ganze KAS, abgeschnitten",
         "einheitspruefung": {
-            "rang0_adresse": liste[0]["address"],
+            # seit 12.12.2026 ohne adresse, nur das label von rang 0 (oder null)
+            "rang0_label": labels.get(liste[0]["address"]),
             "rang0_betrag": liste[0]["amount"],
             "referenz_kas": round(ref_kas, 2),
             "referenz_quelle": ref_quelle,
@@ -458,7 +455,7 @@ def eintragen(zeile, roh_top, roh_names, log_pfad=LOG, repo=REPO):
     log["quelle"] = "api.kaspa.org, experimentell"
     log["endpunkte"] = {"top": API + PFAD_TOP, "names": API + PFAD_NAMES,
                         "circ_supply": API + PFAD_SUPPLY,
-                        "referenz_entity_x": API + PFAD_EX}
+                        "referenz_rang0": API + PFAD_BAL % "{rang 0}"}
     log["hinweis"] = HINWEIS
     log["wochen"] = wochen
     os.makedirs(os.path.dirname(log_pfad), exist_ok=True)
@@ -471,6 +468,9 @@ def eintragen(zeile, roh_top, roh_names, log_pfad=LOG, repo=REPO):
 # ------------------------------------------------------------------ selftest
 
 EX_SOMPI_2409 = 152439280677607262          # /balance am 24.09.2026, echt
+# die adressen im selbsttest sind marker, keine echten (Ben, 12.12.2026)
+ADR0 = "kaspa:qprobe0" + "a" * 50
+ADR_NEU = "kaspa:qprobeneu" + "e" * 48
 EX_KAS_2109 = 1523915192                    # Bens zahl vom 21.09.2026
 TS_2409 = 1790259907000                     # rangliste am 24.09.2026, echt
 JETZT_2409 = dt.datetime(2026, 9, 24, 15, 0, tzinfo=dt.timezone.utc)
@@ -479,7 +479,7 @@ JETZT_2409 = dt.datetime(2026, 9, 24, 15, 0, tzinfo=dt.timezone.utc)
 def _stub(**aenderung):
     """Die Antworten vom 24.09.2026 in klein. aenderung verbiegt einzelne
     Teile, damit jeder Abbruchgrund einzeln geprueft werden kann."""
-    ranking = [{"rank": 0, "address": ENTITY_X, "amount": 1524392806},
+    ranking = [{"rank": 0, "address": ADR0, "amount": 1524392806},
                {"rank": 1, "address": "kaspa:qpzpfw" + "a" * 50, "amount": 845900885},
                {"rank": 2, "address": "kaspa:qrvum2" + "b" * 50, "amount": 759425168}]
     # der rest klein und absteigend, zusammen weit unter dem umlauf
@@ -490,8 +490,8 @@ def _stub(**aenderung):
              {"address": "kaspa:qqywx2" + "d" * 50, "name": "Bitget"},
              {"address": "kaspa:q00005" + "c" * 50, "name": "Probe Scam (Laundering 1)"}]
     supply = {"circulatingSupply": "2771889423183447277", "maxSupply": "2870403560500000000"}
-    balance = {"address": ENTITY_X, "balance": EX_SOMPI_2409}
-    antworten = {PFAD_TOP: top, PFAD_NAMES: names, PFAD_SUPPLY: supply, PFAD_EX: balance}
+    balance = {"address": ADR0, "balance": EX_SOMPI_2409}
+    antworten = {PFAD_TOP: top, PFAD_NAMES: names, PFAD_SUPPLY: supply, PFAD_BAL % ADR0: balance}
     antworten.update(aenderung.get("json", {}))
 
     def holer(pfad):
@@ -507,7 +507,10 @@ def _stub(**aenderung):
 def run_selftest():
     fails = []
 
+    gezaehlt = []
+
     def check(name, ist, soll):
+        gezaehlt.append(name)
         if ist != soll:
             fails.append("%s\n    ist  %r\n    soll %r" % (name, ist, soll))
 
@@ -516,6 +519,9 @@ def run_selftest():
             schnappschuss(holer=holer, jetzt=jetzt)
             fails.append("%s\n    kein abbruch" % name)
         except Abbruch as exc:
+            gezaehlt.append(name)
+            if "kaspa:" in str(exc):
+                fails.append("%s\n    abbruchzeile nennt eine adresse" % name)
             if wort not in str(exc):
                 fails.append("%s\n    abbruch, aber '%s' fehlt in: %s" % (name, wort, exc))
 
@@ -573,11 +579,31 @@ def run_selftest():
     kaputt = json.loads(json.dumps(top))
     kaputt[0]["ranking"][5]["amount"] = 999999999
     bricht_ab("nicht absteigend", _stub(json={PFAD_TOP: kaputt}), "absteigend")
+    # rang 0 wechselt (12.12.2026): eine andere adresse fuehrt, ihr eigener
+    # kontostand ist der anker, und weder zeile noch meldung nennen sie
     fremd = json.loads(json.dumps(top))
-    fremd[0]["ranking"][0]["address"] = "kaspa:qanderer" + "e" * 50
-    bricht_ab("rang 0 ist nicht entity x", _stub(json={PFAD_TOP: fremd}), "nicht mehr entity x")
+    fremd[0]["ranking"][0]["address"] = ADR_NEU
+    neu_bal = {PFAD_BAL % ADR_NEU: {"address": ADR_NEU, "balance": 152439300000000000}}
+    zw, _, _, _, _ = schnappschuss(holer=_stub(json=dict(neu_bal, **{PFAD_TOP: fremd})), jetzt=JETZT_2409)
+    check("rang 0 wechselt, der lauf schreibt seine zeile", zw["einheitspruefung"]["rang0_betrag"], 1524392806)
+    check("rang 0 wechselt, anker ist der eigene kontostand", zw["einheitspruefung"]["referenz_kas"], 1524393000.0)
+    check("rang 0 wechselt, keine adresse in der zeile", "kaspa:" in json.dumps(zw), False)
+    check("rang 0 ohne label steht als null", zw["einheitspruefung"]["rang0_label"], None)
+    mit_label = [{"address": ADR_NEU, "name": "Probe Label"}]
+    zl, _, _, _, _ = schnappschuss(holer=_stub(json=dict(neu_bal, **{PFAD_TOP: fremd, PFAD_NAMES: mit_label})),
+                                   jetzt=JETZT_2409)
+    check("rang 0 mit label nennt nur das label", zl["einheitspruefung"]["rang0_label"], "Probe Label")
+    leer = {PFAD_BAL % ADR_NEU: {"address": ADR_NEU, "balance": 0}}
+    bricht_ab("rang 0 wechselt, kontostand 0", _stub(json=dict(leer, **{PFAD_TOP: fremd})), "kontostand von 0")
+    daneben = {PFAD_BAL % ADR_NEU: {"address": ADR_NEU, "balance": 140000000000000000}}
+    bricht_ab("rang 0 wechselt, kontostand passt nicht zur rangliste",
+              _stub(json=dict(daneben, **{PFAD_TOP: fremd})), "abweichung")
+    bricht_ab("kontostand von rang 0 nicht abrufbar",
+              _stub(json={PFAD_TOP: fremd}), "nicht abrufbar")
+    bricht_ab("503 auf /balance",
+              _stub(fehler={PFAD_BAL % ADR0: Abbruch("%s antwortet 503" % (PFAD_BAL % ADR0))}), "nicht abrufbar")
     bricht_ab("label ohne namen",
-              _stub(json={PFAD_NAMES: [{"address": ENTITY_X, "name": ""}]}), "namen")
+              _stub(json={PFAD_NAMES: [{"address": ADR0, "name": ""}]}), "namen")
     bricht_ab("umlauf unplausibel",
               _stub(json={PFAD_SUPPLY: {"circulatingSupply": "5"}}), "circ_supply")
     bricht_ab("zeitstempel veraltet", _stub(),
@@ -592,11 +618,6 @@ def run_selftest():
         e["amount"] = 1524392806
     bricht_ab("mehr in der rangliste als im umlauf", _stub(json={PFAD_TOP: groesser}),
               "mehr als im umlauf")
-
-    # faellt /balance aus, springt der gespeicherte stand ein
-    ref, quelle = referenz(_stub(fehler={PFAD_EX: Abbruch("503")}))
-    check("rueckfall auf entity_x_state.json", "entity_x_state.json" in quelle, True)
-    check("der rueckfall liefert eine zahl", ref > 1e9, True)
 
     # ---- das log: eine zeile je woche, rohdaten byte fuer byte
 
@@ -679,7 +700,7 @@ def run_selftest():
         for f in fails:
             print("  " + f)
         return 1
-    print("selftest ok, 34 faelle")
+    print("selftest ok, %d faelle" % len(gezaehlt))
     return 0
 
 
@@ -717,7 +738,7 @@ def main(argv=None):
     print("  mit label        %d  (von %d labels im verzeichnis)"
           % (zeile["mit_label"], zeile["labels_im_verzeichnis"]))
     print("  einheit          %s" % zeile["einheit"])
-    print("  rang 0           %s" % e["rang0_adresse"])
+    print("  rang 0           %s" % (e["rang0_label"] or "ohne label"))
     print("                   %d KAS gegen %.2f KAS (%s)"
           % (e["rang0_betrag"], e["referenz_kas"], e["referenz_quelle"]))
     print("                   abweichung %+.2f KAS (%+.6f%%), erlaubt %.0f%%"
