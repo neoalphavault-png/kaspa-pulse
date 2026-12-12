@@ -194,10 +194,16 @@ def rechne(ranking, names, circ_sompi, tabelle, groesse=GROESSE):
     if len(kohorte) < groesse:
         raise Abbruch("rangliste zu kurz fuer %d adressen" % groesse)
     if ex not in {e["address"] for e in kohorte}:
-        raise Abbruch("Entity X steht nicht in der kohorte, das passt nicht zur rangliste")
+        # seit 12.12.2026 steht Entity X auf 0 KAS und faellt aus der rangliste
+        # (Ben, 12.12.2026). dann ist ihr anteil 0, gezaehlt, kein abbruch.
+        # steht sie noch in der rangliste, nur nicht in der kohorte, passt
+        # etwas nicht zusammen.
+        if ex in {e["address"] for e in ranking[:groesse * 2]}:
+            raise Abbruch("Entity X steht nicht in der kohorte, das passt nicht zur rangliste")
+        warnungen.append("Entity X steht nicht in der rangliste, ihr anteil zaehlt als 0")
 
     kohorte_kas = sum(e["amount"] for e in kohorte)
-    ex_kas = next(e["amount"] for e in kohorte if e["address"] == ex)
+    ex_kas = next((e["amount"] for e in kohorte if e["address"] == ex), 0)
     letzter_rang = kohorte[-1]["rank"]
     bis_letzter = sum(e["amount"] for e in ranking if e["rank"] <= letzter_rang)
     if bis_letzter != kohorte_kas + uebersprungen_kas:
@@ -365,6 +371,13 @@ def selbsttest():
         ok("ohne Entity X bricht ab", False)
     except Abbruch:
         ok("ohne Entity X bricht ab", True)
+    # 12.12.2026: Entity X traegt noch ihr label, steht aber mit 0 KAS nicht mehr in der rangliste
+    ohne = [dict(e, rank=i) for i, e in enumerate(x for x in ranking if x["address"] != "a0")]
+    r0, w0, ex0 = rechne(ohne, names, 10_000 * SOMPI, tab, groesse=5)
+    ok("Entity X nicht in der rangliste, anteil 0, kein abbruch, mit warnung",
+       ex0 == "a0" and r0["entity_x_kas"] == 0 and r0["entity_x_pct"] == 0
+       and r0["anteil_pct"] == r0["anteil_ohne_ex_pct"]
+       and any("nicht in der rangliste" in x for x in w0))
 
     # echte daten aus dem repo
     log = json.loads(lies_bytes(LOG))
@@ -376,10 +389,12 @@ def selbsttest():
         ok("%s summenprobe gegen die rohliste (%d KAS)" % (zeile["datum"], zeile["summe_rangliste_kas"]),
            sum(e["amount"] for e in ranking) == zeile["summe_rangliste_kas"])
         ref = zeile["einheitspruefung"]
-        ex_amt = next(e["amount"] for e in ranking if names.get(e["address"]) == EX_LABEL)
+        # die referenz ist der kontostand von rang 0 (bis 12.12.2026 war das
+        # Entity X, seitdem prueft richlist_log.py rang 0 gegen sich selbst)
+        r0_amt = ranking[0]["amount"]
         ok("%s einheitenprobe gegen den kontostand des laufs (%.4f%%)" % (
-            zeile["datum"], abs(ex_amt - ref["referenz_kas"]) / ref["referenz_kas"] * 100),
-           abs(ex_amt - ref["referenz_kas"]) / ref["referenz_kas"] * 100 <= TOLERANZ_PCT)
+            zeile["datum"], abs(r0_amt - ref["referenz_kas"]) / ref["referenz_kas"] * 100),
+           abs(r0_amt - ref["referenz_kas"]) / ref["referenz_kas"] * 100 <= TOLERANZ_PCT)
     ausgabe = text(p1) + "\n".join(w1)
     ok("echte ausgabe ohne adresse und ohne label mit vorwurf", "kaspa:" not in ausgabe and not VORWURF.search(ausgabe))
     datei = REPO / AUSGABE
