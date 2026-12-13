@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 12 2026",
+  "issue": "DEC 13 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "411",
-  "value_label": "covenant transactions on kaspa layer 1 on 10 dec",
-  "headline": "*411 covenant transactions*\nin one day.",
+  "value": "212 PH/s",
+  "value_label": "network hashrate on 13 dec",
+  "headline": "hashrate is *down 57%*\nagainst a year ago.",
   "panes": [
     {
       "kind": "compare",
-      "title": "COVENANT TRANSACTIONS PER DAY",
-      "sub": "source kaspalytics, full utc days",
+      "title": "NETWORK HASHRATE",
+      "sub": "source kaspa rest api, daily mean a year ago",
       "rows": [
         {
-          "label": "10 dec",
+          "label": "13 dec",
           "sub": "",
-          "value": "411",
-          "pct": 56.689655172413794,
+          "value": "212 PH/s",
+          "pct": 43.34998522685526,
           "tone": "red"
         },
         {
-          "label": "3 dec",
+          "label": "13 dec 2025",
           "sub": "",
-          "value": "725",
+          "value": "490 PH/s",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "transactions that use a covenant output.",
-        "*read* from kaspalytics, both days."
+        "the work securing the network.",
+        "*read* from the kaspa rest api, both days."
       ]
     }
   ],
-  "sources": "kaspalytics.com",
+  "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "411 covenant transactions on kaspa layer 1 on 10 dec, against 725 on 3 dec, source kaspalytics. covenants are the layer 1 rules that let an output say how it may be spent.",
-    "reply": "the daily covenant count is on kaspapulse.com."
+    "x": "kaspa hashrate 212 PH/s on 13 dec against 490 PH/s on 13 dec 2025, down 57% in a year, source the kaspa rest api.",
+    "reply": "the hashrate history is on kaspapulse.com."
   }
 }
