@@ -1,10 +1,10 @@
 {
- "date": "2026-12-07",
- "main": "does anybody use kaspa? from 23 to 29 november 2026 the chain carried 0.80 standard transactions a second, about 69,120 a day, source kaspalytics. how many a day do you expect in the 7 days to 13 december?",
+ "date": "2026-12-14",
+ "main": "1.59 billion kas reached one address in one transfer on 12 december 2026, 18 minutes after the largest known wallet sent its coins out, counted by us from the kaspa rest api. next monday, will that address hold more or less?",
  "image": "",
- "reply_video": "who uses kaspa, three counts from the week the price fell, and the week in numbers. the new episode is up {video_url}",
+ "reply_video": "kaspa weekly episode 16, the 1.59 billion kas transfer step by step, the hashrate after the reward step and the weekly close. the new episode is up {video_url}",
  "reply_newsletter": "all the weekly numbers in one mail, every monday. https://kaspapulse.com/x",
- "video_url": "https://youtu.be/7c5M2vYNv8A",
+ "video_url": "",
  "_hinweise": {
   "wer fuellt das": "Die Montagsroutine schreibt date, main, image, reply_video und reply_newsletter (Sonntagsdatei traegt den vorformulierten Faden bereits in pulse-studio/kw/2026-09-28/uploadpaket.md). weekly-guard.yml und weekly-afternoon.yml stehen auf disabled_manually, Ben traegt video_url von Hand ein und postet den Faden von Hand um 18:15 Berlin.",
   "date": "Der Tag, an dem der Faden rausgeht, JJJJ-MM-TT. Steht hier nicht das heutige Datum, postet x_post.py --weekly nichts und der Lauf bleibt gruen. Das Datum ist der Schalter.",
