@@ -1,24 +1,24 @@
 {
-  "generated_at": 1797172330,
+  "generated_at": 1797276957,
   "address": "kaspa:qpz2vgvlxhmyhmt22h538pjzmvvd52nuut80y5zulgpvyerlskvvwm7n4uk5a",
   "method": "outputs per outflow transaction, change to self removed, recipients profiled by balance and transaction count, one additional hop followed",
   "busy_tx_threshold": 5000,
   "known_labels": 4,
   "known_label_source": "kaspa.stream address labels, geprueft am 2026-08-03",
-  "transactions_total": 820,
+  "transactions_total": 822,
   "outflow_count": 43,
   "outflow_kas": 1669013935.53,
   "verdict_counts": {
-    "weitergeschickt, ziel unklar": 15,
+    "weitergeschickt, ziel unklar": 17,
     "boerse ueber zwischenadresse": 24,
     "boerse wahrscheinlich": 1,
-    "liegt noch da": 6
+    "liegt noch da": 4
   },
   "kas_by_verdict": {
-    "weitergeschickt, ziel unklar": 1590924168.94,
+    "weitergeschickt, ziel unklar": 1595403823.73,
     "boerse ueber zwischenadresse": 70618343.55,
     "boerse wahrscheinlich": 2992969.28,
-    "liegt noch da": 4479753.09
+    "liegt noch da": 98.3
   },
   "by_exchange": {
     "bybit": {
@@ -159,7 +159,7 @@
             },
             "to_profile": {
               "balance_kas": 0.0,
-              "tx_count": 820,
+              "tx_count": 822,
               "tx_count_source": "api"
             }
           }
@@ -194,8 +194,8 @@
               "kas": 3291851.0
             },
             "to_profile": {
-              "balance_kas": 0.0,
-              "tx_count": 14,
+              "balance_kas": 2827010.39409496,
+              "tx_count": 15,
               "tx_count_source": "api"
             }
           }
@@ -230,8 +230,8 @@
               "kas": 3291851.0
             },
             "to_profile": {
-              "balance_kas": 0.0,
-              "tx_count": 14,
+              "balance_kas": 2827010.39409496,
+              "tx_count": 15,
               "tx_count_source": "api"
             }
           }
@@ -266,8 +266,8 @@
               "kas": 1137496.34828279
             },
             "to_profile": {
-              "balance_kas": 684666897.2306114,
-              "tx_count": 137798,
+              "balance_kas": 684299211.4282743,
+              "tx_count": 137867,
               "tx_count_source": "api"
             }
           }
@@ -302,8 +302,8 @@
               "kas": 1137496.34828279
             },
             "to_profile": {
-              "balance_kas": 684666897.2306114,
-              "tx_count": 137798,
+              "balance_kas": 684299211.4282743,
+              "tx_count": 137867,
               "tx_count_source": "api"
             }
           }
@@ -338,8 +338,8 @@
               "kas": 3150995.88228152
             },
             "to_profile": {
-              "balance_kas": 684666897.2306114,
-              "tx_count": 137798,
+              "balance_kas": 684299211.4282743,
+              "tx_count": 137867,
               "tx_count_source": "api"
             }
           }
@@ -361,8 +361,8 @@
           "reason": "am 2025-08-06 weitergeleitet an die auf kaspa.stream als gate.io beschriftete adresse",
           "exchange": "gate.io",
           "profile": {
-            "balance_kas": 0.0,
-            "tx_count": 14,
+            "balance_kas": 2827010.39409496,
+            "tx_count": 15,
             "tx_count_source": "api"
           },
           "next_hop": {
@@ -374,8 +374,8 @@
               "kas": 50532771.44843256
             },
             "to_profile": {
-              "balance_kas": 766264137.962074,
-              "tx_count": 154096,
+              "balance_kas": 758874381.7570527,
+              "tx_count": 154417,
               "tx_count_source": "api"
             }
           }
@@ -410,8 +410,8 @@
               "kas": 1451687.99955
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -446,8 +446,8 @@
               "kas": 5714286.5
             },
             "to_profile": {
-              "balance_kas": 44023248.30293971,
-              "tx_count": 151730,
+              "balance_kas": 44163304.55889431,
+              "tx_count": 151863,
               "tx_count_source": "api"
             }
           }
@@ -505,8 +505,8 @@
           "reason": "am 2026-01-23 weitergeleitet an die auf kaspa.stream als gate.io beschriftete adresse",
           "exchange": "gate.io",
           "profile": {
-            "balance_kas": 0.0,
-            "tx_count": 14,
+            "balance_kas": 2827010.39409496,
+            "tx_count": 15,
             "tx_count_source": "api"
           },
           "next_hop": {
@@ -518,8 +518,8 @@
               "kas": 9963.3075697
             },
             "to_profile": {
-              "balance_kas": 766264137.962074,
-              "tx_count": 154096,
+              "balance_kas": 758874381.7570527,
+              "tx_count": 154417,
               "tx_count_source": "api"
             }
           }
@@ -554,8 +554,8 @@
               "kas": 3394718.89220013
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -590,8 +590,8 @@
               "kas": 2664544.90568019
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -626,8 +626,8 @@
               "kas": 4078863.88626487
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -698,8 +698,8 @@
               "kas": 3091522.94120709
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -721,8 +721,8 @@
           "reason": "am 2026-07-06 weiter an kaspa:qrdxt5uf6756e0etcamccy",
           "exchange": null,
           "profile": {
-            "balance_kas": 1174365.99793264,
-            "tx_count": 2,
+            "balance_kas": 0.0,
+            "tx_count": 3,
             "tx_count_source": "api"
           },
           "next_hop": {
@@ -760,8 +760,8 @@
               "kas": 2121464.98936
             },
             "to_profile": {
-              "balance_kas": 684666897.2306114,
-              "tx_count": 137798,
+              "balance_kas": 684299211.4282743,
+              "tx_count": 137868,
               "tx_count_source": "api"
             }
           }
@@ -796,8 +796,8 @@
               "kas": 1579726.98936
             },
             "to_profile": {
-              "balance_kas": 684666897.2306114,
-              "tx_count": 137798,
+              "balance_kas": 684299211.4282743,
+              "tx_count": 137868,
               "tx_count_source": "api"
             }
           }
@@ -832,8 +832,8 @@
               "kas": 2118152.44033898
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -852,11 +852,11 @@
           "address": "kaspa:qr005jya8ztzty40qfta94rzgl5yakghlkxamamuu44qpt58qpwrvj267f0td",
           "kas": 2992969.276835,
           "verdict": "boerse wahrscheinlich",
-          "reason": "weitergeleitet am 2026-08-27 an eine adresse mit 56,726 transaktionen",
+          "reason": "weitergeleitet am 2026-08-27 an eine adresse mit 56,975 transaktionen",
           "exchange": null,
           "profile": {
             "balance_kas": 0.0,
-            "tx_count": 2,
+            "tx_count": 4,
             "tx_count_source": "api"
           },
           "next_hop": {
@@ -868,8 +868,8 @@
               "kas": 3021495.586835
             },
             "to_profile": {
-              "balance_kas": 309849797.37332684,
-              "tx_count": 56726,
+              "balance_kas": 291183257.5315243,
+              "tx_count": 56975,
               "tx_count_source": "api"
             }
           }
@@ -904,8 +904,8 @@
               "kas": 2996060.36553868
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -940,8 +940,8 @@
               "kas": 5626939.9955208
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -959,15 +959,28 @@
         {
           "address": "kaspa:qzy4nc7jurcu60hpqyf98kr4wlfltqznyq2xp0vns9gqtl5njf482aq8v0jt2",
           "kas": 1392592.81458953,
-          "verdict": "liegt noch da",
-          "reason": "empfaenger haelt heute 1,392,593 KAS, hat also nichts bewegt",
+          "verdict": "weitergeschickt, ziel unklar",
+          "reason": "am 2026-12-13 weiter an kaspa:qqs9h588p4alkkjhvdymws",
           "exchange": null,
           "profile": {
-            "balance_kas": 1392592.81458953,
-            "tx_count": 1,
+            "balance_kas": 0.0,
+            "tx_count": 2,
             "tx_count_source": "api"
           },
-          "next_hop": null
+          "next_hop": {
+            "ts": 1797196342824,
+            "day": "2026-12-13",
+            "tx": "ccf68248539ec42a8db2907c9cb7555034ad41004ed29c76146830eb94ea6faf",
+            "to": {
+              "address": "kaspa:qqs9h588p4alkkjhvdymwsrn0zgdkjch02x7hqzdrygc3er9pfvvx07zhyzdy",
+              "kas": 2827010.39571896
+            },
+            "to_profile": {
+              "balance_kas": 0.0,
+              "tx_count": 2,
+              "tx_count_source": "api"
+            }
+          }
         },
         {
           "address": "kaspa:qrl6dvnd6fjszucdnfueendlvvxdzcjrs2lcjune98up0whm954uz5k4dl80k",
@@ -976,8 +989,8 @@
           "reason": "am 2026-09-25 weitergeleitet an die auf kaspa.stream als gate.io beschriftete adresse",
           "exchange": "gate.io",
           "profile": {
-            "balance_kas": 0.0,
-            "tx_count": 14,
+            "balance_kas": 2827010.39409496,
+            "tx_count": 15,
             "tx_count_source": "api"
           },
           "next_hop": {
@@ -989,8 +1002,8 @@
               "kas": 10197083.79018377
             },
             "to_profile": {
-              "balance_kas": 766264137.962074,
-              "tx_count": 154096,
+              "balance_kas": 758874381.7570527,
+              "tx_count": 154417,
               "tx_count_source": "api"
             }
           }
@@ -1012,8 +1025,8 @@
           "reason": "am 2026-09-29 weitergeleitet an die auf kaspa.stream als gate.io beschriftete adresse",
           "exchange": "gate.io",
           "profile": {
-            "balance_kas": 0.0,
-            "tx_count": 14,
+            "balance_kas": 2827010.39409496,
+            "tx_count": 15,
             "tx_count_source": "api"
           },
           "next_hop": {
@@ -1025,8 +1038,8 @@
               "kas": 44278661.58503809
             },
             "to_profile": {
-              "balance_kas": 766264137.962074,
-              "tx_count": 154096,
+              "balance_kas": 758874381.7570527,
+              "tx_count": 154417,
               "tx_count_source": "api"
             }
           }
@@ -1034,15 +1047,28 @@
         {
           "address": "kaspa:qp779ewja7svac0r2xsvrdr7mckc0nk84m0sef6t9tsl7fs22y2jy4ucce686",
           "kas": 3087061.97891576,
-          "verdict": "liegt noch da",
-          "reason": "empfaenger haelt heute 3,087,062 KAS, hat also nichts bewegt",
+          "verdict": "weitergeschickt, ziel unklar",
+          "reason": "am 2026-12-13 weiter an kaspa:qqs9h588p4alkkjhvdymws",
           "exchange": null,
           "profile": {
-            "balance_kas": 3087061.97891576,
-            "tx_count": 1,
+            "balance_kas": 0.0,
+            "tx_count": 2,
             "tx_count_source": "api"
           },
-          "next_hop": null
+          "next_hop": {
+            "ts": 1797196342824,
+            "day": "2026-12-13",
+            "tx": "ccf68248539ec42a8db2907c9cb7555034ad41004ed29c76146830eb94ea6faf",
+            "to": {
+              "address": "kaspa:qqs9h588p4alkkjhvdymwsrn0zgdkjch02x7hqzdrygc3er9pfvvx07zhyzdy",
+              "kas": 2827010.39571896
+            },
+            "to_profile": {
+              "balance_kas": 0.0,
+              "tx_count": 2,
+              "tx_count_source": "api"
+            }
+          }
         }
       ]
     },
@@ -1061,8 +1087,8 @@
           "reason": "am 2026-10-02 weitergeleitet an die auf kaspa.stream als gate.io beschriftete adresse",
           "exchange": "gate.io",
           "profile": {
-            "balance_kas": 0.0,
-            "tx_count": 14,
+            "balance_kas": 2827010.39409496,
+            "tx_count": 15,
             "tx_count_source": "api"
           },
           "next_hop": {
@@ -1074,8 +1100,8 @@
               "kas": 16792986.87039039
             },
             "to_profile": {
-              "balance_kas": 766264137.962074,
-              "tx_count": 154096,
+              "balance_kas": 758874381.7570527,
+              "tx_count": 154417,
               "tx_count_source": "api"
             }
           }
@@ -1110,8 +1136,8 @@
               "kas": 3855535.07528248
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -1146,8 +1172,8 @@
               "kas": 4772944.76622321
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -1182,8 +1208,8 @@
               "kas": 2606136.93
             },
             "to_profile": {
-              "balance_kas": 44023248.30293971,
-              "tx_count": 151730,
+              "balance_kas": 44163304.55889431,
+              "tx_count": 151863,
               "tx_count_source": "api"
             }
           }
@@ -1218,8 +1244,8 @@
               "kas": 1926760.93
             },
             "to_profile": {
-              "balance_kas": 44023248.30293971,
-              "tx_count": 151730,
+              "balance_kas": 44163304.55889431,
+              "tx_count": 151863,
               "tx_count_source": "api"
             }
           }
@@ -1254,8 +1280,8 @@
               "kas": 4144986.9955208
             },
             "to_profile": {
-              "balance_kas": 14834681.72164404,
-              "tx_count": 27667,
+              "balance_kas": 16076048.54940795,
+              "tx_count": 27708,
               "tx_count_source": "api"
             }
           }
@@ -1288,78 +1314,6 @@
             "to": {
               "address": "kaspa:qr760ctc2ygmpart0lae90v9hwhzu0klf7dp9x4tgp78mvd89k4c2gsxlf5fj",
               "kas": 1591075403.0
-            },
-            "to_profile": {
-              "balance_kas": 1591076409.197912,
-              "tx_count": 7,
-              "tx_count_source": "api"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "ts": 1797061186466,
-      "day": "2026-12-12",
-      "tx": "f975dfa3ea58b29a43398233785902ff1f43fad830dc9d5e93281be8e877a078",
-      "net_out_kas": 120038507.42657565,
-      "sent_gross_kas": 120038507.42657565,
-      "change_back_kas": 0.0,
-      "destinations": [
-        {
-          "address": "kaspa:qze4ntamjhpsy4lw7esu0yja63g2dcq97sr8dkzf7fezld9lyuuu6uqr2347p",
-          "kas": 120038507.32763503,
-          "verdict": "weitergeschickt, ziel unklar",
-          "reason": "am 2026-12-12 weiter an kaspa:qr760ctc2ygmpart0lae90",
-          "exchange": null,
-          "profile": {
-            "balance_kas": 1906545.01562291,
-            "tx_count": 511,
-            "tx_count_source": "api"
-          },
-          "next_hop": {
-            "ts": 1797062267080,
-            "day": "2026-12-12",
-            "tx": "4e0176fbbbbd8abeaea40cc138a76800934ecdceaea4e75f777d115f4bd2aa1f",
-            "to": {
-              "address": "kaspa:qr760ctc2ygmpart0lae90v9hwhzu0klf7dp9x4tgp78mvd89k4c2gsxlf5fj",
-              "kas": 1591075403.0
-            },
-            "to_profile": {
-              "balance_kas": 1591076409.197912,
-              "tx_count": 7,
-              "tx_count_source": "api"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "ts": 1797061186466,
-      "day": "2026-12-12",
-      "tx": "d071c11786e0842ccde49417ecee30b990a6ac8528df4fddeb5ec12a892b09b9",
-      "net_out_kas": 5.92413889,
-      "sent_gross_kas": 5.92413889,
-      "change_back_kas": 0.0,
-      "destinations": [
-        {
-          "address": "kaspa:qze4ntamjhpsy4lw7esu0yja63g2dcq97sr8dkzf7fezld9lyuuu6uqr2347p",
-          "kas": 5.86947109,
-          "verdict": "weitergeschickt, ziel unklar",
-          "reason": "am 2026-12-12 weiter an kaspa:qr760ctc2ygmpart0lae90",
-          "exchange": null,
-          "profile": {
-            "balance_kas": 1906545.01562291,
-            "tx_count": 511,
-            "tx_count_source": "api"
-          },
-          "next_hop": {
-            "ts": 1797062046148,
-            "day": "2026-12-12",
-            "tx": "6711db55ae50e021d009bfbf6890b5e8391eb420db49b4292f48c157f134c565",
-            "to": {
-              "address": "kaspa:qr760ctc2ygmpart0lae90v9hwhzu0klf7dp9x4tgp78mvd89k4c2gsxlf5fj",
-              "kas": 1000.0
             },
             "to_profile": {
               "balance_kas": 1591076409.197912,
@@ -1409,14 +1363,50 @@
     {
       "ts": 1797061186466,
       "day": "2026-12-12",
-      "tx": "8c7322d29d3e11ab05b97fa4af89dc255e65696a94aae5b8df0e33f54fa10d8f",
-      "net_out_kas": 12124868.8966089,
-      "sent_gross_kas": 12124868.8966089,
+      "tx": "aee92e50f60f12423e7eec22ebb545f027343709db016aea720e3811380d469a",
+      "net_out_kas": 51.89975931,
+      "sent_gross_kas": 51.89975931,
       "change_back_kas": 0.0,
       "destinations": [
         {
           "address": "kaspa:qze4ntamjhpsy4lw7esu0yja63g2dcq97sr8dkzf7fezld9lyuuu6uqr2347p",
-          "kas": 12124868.7976683,
+          "kas": 51.80081871,
+          "verdict": "weitergeschickt, ziel unklar",
+          "reason": "am 2026-12-12 weiter an kaspa:qr760ctc2ygmpart0lae90",
+          "exchange": null,
+          "profile": {
+            "balance_kas": 1906545.01562291,
+            "tx_count": 511,
+            "tx_count_source": "api"
+          },
+          "next_hop": {
+            "ts": 1797062046148,
+            "day": "2026-12-12",
+            "tx": "6711db55ae50e021d009bfbf6890b5e8391eb420db49b4292f48c157f134c565",
+            "to": {
+              "address": "kaspa:qr760ctc2ygmpart0lae90v9hwhzu0klf7dp9x4tgp78mvd89k4c2gsxlf5fj",
+              "kas": 1000.0
+            },
+            "to_profile": {
+              "balance_kas": 1591076409.197912,
+              "tx_count": 7,
+              "tx_count_source": "api"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "ts": 1797061186466,
+      "day": "2026-12-12",
+      "tx": "f975dfa3ea58b29a43398233785902ff1f43fad830dc9d5e93281be8e877a078",
+      "net_out_kas": 120038507.42657565,
+      "sent_gross_kas": 120038507.42657565,
+      "change_back_kas": 0.0,
+      "destinations": [
+        {
+          "address": "kaspa:qze4ntamjhpsy4lw7esu0yja63g2dcq97sr8dkzf7fezld9lyuuu6uqr2347p",
+          "kas": 120038507.32763503,
           "verdict": "weitergeschickt, ziel unklar",
           "reason": "am 2026-12-12 weiter an kaspa:qr760ctc2ygmpart0lae90",
           "exchange": null,
@@ -1481,14 +1471,50 @@
     {
       "ts": 1797061186466,
       "day": "2026-12-12",
-      "tx": "aee92e50f60f12423e7eec22ebb545f027343709db016aea720e3811380d469a",
-      "net_out_kas": 51.89975931,
-      "sent_gross_kas": 51.89975931,
+      "tx": "8c7322d29d3e11ab05b97fa4af89dc255e65696a94aae5b8df0e33f54fa10d8f",
+      "net_out_kas": 12124868.8966089,
+      "sent_gross_kas": 12124868.8966089,
       "change_back_kas": 0.0,
       "destinations": [
         {
           "address": "kaspa:qze4ntamjhpsy4lw7esu0yja63g2dcq97sr8dkzf7fezld9lyuuu6uqr2347p",
-          "kas": 51.80081871,
+          "kas": 12124868.7976683,
+          "verdict": "weitergeschickt, ziel unklar",
+          "reason": "am 2026-12-12 weiter an kaspa:qr760ctc2ygmpart0lae90",
+          "exchange": null,
+          "profile": {
+            "balance_kas": 1906545.01562291,
+            "tx_count": 511,
+            "tx_count_source": "api"
+          },
+          "next_hop": {
+            "ts": 1797062267080,
+            "day": "2026-12-12",
+            "tx": "4e0176fbbbbd8abeaea40cc138a76800934ecdceaea4e75f777d115f4bd2aa1f",
+            "to": {
+              "address": "kaspa:qr760ctc2ygmpart0lae90v9hwhzu0klf7dp9x4tgp78mvd89k4c2gsxlf5fj",
+              "kas": 1591075403.0
+            },
+            "to_profile": {
+              "balance_kas": 1591076409.197912,
+              "tx_count": 7,
+              "tx_count_source": "api"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "ts": 1797061186466,
+      "day": "2026-12-12",
+      "tx": "d071c11786e0842ccde49417ecee30b990a6ac8528df4fddeb5ec12a892b09b9",
+      "net_out_kas": 5.92413889,
+      "sent_gross_kas": 5.92413889,
+      "change_back_kas": 0.0,
+      "destinations": [
+        {
+          "address": "kaspa:qze4ntamjhpsy4lw7esu0yja63g2dcq97sr8dkzf7fezld9lyuuu6uqr2347p",
+          "kas": 5.86947109,
           "verdict": "weitergeschickt, ziel unklar",
           "reason": "am 2026-12-12 weiter an kaspa:qr760ctc2ygmpart0lae90",
           "exchange": null,
@@ -1595,11 +1621,11 @@
           "address": "kaspa:qqlepsm32sxxvtxewh3nytlmdnj9qehxga7ueyn07ut2u4nmlxyp6l5357ex9",
           "kas": 1.77331013,
           "verdict": "liegt noch da",
-          "reason": "empfaenger haelt heute 457 KAS, hat also nichts bewegt",
+          "reason": "empfaenger haelt heute 726 KAS, hat also nichts bewegt",
           "exchange": null,
           "profile": {
-            "balance_kas": 457.37061613,
-            "tx_count": 2,
+            "balance_kas": 726.34569007,
+            "tx_count": 6,
             "tx_count_source": "api"
           },
           "next_hop": null
