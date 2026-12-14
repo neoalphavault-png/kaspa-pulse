@@ -1,13 +1,13 @@
 {
   "netz": "zcash mainnet",
   "quelle": "eigene header ueber p2p",
-  "abruf_utc": "2026-12-11T22:09:32Z",
+  "abruf_utc": "2026-12-14T22:58:26Z",
   "peer_software": [
-    "/Zakura:1.9.1/"
+    "/Zakura:1.10.0/"
   ],
   "gegenproben": [
     {
-      "agent": "/Zakura:1.9.1/",
+      "agent": "/Zakura:1.10.0/",
       "verglichen": 500,
       "gleich": 500
     }
@@ -22,10 +22,10 @@
   "nu7_hoehe": 3543405,
   "bereich": {
     "von_hoehe": 3489717,
-    "bis_hoehe": 3666951,
+    "bis_hoehe": 3677454,
     "von_utc": "2026-09-20 06:59:07",
-    "bis_utc": "2026-12-11 22:09:26",
-    "bloecke": 177235
+    "bis_utc": "2026-12-14 22:58:13",
+    "bloecke": 187738
   },
   "vor_nu7": {
     "abstaende": 53687,
@@ -108,17 +108,17 @@
   },
   "vorhersage": null,
   "nach_nu7": {
-    "abstaende": 123546,
+    "abstaende": 134049,
     "gezaehlt": {
-      "mittel_s": 25.05,
-      "median_s": 17.0,
+      "mittel_s": 25.04,
+      "median_s": 17,
       "p90_s": 57.0,
       "p99_s": 114.0,
       "laengste_luecke_s": 268,
       "laengste_luecke_vor_block": 3605472,
       "laengste_luecke_utc": "2026-11-24 02:49:01",
-      "anteil_ueber_3T_prozent": 4.79,
-      "anteil_ueber_T_ln1000_prozent": 0.089,
+      "anteil_ueber_3T_prozent": 4.78,
+      "anteil_ueber_T_ln1000_prozent": 0.09,
       "negativ": 0
     },
     "berechnet": {
@@ -127,18 +127,18 @@
       "median_s": 17.3,
       "p90_s": 57.6,
       "p99_s": 115.1,
-      "laengste_luecke_s": 308,
+      "laengste_luecke_s": 310,
       "anteil_ueber_3T_prozent": 4.98,
       "anteil_ueber_T_ln1000_prozent": 0.1
     },
     "bereich": {
       "von_hoehe": 3543406,
-      "bis_hoehe": 3666951
+      "bis_hoehe": 3677454
     },
     "erster_nu7_block_utc": "2026-11-06 02:34:02"
   },
   "einpendeln": {
-    "bloecke_nach_nu7": 123546,
+    "bloecke_nach_nu7": 134049,
     "fenster": 100,
     "toleranz_prozent": 20,
     "halten_bloecke": 1000,
@@ -153,7 +153,7 @@
       "block_nu7_plus_1000": 0.321,
       "block_nu7_plus_5000": 0.326
     },
-    "schwierigkeit_spitze_relativ": 0.359,
+    "schwierigkeit_spitze_relativ": 0.396,
     "berechnet_bei_gleicher_hashrate": 0.333
   }
 }
