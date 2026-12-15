@@ -6,7 +6,8 @@ kaspa pulse - weekly numbers bot
 Baut den Montags-Post fuer #weekly-numbers.
 
 Was der Bot SELBST holt (8 Zeilen):
-  hashrate, block reward + naechster Cut, emission, tvl gesamt,
+  hashrate (Wochenmittel aus data/number-of-day-log.json, seit 15.12.2026),
+  block reward + naechster Cut, emission, tvl gesamt,
   kasplex/igra split, dex volume, chain fees, prozent gemined
 
 Was von Hand kommt (eine Sache):
@@ -76,6 +77,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # und eine simulierte Uhrzeit in Berlin. Im Workflow ist keins davon gesetzt.
 INPUT_PATH = os.environ.get("WN_INPUT") or os.path.join(ROOT, "data", "week-input.json")
 HISTORY_PATH = os.path.join(ROOT, "data", "weekly-history.json")
+# Die Tageslesungen der Hashrate, eine am Tag, dieselbe Datei wie im
+# Newsletter (Ben, 15.12.2026). WN_NOD_LOG nur fuer Probelaeufe.
+NOD_LOG_PATH = os.environ.get("WN_NOD_LOG") or os.path.join(ROOT, "data", "number-of-day-log.json")
 
 # --- Reward-Anker, identisch zu reward_cut_alert v3 -------------------------
 ANCHOR_TS = 1783280744
@@ -202,6 +206,24 @@ WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday",
             "saturday", "sunday"]
 
 # Schreibregel. Gilt fuer alles was nach aussen geht, also auch fuer den Bot.
+# LAENGE DES POSTS (Ben, 15.12.2026). Am 14.12.2026 brach der Lauf
+# 49350532034 mit "nachricht zu lang, 2114 zeichen" ab, der Post ging erst nach
+# einer Handkorrektur raus. Jetzt kuerzt das Skript ueber LAENGE_MAX den
+# Lesetext satzweise von hinten (kuerzen()) und meldet das im Ops-Kanal.
+# Abgebrochen wird nur noch, wenn der Post auch ohne Lesetext zu lang ist.
+# 1950 laesst Discord (2000) etwas Luft.
+LAENGE_MAX = 1950
+
+# DIE HASHRATE-ZEILE IST EIN WOCHENMITTEL, seit dem 15.12.2026 (Ben).
+# Bis dahin stand dort eine einzelne Lesung vom Montag gegen die einzelne
+# Lesung der Vorwoche. Am 14.12. sagte die Zeile "231.2 PH/s up 2.6% this
+# week" und der Lesetext darunter "236.72 PH/s, 19.72% below the week
+# before", beide richtig gelesen, fuer Leser ein Widerspruch. Jetzt rechnet
+# die Zeile wie der Newsletter, das Mittel der sieben Tageslesungen bis
+# Samstag aus data/number-of-day-log.json gegen die sieben Tage davor.
+HASHRATE_DEF = "mittel7_bis_samstag"
+HASHRATE_QUELLE = " · source kaspa rest api, one reading a day"
+
 FORBIDDEN = ["—", "–", " - ", ":", "→"]
 
 
@@ -226,9 +248,52 @@ def http_json(url, tries=RETRIES):
     raise Stop("abruf fehlgeschlagen %s (%s)" % (url, last))
 
 
-def fetch_hashrate():
-    d = http_json("https://api.kaspa.org/info/hashrate?stringOnly=false")
-    return float(d["hashrate"]) / 1000.0  # TH/s in PH/s
+def hashrate_fenster(week_date):
+    """Die sieben Tage bis zum letzten Samstag VOR dem Postdatum. Fuer den
+    Post vom Montag 14.12.2026 ist das 6. bis 12.12.2026."""
+    zurueck = (week_date.weekday() - 5) % 7 or 7
+    bis = week_date - dt.timedelta(days=zurueck)
+    return bis - dt.timedelta(days=6), bis
+
+
+def hashrate_mittel(log, von, bis):
+    """(mittel, fehlende tage). Ein Mittel gibt es nur aus allen sieben
+    Tageslesungen, wie im Newsletter, sonst None und die fehlenden Tage."""
+    lesung = {}
+    for e in log or []:
+        try:
+            lesung[str(e.get("date"))[:10]] = float(e["hashrate"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+    tage = [von + dt.timedelta(days=i) for i in range((bis - von).days + 1)]
+    fehlt = [t.isoformat() for t in tage if t.isoformat() not in lesung]
+    if fehlt or len(tage) != 7:
+        return None, fehlt
+    return sum(lesung[t.isoformat()] for t in tage) / 7.0, []
+
+
+def hashrate_woche(week_date, log=None):
+    """Wochenmittel der Hashrate und das der Woche davor, beide aus
+    data/number-of-day-log.json. Fehlt in der Postwoche ein Tag, stoppt der
+    Lauf (von Hand ueber override hashrate). Fehlt in der Woche davor ein
+    Tag, steht die Zeile ohne Vergleich da."""
+    if log is None:
+        log = load_json(NOD_LOG_PATH, default=[])
+    von, bis = hashrate_fenster(week_date)
+    mittel, fehlt = hashrate_mittel(log, von, bis)
+    if mittel is None:
+        raise Stop("im log data/number-of-day-log.json fehlen tageslesungen "
+                   "vom %s bis %s (%s). das wochenmittel gibt es nur aus "
+                   "sieben lesungen. von hand, override hashrate in "
+                   "week-input.json ist dann das wochenmittel"
+                   % (von, bis, ", ".join(fehlt)))
+    vor_von, vor_bis = von - dt.timedelta(days=7), bis - dt.timedelta(days=7)
+    vor, fehlt_vor = hashrate_mittel(log, vor_von, vor_bis)
+    if vor is None:
+        print("WARN hashrate, in der woche %s bis %s fehlen lesungen (%s), "
+              "die zeile steht ohne vergleich" % (vor_von, vor_bis, ", ".join(fehlt_vor)))
+    return {"hashrate": mittel, "hashrate_von": von.isoformat(),
+            "hashrate_bis": bis.isoformat(), "hashrate_vor": vor}
 
 
 def fetch_supply():
@@ -359,7 +424,7 @@ def tag_kurz(d):
     return "%d %s %d" % (d.day, MONTHS[d.month - 1][:3], d.year)
 
 
-def delta(key, now, prev):
+def delta(key, now, prev, nd=1):
     """gibt (kreis, text) zurueck, oder (None, None) ohne vergleichswoche"""
     if now is None or prev is None:
         return None, None
@@ -380,7 +445,7 @@ def delta(key, now, prev):
         good = (pct > 0 and d > 0) or (pct < 0 and d < 0)
         circle = "\U0001f7e2" if good else "\U0001f534"
     return circle, "%s %s%%" % ("up" if pct > 0 else "down",
-                                fmt_num(abs(pct)))
+                                fmt_num(abs(pct), nd))
 
 
 def tail(key, now, prev, extra=""):
@@ -452,6 +517,28 @@ def read_mit_quelle(read):
     return read + " %s figures source kaspalytics." % liste
 
 
+def spanne(von, bis):
+    """"6 to 12 dec", ueber den monat "29 nov to 5 dec"."""
+    von = dt.date.fromisoformat(str(von)[:10])
+    bis = dt.date.fromisoformat(str(bis)[:10])
+    if (von.year, von.month) == (bis.year, bis.month):
+        return "%d to %d %s" % (von.day, bis.day, MONTHS[bis.month - 1][:3])
+    return "%d %s to %d %s" % (von.day, MONTHS[von.month - 1][:3],
+                               bis.day, MONTHS[bis.month - 1][:3])
+
+
+def hashrate_zeile(v):
+    """Das Wochenmittel mit Zeitraum, der Vergleich gegen die sieben Tage
+    davor, zwei Stellen wie im Newsletter. Kein Tageswert."""
+    zeile = "hashrate **%s PH/s** average %s" % (
+        fmt_num(v["hashrate"], 2), spanne(v["hashrate_von"], v["hashrate_bis"]))
+    if SHOW_DELTA.get("hashrate"):
+        c, t = delta("hashrate", v["hashrate"], v.get("hashrate_vor"), nd=2)
+        if c is not None:
+            zeile += " %s %s on the week before" % (c, t)
+    return zeile + HASHRATE_QUELLE
+
+
 def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
                   quelle="discord", tps_def=TPS_DEF):
     prev = prev or {}
@@ -465,9 +552,7 @@ def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
     out.append("")
 
     out.append("⛏️ **mining**")
-    out.append("hashrate **%s PH/s**%s" % (
-        fmt_num(v["hashrate"]),
-        tail("hashrate", v["hashrate"], prev.get("hashrate"), seit or " this week")))
+    out.append(hashrate_zeile(v))
     out.append("block reward **%.2f KAS** \U0001f53b %s" % (
         v["block_reward"], v["cut_phrase"]))
     line = "emission **%s KAS** per day" % fmt_int(v["emission"])
@@ -527,9 +612,11 @@ def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
     out.append(line + QUELLE_KL)
     out.append("")
 
-    out.append("\U0001f4a1 **the read**")
-    out.append(read_mit_quelle(read))
-    out.append("")
+    # ohne lesetext (kuerzen() hat jeden satz gebraucht) faellt der block weg
+    if str(read or "").strip():
+        out.append("\U0001f4a1 **the read**")
+        out.append(read_mit_quelle(read))
+        out.append("")
     out.append("\U0001f517 full dashboard kaspapulse.com")
     out.append(newsletter_zeile(quelle))
     return "\n".join(out)
@@ -756,11 +843,59 @@ def previous_entry(history, week):
 
 # ------------------------------------------------------------------ posten --
 
+def saetze(text):
+    """Teilt den Lesetext in Saetze, an derselben Stelle wie read_input().
+    Zahlen wie 236.72 oder $0.02227 bleiben ganz, dort folgt kein Leerzeichen."""
+    return [t for t in re.split(r"(?<=[.?!])\s+", str(text or "").strip()) if t]
+
+
+def kuerzen(baue, read, grenze=LAENGE_MAX):
+    """baue(read) liefert den fertigen Post. Ist er laenger als grenze, faellt
+    der Lesetext satzweise von hinten weg, bis er passt. Gibt (post, read,
+    weggefallene saetze) zurueck. Passt er auch ohne Lesetext nicht, stoppt
+    der Lauf wie bisher."""
+    bleibt = saetze(read)
+    weg = []
+    msg = baue(" ".join(bleibt))
+    while len(msg) > grenze and bleibt:
+        weg.insert(0, bleibt.pop())
+        msg = baue(" ".join(bleibt))
+    if len(msg) > grenze:
+        raise Stop("nachricht zu lang, %d zeichen auch ohne lesetext. grenze %d, "
+                   "discord kann 2000" % (len(msg), grenze))
+    return msg, " ".join(bleibt), weg
+
+
+def kuerzung_text(weg, vorher, nachher, grenze=LAENGE_MAX, ohne_read=False):
+    """Die Meldung an #ops-log, wenn kuerzen() Saetze weggenommen hat."""
+    n = len(weg)
+    text = ("weekly numbers, the read gekuerzt. der post hatte %d zeichen, "
+            "grenze %d, jetzt %d. %d %s von hinten weg%s\n%s"
+            % (vorher, grenze, nachher, n, "satz" if n == 1 else "saetze",
+               ", der lesetext steht nicht im post" if ohne_read else "",
+               "\n".join("- " + t for t in weg)))
+    return text[:1900]
+
+
+def kuerzung_melden(weg, vorher, nachher, dry=False, hook=None, ohne_read=False):
+    """Meldet die Kuerzung im Ops-Kanal. Im Trockenlauf nur im Job-Log,
+    ausser mit WN_OPS_VORSCHAU=1."""
+    if not weg:
+        return False
+    text = kuerzung_text(weg, vorher, nachher, ohne_read=ohne_read)
+    print(text)
+    if dry and os.environ.get("WN_OPS_VORSCHAU", "").strip() != "1":
+        print("trockenlauf, die kuerzung geht nicht an ops")
+        return False
+    return _log_senden(text, "weekly kuerzung", hook)
+
+
 def post_discord(msg, dry=False, msg_tg=None):
     hook = (os.environ.get("DISCORD_WEBHOOK_WEEKLY")
             or os.environ.get("DISCORD_WEBHOOK"))
-    if len(msg) > 1990:
-        raise Stop("nachricht zu lang, %d zeichen. discord kann 2000" % len(msg))
+    if len(msg) > LAENGE_MAX:
+        raise Stop("nachricht zu lang, %d zeichen. grenze %d, discord kann 2000"
+                   % (len(msg), LAENGE_MAX))
     if dry:
         print("DRY_RUN, nichts gepostet")
         return
@@ -930,7 +1065,7 @@ def fetch_ab_100(heute=None, holer=None):
     return tage[t], t.isoformat()
 
 
-def collect_auto(now_ts, override):
+def collect_auto(now_ts, override, week_date=None):
     """holt was zu holen ist. jedes feld laesst sich per override setzen."""
     v = {}
     errors = []
@@ -945,7 +1080,22 @@ def collect_auto(now_ts, override):
         except Exception as exc:  # noqa: BLE001
             errors.append("%s (%s)" % (key, exc))
 
-    take("hashrate", fetch_hashrate)
+    # das wochenmittel bis samstag, siehe HASHRATE_DEF. von hand ist
+    # override hashrate das wochenmittel, hashrate_vor das der woche davor
+    # (ohne hashrate_vor steht die zeile ohne vergleich).
+    woche = week_date or utc(now_ts).date()
+    if override.get("hashrate") is not None:
+        von, bis = hashrate_fenster(woche)
+        v["hashrate"] = float(override["hashrate"])
+        v["hashrate_von"], v["hashrate_bis"] = von.isoformat(), bis.isoformat()
+        hv = override.get("hashrate_vor")
+        v["hashrate_vor"] = float(hv) if hv is not None else None
+        print("override hashrate = %s (wochenmittel %s bis %s)" % (v["hashrate"], von, bis))
+    else:
+        try:
+            v.update(hashrate_woche(woche))
+        except Exception as exc:  # noqa: BLE001
+            errors.append("hashrate (%s)" % exc)
     take("mined_pct", lambda: fetch_supply()["mined_pct"])
     take("holders", fetch_holders)
     if override.get("holders_100kas") is not None:
@@ -1169,6 +1319,8 @@ def history_eintrag(week, issue, v, price=None):
             entry[k] = round(float(v[k]), 6)
     if "tps" in entry:
         entry["tps_def"] = TPS_DEF
+    if "hashrate" in entry:
+        entry["hashrate_def"] = HASHRATE_DEF
     if "dex_vol" in entry:
         entry["dex_def"] = DEX_DEF
     if price:
@@ -1217,7 +1369,7 @@ def main():
 
     inp = read_input()
     now_ts = time.time()
-    v = collect_auto(now_ts, inp["override"])
+    v = collect_auto(now_ts, inp["override"], week_date=inp["date"])
     grund = gebuehren_pruefen(v, inp["override"], inp["week"])
     if grund:
         print(grund)
@@ -1229,10 +1381,13 @@ def main():
 
     price = fetch_price() if show_usd else None  # Regel 8, nur bei bedarf
     issue = issue_number(inp["date"], inp["issue"])
-    msg = build_message(v, prev, issue, inp["date"], inp["read"],
-                        price=price, show_usd=show_usd, quelle="discord")
-    msg_tg = build_message(v, prev, issue, inp["date"], inp["read"],
-                           price=price, show_usd=show_usd, quelle="tg")
+    def baue(read, quelle="discord"):
+        return build_message(v, prev, issue, inp["date"], read,
+                             price=price, show_usd=show_usd, quelle=quelle)
+    vorher = len(baue(inp["read"]))
+    msg, read, weg = kuerzen(baue, inp["read"])
+    # telegram bekommt denselben, gegebenenfalls gekuerzten lesetext
+    msg_tg = baue(read, quelle="tg")
     assert_punctuation(msg)
     assert_punctuation(msg_tg)
     stufe_pruefen(msg, msg_tg, now=dt.datetime.now(dt.timezone.utc).date())
@@ -1242,6 +1397,7 @@ def main():
     if dry and os.environ.get("WN_OPS_VORSCHAU", "").strip() == "1":
         ops_vorschau(msg)
     post_discord(msg, dry=dry, msg_tg=msg_tg)
+    kuerzung_melden(weg, vorher, len(msg), dry=dry, ohne_read=not read)
 
     if not dry:
         entry = history_eintrag(inp["week"], issue, v, price)
@@ -1464,7 +1620,12 @@ GOLD_PREV = {
 }
 
 GOLD_NOW = {
+    # seit 15.12.2026 ist die hashrate das wochenmittel bis samstag, der
+    # vergleich das mittel der woche davor (am 03.08. die lesung 262.3)
     "hashrate": 342.5,
+    "hashrate_von": "2026-07-26",
+    "hashrate_bis": "2026-08-01",
+    "hashrate_vor": 262.3,
     "block_reward": 2.44997148,
     "emission": 2.44997148 * BPS * DAY,
     "mined_pct": 96.21,
@@ -1491,7 +1652,13 @@ GOLD_MSG = "\n".join([
     "august 3",
     "",
     "⛏️ **mining**",
-    "hashrate **342.5 PH/s** \U0001f7e2 up 30.6% this week",
+    # REIHENBRUCH 15.12.2026 (Ben). Im Post vom 03.08. stand hier
+    #   "hashrate **342.5 PH/s** \U0001f7e2 up 30.6% this week"
+    # eine einzelne Lesung gegen die einzelne Lesung der Vorwoche. Seit dem
+    # 15.12. steht das Wochenmittel bis Samstag in der Zeile, mit Zeitraum,
+    # Vergleich gegen die sieben Tage davor und Quelle, wie im Newsletter.
+    "hashrate **342.50 PH/s** average 26 jul to 1 aug \U0001f7e2 up 30.58% on the week before"
+    " · source kaspa rest api, one reading a day",
     # seit 19.11.2026 die stufe als schaetzung, sonst zeichengleich wie am 03.08.
     "block reward **2.45 KAS** \U0001f53b cut to 2.312 around 5 aug, estimate",
     "emission **2,116,775 KAS** per day",
@@ -1530,6 +1697,38 @@ GOLD_MSG = "\n".join([
     "\U0001f4ec [free cheat sheet plus these numbers by email every monday]"
     "(<https://kaspapulse.com/discord>)",
 ])
+
+
+# DIE WOCHE VOM 14.12.2026, fuer die Selbsttests zur Laenge und zur
+# Hashrate (Ben, 15.12.2026). Die Tageslesungen aus
+# data/number-of-day-log.json vom 29.11. bis 14.12.2026, gerundet auf vier
+# Stellen, der Lesetext so, wie er im Lauf 49350532034 stand (1,263
+# Zeichen, der Post kam auf 2,114).
+LOG_1412 = [{"date": "2026-11-%02d" % (29 + i), "hashrate": w}
+            for i, w in enumerate((323.2439, 300.9238))] + \
+           [{"date": "2026-12-%02d" % (1 + i), "hashrate": w}
+            for i, w in enumerate((303.12, 299.0998, 285.9146, 271.4144, 280.3473,
+                                   274.3233, 259.2328, 220.1477, 222.0388, 231.3751,
+                                   227.3921, 222.5317, 212.2631, 229.0021))]
+READ_1412 = ('on saturday 12 december 2026 the largest known wallet sent out all 1,5'
+             '85,601,887 kas within one second, and 18 minutes later 1,591,075,403 k'
+             'as reached one address in one transfer, counted by us from the kaspa r'
+             'est api. that address held 1,591,076,403 kas on 12 december, 5.71% of '
+             "the 27,856,017,599 kas in circulation, source kaspa rest api. kaspa's "
+             'hashrate averaged 236.72 PH/s from 6 to 12 december, 19.72% below the '
+             '294.87 PH/s of 29 november to 5 december, source kaspa rest api. the c'
+             'hain carried 0.88 standard transactions per second in the 7 day averag'
+             'e from 7 to 13 december, about 76,032 a day, source kaspalytics. 2,599'
+             ' addresses held a KCC-20 token on saturday 12 december at noon utc, 92'
+             ' more than the 2,507 of 5 december, in our own node count. kaspa close'
+             'd saturday 12 december at $0.02227, 0.49% lower than the $0.02238 clos'
+             'e of 5 december, 31.86% below the 50 week average and 27.02% below the'
+             ' 21 week average on 12 december, the lowest weekly close of the 107 we'
+             'eks in our kraken series since 24 november 2024. the 50 week line sits'
+             ' at $0.032684 and the 21 week line at $0.030517, source kraken, week t'
+             'o 12 december. the block reward stepped down 5.61% on saturday 5 decem'
+             'ber to 1.8354 kas, and the next step comes around 4 january, an estima'
+             'te.')
 
 
 def run_selftest():
@@ -1654,7 +1853,7 @@ def run_selftest():
     ok("prozent als %, nie percent (regel 19.10.2026)",
        "percent" not in msg and "**50.6%** has not moved" in msg
        and "up 21.3%" in msg, msg)
-    ok("laenge unter dem discord limit", len(msg) < 1990, len(msg))
+    ok("laenge unter dem discord limit", len(msg) <= LAENGE_MAX, len(msg))
 
     # 6b quellen (Ben 16.10.2026): kaspalytics-reihen nennen ihre quelle
     ok("netzwerk-kopf nennt kaspalytics", "**network** · source kaspalytics" in msg)
@@ -1961,7 +2160,7 @@ def run_selftest():
     ok("usd version nennt den boersenwert", "worth $101.73M" in usd,
        [l for l in usd.split("\n") if "exchange" in l])
     assert_punctuation(usd)
-    ok("usd version bleibt unter dem limit", len(usd) < 1990, len(usd))
+    ok("usd version bleibt unter dem limit", len(usd) <= LAENGE_MAX, len(usd))
 
     # 14 telegram-spiegel ist verdrahtet und faellt weich aus
     ok("telegram modul ist eingebunden", hasattr(telegram_post, "send_text"))
@@ -1987,17 +2186,22 @@ def run_selftest():
     sep7 = dict(GOLD_PREV, week="2026-09-07", tps_def=TPS_DEF)
     lang = build_message(v, sep7, 12, dt.date(2026, 9, 28), GOLD_READ)
     ok("drei wochen abstand, kein this week", "this week" not in lang)
-    ok("hashrate sagt since september 7",
-       "up 30.6% since september 7" in lang,
+    # seit 15.12.2026 vergleicht die hashrate ihr wochenmittel mit den sieben
+    # tagen davor aus dem tageslog, nicht mit der history. eine ausgefallene
+    # woche aendert daran nichts, "on the week before" bleibt richtig.
+    ok("hashrate vergleicht auch nach drei wochen mit der woche davor",
+       "up 30.58% on the week before" in lang and "hashrate" not in
+       " ".join(l for l in lang.split("\n") if "since" in l),
        [l for l in lang.split("\n") if l.startswith("hashrate")])
-    ok("alle vergleiche sagen since",
+    ok("alle anderen vergleiche sagen since",
        all("since september 7" in l for l in lang.split("\n")
-           if "%" in l and ("up " in l or "down " in l)),
+           if "%" in l and ("up " in l or "down " in l)
+           and not l.startswith("hashrate")),
        [l for l in lang.split("\n") if "%" in l])
     ok("unchanged sagt ebenfalls since",
        "unchanged since september 7" in lang)
     assert_punctuation(lang)
-    ok("drei wochen bleibt unter dem limit", len(lang) < 1990, len(lang))
+    ok("drei wochen bleibt unter dem limit", len(lang) <= LAENGE_MAX, len(lang))
     ok("sieben tage bleibt this week",
        vergleich_seit({"week": "2026-09-21"}, dt.date(2026, 9, 28)) is None)
     ok("ohne vorwoche kein since", vergleich_seit(None, dt.date(2026, 9, 28)) is None)
@@ -2133,6 +2337,101 @@ def run_selftest():
         "selbsttest ok\ngepostet\nhistory fortgeschrieben, 13 wochen\nABBRUCH history nach 5 versuchen "
         "nicht gepusht, der post ist raus\n").startswith("ABBRUCH history nach 5 versuchen"))
 
+    # 20 HASHRATE ALS WOCHENMITTEL (Ben, 15.12.2026)
+    ok("fenster fuer den post vom 14.12. ist 6. bis 12.12.",
+       hashrate_fenster(dt.date(2026, 12, 14)) == (dt.date(2026, 12, 6), dt.date(2026, 12, 12)))
+    ok("am samstag selbst zaehlt die woche davor",
+       hashrate_fenster(dt.date(2026, 12, 12)) == (dt.date(2026, 11, 29), dt.date(2026, 12, 5)))
+    hw = hashrate_woche(dt.date(2026, 12, 14), LOG_1412)
+    ok("wochenmittel 6. bis 12.12. wie im newsletter, 236.72",
+       fmt_num(hw["hashrate"], 2) == "236.72", hw)
+    ok("woche davor 29.11. bis 5.12., 294.87",
+       fmt_num(hw["hashrate_vor"], 2) == "294.87", hw)
+    z = hashrate_zeile(hw)
+    ok("die zeile vom 14.12. sagt dasselbe wie der lesetext",
+       z == "hashrate **236.72 PH/s** average 6 to 12 dec \U0001f534 down 19.72% "
+            "on the week before · source kaspa rest api, one reading a day", z)
+    ok("kein tageswert in der zeile, weder sonntag noch montag",
+       "229.0" not in z and "212.2" not in z and "this week" not in z, z)
+    anders = [dict(e, hashrate=999.0) if e["date"] >= "2026-12-13" else e for e in LOG_1412]
+    ok("lesungen nach samstag aendern die zeile nicht",
+       hashrate_zeile(hashrate_woche(dt.date(2026, 12, 14), anders)) == z)
+    raises("fehlt ein tag in der postwoche, stoppt der lauf",
+           lambda: hashrate_woche(dt.date(2026, 12, 14),
+                                  [e for e in LOG_1412 if e["date"] != "2026-12-09"]))
+    ohne_vor = hashrate_woche(dt.date(2026, 12, 14),
+                              [e for e in LOG_1412 if e["date"] != "2026-12-02"])
+    z2 = hashrate_zeile(ohne_vor)
+    ok("fehlt ein tag in der woche davor, steht die zeile ohne vergleich",
+       ohne_vor["hashrate_vor"] is None and "%" not in z2
+       and z2.endswith(HASHRATE_QUELLE), z2)
+    ok("ueber den monat", spanne("2026-11-29", "2026-12-05") == "29 nov to 5 dec")
+    echte_hole = kaspalytics.hole
+    try:
+        kaspalytics.hole = lambda pfad: (_ for _ in ()).throw(RuntimeError("503"))
+        kaspalytics_reset()
+        v_hr = collect_auto(time.time(), {
+            "holders": 1, "active_addr": 1, "dormant_pct": 1, "exchange_kas": 1e9,
+            "tps": 1, "hashrate": 236.72, "hashrate_vor": 294.87, "mined_pct": 97.0,
+            "tvl_kasplex": 1.0, "tvl_igra": 1.0, "dex_vol": 1.0, "chain_fees": 1.0,
+            "holders_100kas": 1, "holders_100kas_tag": "2026-12-13"},
+            week_date=dt.date(2026, 12, 14))
+        ok("von hand ist override hashrate das wochenmittel, mit woche davor",
+           hashrate_zeile(v_hr) == z, hashrate_zeile(v_hr))
+    finally:
+        kaspalytics.hole = echte_hole
+        kaspalytics_reset()
+    ok("die history-zeile traegt die hashrate-definition",
+       history_eintrag("2026-12-21", 24, {"hashrate": 236.72}).get("hashrate_def") == HASHRATE_DEF)
+    assert_punctuation(z)
+
+    # 21 LAENGE, der lesetext wird satzweise von hinten gekuerzt (Ben, 15.12.2026)
+    v1412 = dict(GOLD_NOW, **hw)
+    v1412["cut_phrase"] = "cut to 1.732 around 4 jan, estimate"
+
+    def baue1412(read, quelle="discord"):
+        return build_message(v1412, GOLD_PREV, 23, dt.date(2026, 12, 14), read, quelle=quelle)
+    voll = baue1412(READ_1412)
+    ok("der post vom 14.12. ist ungekuerzt zu lang", len(voll) > 2000, len(voll))
+    kurz, read_kurz, weg = kuerzen(baue1412, READ_1412)
+    ok("gekuerzt passt er unter %d" % LAENGE_MAX, len(kurz) <= LAENGE_MAX, len(kurz))
+    ok("es faellt nur so viel weg wie noetig",
+       len(baue1412(" ".join(saetze(READ_1412)[:len(saetze(read_kurz)) + 1]))) > LAENGE_MAX)
+    ok("weg sind die letzten saetze, vorne bleibt alles",
+       bool(weg) and saetze(read_kurz) + weg == saetze(READ_1412)
+       and read_kurz.startswith("on saturday 12 december 2026"), (len(weg), read_kurz[-80:]))
+    ok("jeder satz bleibt ganz, zahlen mit punkt werden nicht zerschnitten",
+       all(t.endswith(".") for t in saetze(READ_1412)) and "$0.02227" in READ_1412
+       and len(saetze(READ_1412)) == 8, len(saetze(READ_1412)))
+    ok("der rest des posts bleibt",
+       "\U0001f517 full dashboard kaspapulse.com" in kurz and kurz.endswith(")")
+       and z in kurz)
+    assert_punctuation(kurz)
+    kurz_ok, read_ok, weg_ok = kuerzen(baue1412, GOLD_READ)
+    ok("ein kurzer post bleibt unberuehrt",
+       weg_ok == [] and read_ok == GOLD_READ and kurz_ok == baue1412(GOLD_READ))
+    raises("zu lang auch ohne lesetext, dann abbruch wie bisher",
+           lambda: kuerzen(lambda r: "x" * 1960 + r, READ_1412))
+    leer, read_leer, weg_alle = kuerzen(lambda r: "x" * 1940 + r, READ_1412)
+    ok("passt er nur ohne lesetext, faellt der ganze lesetext weg",
+       read_leer == "" and len(weg_alle) == 8 and leer == "x" * 1940)
+    ohne = baue1412("")
+    ok("ohne lesetext steht kein leerer read-block im post",
+       "the read" not in ohne and "\n\n\n" not in ohne)
+    tg_kurz = baue1412(read_kurz, quelle="tg")
+    ok("telegram bekommt denselben gekuerzten lesetext",
+       read_kurz in tg_kurz and weg[0] not in tg_kurz)
+    t = kuerzung_text(weg, len(voll), len(kurz))
+    ok("die ops-meldung nennt zeichen und weggefallene saetze",
+       ("hatte %d zeichen" % len(voll)) in t and ("jetzt %d" % len(kurz)) in t
+       and weg[-1][:40] in t, t[:160])
+    ok("ohne webhook geht die kuerzung nur ins job-log",
+       kuerzung_melden(weg, len(voll), len(kurz), hook="") is False)
+    ok("im trockenlauf geht die kuerzung nicht an ops",
+       kuerzung_melden(weg, len(voll), len(kurz), dry=True) is False)
+    ok("ohne kuerzung keine meldung", kuerzung_melden([], 100, 100) is False)
+    raises("post_discord haelt die grenze selbst",
+           lambda: post_discord("x" * (LAENGE_MAX + 1), dry=True))
     print("")
     if fails:
         print("%d von %d fehlgeschlagen: %s" % (len(fails), len(fails), fails))
