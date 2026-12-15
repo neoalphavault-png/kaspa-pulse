@@ -228,7 +228,19 @@ def send_embed(title, description, color, price=None):
 
 
 def fmt(n):
-    return f"{n:,.0f}"
+    # Unter 1 KAS zwei Stellen (15.12.2026): seit dem 13.12. liegen auf der
+    # Adresse 0.95 bis 0.97 KAS, gerundet stuende dort "1 KAS".
+    return f"{n:,.2f}" if abs(n) < 1 else f"{n:,.0f}"
+
+
+# Praktisch leer (Ben, 15.12.2026, zu #382 Frage 2). Seit dem 12.12. liegt
+# auf der Adresse weniger als 1 KAS (am 13.12. vier kleine Abgaenge nach
+# kleinen Eingaengen, danach 0.95 bis 0.97 KAS). "0 gegen 0" heisst hier
+# deshalb: heute und beim letzten Check unter NOISE_KAS. Dann geht nichts
+# raus, der Stand wird nur gespeichert. Bei so einem Stand faellt auch der
+# Dollarwert und der Anteil am Umlauf weg, beide waeren $0 und 0.00%.
+def leer(kas):
+    return kas is not None and kas < NOISE_KAS
 
 
 def fmt_price(p):
@@ -258,14 +270,21 @@ def main():
     balance = fetch_balance_kas()
     last = load_last()
     zuletzt = seit(load_last_check())
-    pct = fetch_supply_pct(balance)
+    if leer(balance) and leer(last):
+        save_last(balance)
+        print(f"entity x weiter unter {NOISE_KAS} KAS ({fmt(balance)} KAS, "
+              f"zuletzt {fmt(last)} KAS), kein post")
+        return
+    pct = None if leer(balance) else fetch_supply_pct(balance)
     price = fetch_price_usd()
     pctline = f" that is **{pct:.2f}%** of everything in circulation." if pct else ""
+    # beim leeren stand kein dollarwert, weder fuer den stand noch fuer den rest
+    preis_stand = None if leer(balance) else price
 
     # Beim ruhigen Tag sagen wir ausdruecklich, dass nur der Preis den
     # Dollarwert bewegt. Sonst liest jemand ein Plus in die Zahl hinein,
     # das auf der Kette gar nicht existiert.
-    if price:
+    if preis_stand:
         holdline = (f"at today's price of {fmt_price(price)} that stack is worth about "
                     f"**{fmt_usd(balance * price)}**.\n")
         driftline = ("the coin count did not move. only the dollar number does, "
@@ -299,8 +318,8 @@ def main():
                 "🟢 daily check. coins came in",
                 f"**{fmt(diff)} KAS** added {zuletzt}"
                 f"{usd_part(diff, price)}.\n"
-                f"the wallet now holds **{fmt(balance)} KAS**"
-                f"{usd_part(balance, price, lead=', about ')}.{pctline}\n"
+                f"at this check the wallet held **{fmt(balance)} KAS**"
+                f"{usd_part(balance, preis_stand, lead=', about ')}.{pctline}\n"
                 f"{HINWEIS_ZUFLUSS}\n"
                 "this is a net figure. deposits and withdrawals inside the "
                 "same window cancel out before we see them.",
@@ -311,8 +330,8 @@ def main():
                 "🔴 daily check. coins left the wallet",
                 f"**{fmt(-diff)} KAS** left {zuletzt}"
                 f"{usd_part(-diff, price)}.\n"
-                f"the wallet now holds **{fmt(balance)} KAS**"
-                f"{usd_part(balance, price, lead=', about ')}.{pctline}\n"
+                f"at this check the wallet held **{fmt(balance)} KAS**"
+                f"{usd_part(balance, preis_stand, lead=', about ')}.{pctline}\n"
                 "movement reported, motive unknown.",
                 RED, price=price,
             )
@@ -354,6 +373,45 @@ def selftest():
         if gestern is not None:
             ok = ok and "since the last check on 25 sep 2026" in d and "24 hours" not in d \
                 and "yesterday" not in d
+        print("%-4s %-12s %s" % ("ok" if ok else "FEHL", name, t))
+        fehler += 0 if ok else 1
+    # 15.12.2026 (Ben, zu #382 Frage 2): leer gegen leer still, kein "now",
+    # kein Dollarwert und kein Anteil beim leeren Stand.
+    for name, heute, gestern, erwartet in (
+            ("leer, leer", 0.95, 0.0, None),
+            ("leer, 0.97", 0.95, 0.97, None),
+            ("abfluss leer", 0.95, 1_585_601_886.59, "🔴 daily check. coins left the wallet"),
+            ("zufluss voll", 5_000_000.0, 0.95, "🟢 daily check. coins came in")):
+        gespeichert = []
+        anteil_gefragt = []
+        fetch_balance_kas = lambda h=heute: h                         # noqa: E731
+        load_last = lambda g=gestern: g                               # noqa: E731
+        fetch_supply_pct = lambda b: (anteil_gefragt.append(b), 0.02)[1]  # noqa: E731
+        fetch_price_usd = lambda: 0.05                                # noqa: E731
+        save_last = lambda b: gespeichert.append(b)                   # noqa: E731
+        load_last_check = lambda: "14 dec 2026"                       # noqa: E731
+        gesendet = []
+        alt = send_embed.__globals__["send_embed"]
+
+        def fang(title, description, color, price=None, _alt=alt):
+            gesendet.append((title, description))
+            _alt(title, description, color, price)
+        send_embed.__globals__["send_embed"] = fang
+        try:
+            main()
+        finally:
+            send_embed.__globals__["send_embed"] = alt
+        if erwartet is None:
+            ok = not gesendet and gespeichert == [heute]
+            t = "kein post, stand gespeichert"
+        else:
+            t, d = gesendet[0] if gesendet else ("", "")
+            ok = t == erwartet and "now" not in d.split() and "now holds" not in d \
+                and "at this check the wallet held" in d and not wortregel(t + "\n" + d) \
+                and not prozentregel(t + "\n" + d)
+            if name == "abfluss leer":
+                ok = ok and "at this check the wallet held **0.95 KAS**." in d \
+                    and not anteil_gefragt and "of everything in circulation" not in d
         print("%-4s %-12s %s" % ("ok" if ok else "FEHL", name, t))
         fehler += 0 if ok else 1
     ok = wortregel("entity x bought more") == ["bought"] and wortregel(
