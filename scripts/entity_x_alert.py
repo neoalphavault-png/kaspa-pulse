@@ -72,6 +72,11 @@ FORBIDDEN = ["—", "–", " - ", ":", "→"]
 # steht sie nur im Kopf desjenigen, der den naechsten Satz schreibt.
 PROZENTREGEL = re.compile(r"\bpercent(?:s|age)?\b", re.I)
 
+# Keine Kurs- oder Dollarangabe in automatisch gesendeten Texten (Ben,
+# 15.12.2026, Entscheidung zu #154). Der Alert nennt schon heute keinen
+# Kurs, die Regel haelt das fest. Faengt "$" und "usd", auch in USDT.
+KURSREGEL = re.compile(r"\$|usd", re.I)
+
 # Woerter, die dem Bot eine Absicht unterstellen, die er nicht messen kann.
 # Der Bot sieht einen Kontostand, sonst nichts. Er weiss nicht, wohin die
 # Coins gehen, von wem sie kommen oder warum sie sich bewegen.
@@ -117,6 +122,9 @@ def assert_text(msg):
     prozent = PROZENTREGEL.findall(probe)
     if prozent:
         raise ValueError("schreibregel verletzt, %r statt %% im text" % prozent)
+    kurs = KURSREGEL.findall(probe)
+    if kurs:
+        raise ValueError("kursregel verletzt, %r im text. kein kurs, kein dollar (#154)" % kurs)
     return msg
 
 
@@ -553,6 +561,13 @@ def run_selftest():
        assert_text("that is **5.51%** of everything in circulation") is not None)
     raises("doppelpunkt wird abgefangen", "balance: 1,442,000,000 KAS")
     raises("gedankenstrich wird abgefangen", "balance down — 2,396,922 KAS")
+    # 15.12.2026 (Ben, #154): kein Kurs, kein Dollar in gesendeten Texten.
+    raises("dollarzeichen wird abgefangen", "2,396,922 KAS left, about $120K")
+    raises("usd wird abgefangen", "KAS at 0.05 USD")
+    raises("usdt wird abgefangen", "price in usdt")
+    for name, text in (("abflusstext", out), ("zuflusstext", inn)):
+        ok("kein $ und kein usd im " + name,
+           "$" not in text and "usd" not in text.lower(), text)
     # 15.12.2026 (Ben, zu #382 Frage 2): kein "now", Stand und Vorstand mit
     # "at this check" und "before", unter 1 KAS zwei Stellen.
     ok("kein now im abflusstext", " now " not in " " + out.lower().replace("\n", " ") + " ", out)
