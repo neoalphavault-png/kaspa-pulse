@@ -1,27 +1,27 @@
 {
-  "issue": "DEC 15 2026",
+  "issue": "DEC 16 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "82.1%",
-  "value_label": "of all KAS in circulation sits in the largest 10,000 addresses on 13 dec",
-  "headline": "the largest 10,000 addresses\nhold *82.1%*.",
+  "value": "9.6M",
+  "value_label": "blocks since the reward cut of 5 dec, to 16 dec",
+  "headline": "*9.6 million blocks*\nsince the last cut.",
   "panes": [
     {
       "kind": "compare",
-      "title": "SHARE OF THE LARGEST 10,000",
-      "sub": "source kaspa rest api, weekly reading",
+      "title": "BLOCKS SINCE 5 DEC",
+      "sub": "computed at the protocol rate",
       "rows": [
         {
-          "label": "13 dec",
-          "sub": "",
-          "value": "82.1%",
-          "pct": 99.99999999999999,
+          "label": "kaspa",
+          "sub": "ten per second",
+          "value": "9.6M",
+          "pct": 100.0,
           "tone": "teal"
         },
         {
-          "label": "15 nov",
-          "sub": "",
-          "value": "81.7%",
-          "pct": 99.60349663812914,
+          "label": "bitcoin",
+          "sub": "one per ten minutes",
+          "value": "1,605",
+          "pct": 2.0,
           "tone": "grey"
         }
       ]
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "exchanges count as single addresses.",
-        "*read* from the kaspa rest api, both days."
+        "*computed* at 10 blocks a second.",
+        "every block since then pays the new reward."
       ]
     }
   ],
-  "sources": "api.kaspa.org",
+  "sources": "emission schedule",
   "site": "kaspapulse.com",
   "post": {
-    "x": "the largest 10,000 kaspa addresses held 82.1% of the coins in circulation on 13 dec, against 81.7% on 15 nov, source the kaspa rest api. exchange wallets are single addresses here.",
-    "reply": "the weekly readings are on kaspapulse.com."
+    "x": "about 9.6 million kaspa blocks since the reward cut of 5 dec, computed at 10 blocks a second to 16 dec. bitcoin adds about 1,605 in the same time. each of them pays the new, smaller reward.",
+    "reply": "the reward schedule is on kaspapulse.com/kaspa-halving.html."
   }
 }
