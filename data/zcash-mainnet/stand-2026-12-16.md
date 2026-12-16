@@ -1,5 +1,5 @@
-Quelle: eigene Header ueber P2P, Abruf 2026-12-16T01:25:19Z UTC. Peer-Software: /Zakura:1.10.0/, /Zakura:1.10.1/, /Zebra:8.0.0/. Gegenproben: /Zakura:1.10.1/ 500/500, /Zebra:8.0.0/ 500/500.
-Bereich 3,489,717 bis 3,681,274 (2026-09-20 06:59:07 bis 2026-12-16 01:24:47 UTC).
+Quelle: eigene Header ueber P2P, Abruf 2026-12-16T16:08:59Z UTC. Peer-Software: /Zakura:1.10.0/. Gegenproben: .
+Bereich 3,489,717 bis 3,683,350 (2026-09-20 06:59:07 bis 2026-12-16 16:07:38 UTC).
 
 ### Vor NU7, gegen 75 s (53,687 Abstaende, Bloecke 3,489,718 bis 3,543,404)
 
@@ -25,7 +25,7 @@ Bereich 3,489,717 bis 3,681,274 (2026-09-20 06:59:07 bis 2026-12-16 01:24:47 UTC
 | 2026-W44 | 8,028 | 75.33 s | 53.0 s |
 | 2026-W45 | 4,711 | 75.32 s | 51 s |
 
-### Ab NU7, gegen 25 s (137,869 Abstaende, Bloecke 3,543,406 bis 3,681,274)
+### Ab NU7, gegen 25 s (139,945 Abstaende, Bloecke 3,543,406 bis 3,683,350)
 
 | Kennzahl | gezaehlt | berechnet |
 |---|---:|---:|
@@ -34,15 +34,15 @@ Bereich 3,489,717 bis 3,681,274 (2026-09-20 06:59:07 bis 2026-12-16 01:24:47 UTC
 | p90 | 57.0 s | 57.6 s |
 | p99 | 114.0 s | 115.1 s |
 | Anteil ueber 75 s | 4.78 % | 4.98 % |
-| Anteil ueber 173 s | 0.089 % | 0.1 % |
-| Laengste Luecke | 268 s (vor Block 3,605,472, 2026-11-24 02:49:01 UTC) | 310 s |
+| Anteil ueber 173 s | 0.09 % | 0.1 % |
+| Laengste Luecke | 268 s (vor Block 3,605,472, 2026-11-24 02:49:01 UTC) | 311 s |
 | Negative Abstaende | 0 | 0 |
 
 ### Einpendeln nach NU7
 
 ```
 {
-  "bloecke_nach_nu7": 137869,
+  "bloecke_nach_nu7": 139945,
   "fenster": 100,
   "toleranz_prozent": 20,
   "halten_bloecke": 1000,
@@ -57,7 +57,7 @@ Bereich 3,489,717 bis 3,681,274 (2026-09-20 06:59:07 bis 2026-12-16 01:24:47 UTC
     "block_nu7_plus_1000": 0.321,
     "block_nu7_plus_5000": 0.326
   },
-  "schwierigkeit_spitze_relativ": 0.428,
+  "schwierigkeit_spitze_relativ": 0.342,
   "berechnet_bei_gleicher_hashrate": 0.333
 }
 ```
