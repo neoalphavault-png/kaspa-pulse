@@ -1,27 +1,27 @@
 {
-  "issue": "DEC 16 2026",
+  "issue": "DEC 17 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "9.6M",
-  "value_label": "blocks since the reward cut of 5 dec, to 16 dec",
-  "headline": "*9.6 million blocks*\nsince the last cut.",
+  "value": "3.33B KAS",
+  "value_label": "KAS on exchange addresses in the week to 12 dec",
+  "headline": "*0.38B KAS fewer on*\nexchanges in four weeks.",
   "panes": [
     {
       "kind": "compare",
-      "title": "BLOCKS SINCE 5 DEC",
-      "sub": "computed at the protocol rate",
+      "title": "KAS ON EXCHANGE ADDRESSES",
+      "sub": "source kaspalytics, weekly reading",
       "rows": [
         {
-          "label": "kaspa",
-          "sub": "ten per second",
-          "value": "9.6M",
-          "pct": 100.0,
+          "label": "12 dec",
+          "sub": "",
+          "value": "3.33B",
+          "pct": 89.65516008086253,
           "tone": "teal"
         },
         {
-          "label": "bitcoin",
-          "sub": "one per ten minutes",
-          "value": "1,605",
-          "pct": 2.0,
+          "label": "14 nov",
+          "sub": "",
+          "value": "3.71B",
+          "pct": 100.0,
           "tone": "grey"
         }
       ]
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "*computed* at 10 blocks a second.",
-        "every block since then pays the new reward."
+        "known exchange addresses only.",
+        "*read* from kaspalytics, both weeks."
       ]
     }
   ],
-  "sources": "emission schedule",
+  "sources": "kaspalytics.com",
   "site": "kaspapulse.com",
   "post": {
-    "x": "about 9.6 million kaspa blocks since the reward cut of 5 dec, computed at 10 blocks a second to 16 dec. bitcoin adds about 1,605 in the same time. each of them pays the new, smaller reward.",
-    "reply": "the reward schedule is on kaspapulse.com/kaspa-halving.html."
+    "x": "3.33B KAS were on known exchange addresses in the week to 12 dec, against 3.71B in the week to 14 nov, source kaspalytics. only addresses labelled as exchanges count.",
+    "reply": "the weekly numbers are on kaspapulse.com."
   }
 }
