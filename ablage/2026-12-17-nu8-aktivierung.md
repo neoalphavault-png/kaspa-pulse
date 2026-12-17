@@ -2,9 +2,48 @@
 
 **Zcash NU8, Aktivierung bei Höhe 3.685.000, festgehalten mit den Skripten der NU7-Zählung**
 
-**Stand: Do 17.12.2026 05:40 UTC. Keine Zahlen. Der Header-Lauf bekommt seit der Nacht keine Verbindung mehr, daher gibt es auch keine CSV.**
+**Stand: Do 17.12.2026, nachgeholt mit den Köpfen von 10:24 UTC. Die Zahlen und die CSV liegen vor. Alle Werte sind gezählt (counted) aus unseren eigenen Köpfen, außer den Zeilen mit dem Etikett „computed“.**
 
-## Ergebnis Do 17.12. früh
+## Zahlen NU8
+
+| Wert | Zahl | Art |
+|---|---|---|
+| Aktivierungsblock | Höhe 3.685.000, Hash `0000000000b7cbadd508a206f88840f5236549458080ddb3f5c2bfc07c1c210d` | counted |
+| Zeitstempel des Aktivierungsblocks | 17.12.2026 03:33:10 UTC (Blockzeit aus dem Kopf) | counted |
+| Davor: Abstände in die Blöcke 3.684.901 bis 3.685.000 | 100, von 02:48:08 bis 03:33:10 UTC | counted |
+| Median davor | 19,0 s | counted |
+| Danach: Abstände in die Blöcke 3.685.001 bis 3.685.100 | 100, von 03:33:10 bis 04:14:31 UTC | counted |
+| Median danach | 17,0 s | counted |
+| Längster Abstand danach | 172 s, in Block 3.685.028 (03:43:58 bis 03:46:50 UTC) | counted |
+| Zum Vergleich: Median einer idealen 25-s-Kette | 17,3 s | computed |
+
+**Nebenwerte aus demselben Skriptlauf, gezählt:**
+- Längster Abstand davor: 145 s, in Block 3.684.918.
+- Mittel davor 27,02 s, danach 24,81 s.
+- Keine negativen Abstände.
+
+**CSV:** `ablage/2026-12-17-nu8-aktivierung-abstaende.csv`, Spalten `height,timestamp,interval_s,seite`.
+- 201 Blöcke, Höhen 3.684.900 bis 3.685.100.
+- Die erste Zeile hat keinen Abstand und gehört zu keiner Seite.
+- sha256 `97420e69b69c01027670f63004b634a7a7c35d09e0584f8880987d129672eba4`.
+
+**Herkunft:**
+- `zcash-mainnet.yml`, von Hand angestoßen auf dem Branch von PR #386 (Protokollversion 170210). Actions-Lauf 50030565376, Abruf 17.12.2026 10:24:33 UTC, Spitze 3.685.996.
+- Prüfungen: Verkettung, Hash ≤ Ziel aus nBits, 475 Zebra-Checkpoints. Gegenproben bei Zebra 8.0.0 und Zakura 1.10.0 je 500 von 500 gleich. Keine Abzweige verworfen.
+- Die Köpfe liegen auf `messung/zcash-mainnet` in `data/zcash-mainnet/koepfe.csv.gz`.
+
+**Rechenweg wie unten festgelegt:**
+- `mainnet_auswertung.py --nu7 3684900` auf den Köpfen bis 3.685.000.
+- `mainnet_auswertung.py --nu7 3685000 --csv …` auf den Köpfen bis 3.685.100.
+- Mit dem Skript nachgerechnet, CSV und Skript stimmen überein.
+
+**PR #386:** offen. Er ändert nur die Mainnet-Protokollversion in `scripts/zcash/zcash_koepfe.py`, nicht den Workflow. Die Versionsänderung allein hat gereicht. Bis zum Merge laufen die täglichen Läufe auf main weiter mit 170190 und scheitern.
+
+**Nicht geändert:** `scripts/wache/ketten/zcash-mainnet.json` nennt noch `min_protokoll` 170190. Das betrifft die Wache, nicht diesen Lauf.
+
+## Verlauf am Morgen (05:40 UTC)
+
+Bis dahin keine Zahlen: Der Header-Lauf bekam keine Verbindung mehr.
 
 - **Keine NU8-Zahlen.**
   - Unsere Köpfe enden bei Höhe 3.683.350 (Blockzeit 16.12.2026 16:07:38 UTC). Das sind 1650 Blöcke vor der Aktivierungshöhe.
