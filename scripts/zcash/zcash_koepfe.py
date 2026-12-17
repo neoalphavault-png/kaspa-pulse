@@ -54,10 +54,12 @@ NETZE = {
     # protokoll: die Version, die die Knoten des Netzes selbst melden. Testnet
     # Zebra 7.0.0-rc.0 170180 (15.10.2026), Mainnet Zebra 7.0.0 und Zakura 1.7.0
     # 170190 (23.10.2026). Nach NU7 trennen Knoten aeltere Versionen.
+    # Mainnet ab NU8 (Hoehe 3.685.000, 17.12.2026): Zebra 8.0.0 und Zakura 1.10.0
+    # melden 170210 (Lauf vom 16.12.2026), 170190 wird seitdem abgelehnt.
     "testnet": {"magic": "fa1af9bf", "port": 18233, "nu7": 4_465_026, "protokoll": 170180,
                 "seeds": ["testnet.seeder.zfnd.org", "dnsseed.testnet.z.cash", "testnet.is.yolo.money"],
                 "checkpoints": CP_BASIS + "test-checkpoints.txt"},
-    "mainnet": {"magic": "24e92764", "port": 8233, "nu7": 3_543_405, "protokoll": 170190,
+    "mainnet": {"magic": "24e92764", "port": 8233, "nu7": 3_543_405, "protokoll": 170210,
                 "seeds": ["mainnet.seeder.zfnd.org", "dnsseed.z.cash", "dnsseed.str4d.xyz",
                           "mainnet.is.yolo.money"],
                 "checkpoints": CP_BASIS + "main-checkpoints.txt"},
