@@ -2,7 +2,26 @@
 
 **Zcash NU8, Aktivierung bei Höhe 3.685.000, festgehalten mit den Skripten der NU7-Zählung**
 
-**Stand: Mi 16.12.2026 17:30 UTC, vor der Aktivierung. Die Zahlen folgen Do 17.12. früh in dieser Datei.**
+**Stand: Do 17.12.2026 05:40 UTC. Keine Zahlen. Der Header-Lauf bekommt seit der Nacht keine Verbindung mehr, daher gibt es auch keine CSV.**
+
+## Ergebnis Do 17.12. früh
+
+- **Keine NU8-Zahlen.**
+  - Unsere Köpfe enden bei Höhe 3.683.350 (Blockzeit 16.12.2026 16:07:38 UTC). Das sind 1650 Blöcke vor der Aktivierungshöhe.
+  - Weder der Aktivierungsblock noch die 100 Blöcke davor oder danach liegen bei uns.
+  - Ob und wann NU8 aktiviert hat, kann ich aus eigenen Daten nicht sagen.
+- **Läufe von `zcash-mainnet.yml`:** Bis 05:30 UTC kam kein regulärer Lauf. Ich habe ihn einmal von Hand angestoßen und nach dem Fehlschlag einmal neu gestartet (Actions-Lauf 49984151610).
+  - Versuch 1, 05:30 UTC: alle 45 Gegenstellen abgelehnt, „kein peer erreichbar“.
+  - Versuch 2, 05:37 UTC: alle 46 Gegenstellen abgelehnt, „kein peer erreichbar“.
+- **Zum Vergleich:** Im letzten gelungenen Lauf am 16.12. um 16:07 UTC nahmen 5 Gegenstellen an, 92 lehnten ab. Die angenommenen meldeten Protokollversion 170210 (Zebra 8.0.0, Zakura 1.10.0). Unser Client meldet sich mit 170190.
+- **Am 13.12.** scheiterte ein Lauf ebenfalls. Damals nahmen aber 3 Gegenstellen an, und der Lauf brach erst danach ab.
+- **Vermutung, nicht belegt:** Seit der Nacht trennen die Knoten Gegenstellen unter der Protokollversion von NU8. Dann scheitern auch die täglichen Läufe bis 30.12.
+  - Beheben hieße, die Protokollversion in `scripts/zcash/zcash_koepfe.py` zu ändern. Das ist eine Codeänderung.
+  - Ich habe sie nicht gemacht, wie oben angekündigt. Entscheidung bei Ben.
+- **Ohne Nachfrage nachholbar:** Läuft der Header-Client wieder, holt er alle Köpfe ab Höhe 3.490.000 neu. Die Zählung um 3.685.000 lässt sich dann jederzeit mit dem Rechenweg unten nachholen, weil Blockzeiten in der Kette stehen bleiben. Nur die Frist um 09:00 ist so nicht zu halten.
+
+## Stand vor der Aktivierung (Mi 16.12. 17:30 UTC)
+
 
 ## Bedingung des Auftrags
 
