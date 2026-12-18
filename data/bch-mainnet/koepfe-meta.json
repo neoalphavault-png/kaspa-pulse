@@ -2,11 +2,11 @@
   "method": "PH-M-001",
   "network": "bch-mainnet",
   "source": "peer to peer protocol (getheaders)",
-  "fetched_utc": "2026-12-08T15:31:18Z",
+  "fetched_utc": "2026-12-18T16:40:30Z",
   "start_height": 951145,
   "first_height": 951146,
-  "tip_height": 980847,
-  "tip_hash": "0000000000000000005eb91e4c8b2fd65a1638df70db9cca1105d24f0d92a5d9",
+  "tip_height": 982287,
+  "tip_hash": "0000000000000000000cf7d3b4f65a2e9544fabac45d67672925070208366eb6",
   "fixed_points": [
     478559
   ],
@@ -21,9 +21,9 @@
     "block contents",
     "consensus rules beyond the header"
   ],
-  "csv_sha256": "9a164af8a120957f0ace127511c1a29f684441b2bb2db55a97f413b550e14509",
-  "csv_unpacked_sha256": "06d6c75255a108b8ff68162907edd45a949b5c9bde7d2bf5c38bf427e6bba075",
-  "target_height": 980847,
+  "csv_sha256": "2574a365ab23077a497ecd5f3cd3893636c51e58abe2ac4d777f38eba39de016",
+  "csv_unpacked_sha256": "c9976c88c6224b7eac4fe813ebad553882e3f1428fe824783e9c9b092cb2d57d",
+  "target_height": 982287,
   "target_from_peers": 4,
   "probes_refused": 0,
   "peer_errors": 0,
@@ -33,17 +33,18 @@
       "software": "Bitcoin Cash Node",
       "compared": 500,
       "equal": 500,
-      "peer_height_checked": 980847
+      "peer_height_checked": 982287
     },
     {
-      "software": "Bitcoin Cash Node",
+      "software": "Rapids",
       "compared": 500,
       "equal": 500,
-      "peer_height_checked": 980847
+      "peer_height_checked": 982287
     }
   ],
   "cross_checks_without_answer": [],
   "peer_software": [
-    "Bitcoin Cash Node"
+    "Bitcoin Cash Node",
+    "Rapids"
   ]
 }
