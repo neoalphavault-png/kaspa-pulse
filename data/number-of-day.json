@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 17 2026",
+  "issue": "DEC 18 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "3.33B KAS",
-  "value_label": "KAS on exchange addresses in the week to 12 dec",
-  "headline": "*0.38B KAS fewer on*\nexchanges in four weeks.",
+  "value": "1.59M",
+  "value_label": "new KAS per day on 18 dec",
+  "headline": "*half* the new coins\nof a year ago.",
   "panes": [
     {
       "kind": "compare",
-      "title": "KAS ON EXCHANGE ADDRESSES",
-      "sub": "source kaspalytics, weekly reading",
+      "title": "NEW KAS PER DAY",
+      "sub": "computed from the emission schedule",
       "rows": [
         {
-          "label": "12 dec",
+          "label": "18 dec",
           "sub": "",
-          "value": "3.33B",
-          "pct": 89.65516008086253,
+          "value": "1,585,790",
+          "pct": 50.00000000000003,
           "tone": "teal"
         },
         {
-          "label": "14 nov",
+          "label": "18 dec 2025",
           "sub": "",
-          "value": "3.71B",
+          "value": "3,171,580",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -28,17 +28,17 @@
     },
     {
       "kind": "anchor",
-      "title": "WHAT THE NUMBER IS",
+      "title": "WHY HALF",
       "lines": [
-        "known exchange addresses only.",
-        "*read* from kaspalytics, both weeks."
+        "twelve monthly steps, *no single halving day*.",
+        "*computed* from the emission schedule."
       ]
     }
   ],
-  "sources": "kaspalytics.com",
+  "sources": "emission schedule",
   "site": "kaspapulse.com",
   "post": {
-    "x": "3.33B KAS were on known exchange addresses in the week to 12 dec, against 3.71B in the week to 14 nov, source kaspalytics. only addresses labelled as exchanges count.",
-    "reply": "the weekly numbers are on kaspapulse.com."
+    "x": "kaspa mints 1,585,790 new KAS a day on 18 dec, computed from the emission schedule. a year earlier it was 3,171,580. twelve monthly steps halve it, there is no single halving day.",
+    "reply": "the full schedule is on kaspapulse.com/kaspa-halving.html."
   }
 }
