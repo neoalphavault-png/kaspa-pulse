@@ -924,9 +924,16 @@
       "ende_utc": "2026-12-18T22:55:28Z",
       "peers_ohne_abzweig_abgelehnt": 45,
       "peers": 105
+    },
+    {
+      "lauf": "20261218T2247",
+      "start_utc": "2026-12-18T22:47:53Z",
+      "ende_utc": "2026-12-19T04:17:53Z",
+      "peers_ohne_abzweig_abgelehnt": 41,
+      "peers": 115
     }
   ],
-  "abgedeckt_h": 726.0,
+  "abgedeckt_h": 731.5,
   "peer_software": [
     "/Bitcoin Cash Node:29.2.0/",
     "/Bitcoin Cash Node:29.2.1",
@@ -945,34 +952,34 @@
     "/Rapids:[entfernt]/",
     "/Vcash:0.1/"
   ],
-  "kette_spitze": 380796,
-  "kettenbloecke": 42042,
-  "davon_angekuendigt_gesehen": 42030,
+  "kette_spitze": 381124,
+  "kettenbloecke": 42370,
+  "davon_angekuendigt_gesehen": 42358,
   "first_seen_typ": {
-    "inv": 39972,
-    "headers": 31,
-    "cmpctblock": 2027
+    "inv": 40276,
+    "headers": 32,
+    "cmpctblock": 2050
   },
   "timestamp_deviation_s": {
-    "n": 42030,
-    "mittel": 4.279,
-    "median": 3.182,
-    "p90": 20.911,
-    "p99": 59.427,
+    "n": 42358,
+    "mittel": 4.29,
+    "median": 3.181,
+    "p90": 20.901,
+    "p99": 59.502,
     "min": -718.741,
     "max": 484.543
   },
   "propagation_spread_ms": {
-    "n": 42011,
-    "mittel": 2328.0,
+    "n": 42339,
+    "mittel": 2340.0,
     "median": 244,
-    "p90": 2168,
-    "p99": 42536,
+    "p90": 2188,
+    "p99": 42636,
     "min": 0,
     "max": 490602
   },
   "peers_je_block": {
-    "n": 42030,
+    "n": 42358,
     "mittel": 54.6,
     "median": 54,
     "p90": 92,
@@ -981,11 +988,11 @@
     "max": 169
   },
   "compact": {
-    "bloecke_mit_cmpctblock": 41698,
-    "davon_von_selbst": 40440,
+    "bloecke_mit_cmpctblock": 42026,
+    "davon_von_selbst": 40766,
     "kurz_ids": {
-      "n": 41698,
-      "mittel": 18.1,
+      "n": 42026,
+      "mittel": 18.0,
       "median": 6,
       "p90": 43,
       "p99": 202,
@@ -993,7 +1000,7 @@
       "max": 418
     },
     "fehlend_geschaetzt": {
-      "n": 41698,
+      "n": 42026,
       "mittel": 0.1,
       "median": 0,
       "p90": 0,
@@ -1001,13 +1008,13 @@
       "min": 0,
       "max": 336
     },
-    "bloecke_ohne_fehlende": 41563,
+    "bloecke_ohne_fehlende": 41891,
     "hinweis": "geschaetzt gegen die bei uns per inv angekuendigten Transaktionen, kein eigener Mempool"
   },
   "stale": {
-    "anzahl": 823,
+    "anzahl": 826,
     "bestaetigungen": 6,
-    "anteil_prozent": 1.921,
+    "anteil_prozent": 1.913,
     "noch_offen_unter_6": 0,
     "ohne_kopf": 3,
     "bloecke": [
@@ -8415,8 +8422,35 @@
         "header_time_utc": "2026-12-18T22:50:14Z",
         "first_seen_utc": "2026-12-18T22:50:18.328Z",
         "first_seen_type": "inv",
-        "peers_announced": 99,
+        "peers_announced": 109,
         "canonical_hash_at_height": "000000000000163cb9820fe867973821f0b03d64cd4db98004871e97691a848b"
+      },
+      {
+        "height": 380800,
+        "hash": "0000000000745fd2d2d2a1eb8e5e088c40ade9b422828533e77d0be6e327f832",
+        "header_time_utc": "2026-12-18T22:59:18Z",
+        "first_seen_utc": "2026-12-18T22:59:18.423Z",
+        "first_seen_type": "inv",
+        "peers_announced": 4,
+        "canonical_hash_at_height": "0000000000cb271432f15ad19b4950752c50f047c0c62de2298565bbbe7f05c7"
+      },
+      {
+        "height": 380872,
+        "hash": "00000000000007bc5fdfb65f51ff777714a91f01b91a648d9c64c6db0605b514",
+        "header_time_utc": "2026-12-19T00:13:33Z",
+        "first_seen_utc": "2026-12-19T00:13:41.255Z",
+        "first_seen_type": "inv",
+        "peers_announced": 28,
+        "canonical_hash_at_height": "00000000000015e2935f1865706e33506590fe1fe21f98dc99e8006f1d1d8316"
+      },
+      {
+        "height": 380966,
+        "hash": "0000000000000687816d5f74680902afc2bfdf588b93e65899bf4f3a42bc02ff",
+        "header_time_utc": "2026-12-19T01:40:32Z",
+        "first_seen_utc": "2026-12-19T01:40:26.456Z",
+        "first_seen_type": "inv",
+        "peers_announced": 59,
+        "canonical_hash_at_height": "0000000000000c38d2600445e077ea253065de4d682376d1311e9db6edaca785"
       }
     ]
   }
