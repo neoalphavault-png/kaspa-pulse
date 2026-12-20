@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 19 2026",
+  "issue": "DEC 20 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "562,868",
-  "value_label": "addresses with at least 1 KAS on 17 dec",
-  "headline": "*5,727 fewer addresses*\nin four weeks.",
+  "value": "254 PH/s",
+  "value_label": "petahash per second securing the network on 20 dec",
+  "headline": "hashrate is *down 21%*\nagainst 4 weeks ago.",
   "panes": [
     {
       "kind": "compare",
-      "title": "ADDRESSES WITH 1 KAS OR MORE",
-      "sub": "source kaspalytics address thresholds",
+      "title": "NETWORK HASHRATE",
+      "sub": "same measurement, two dates",
       "rows": [
         {
-          "label": "17 dec",
+          "label": "20 dec",
           "sub": "",
-          "value": "562,868",
-          "pct": 98.99278045005671,
+          "value": "254 PH/s",
+          "pct": 78.54204314474323,
           "tone": "red"
         },
         {
-          "label": "19 nov",
+          "label": "4 weeks ago",
           "sub": "",
-          "value": "568,595",
+          "value": "324 PH/s",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "an address is not a person.",
-        "*read* from kaspalytics, both days."
+        "the difference is *69 PH/s*.",
+        "*read* from api.kaspa.org, both days."
       ]
     }
   ],
-  "sources": "kaspalytics.com",
+  "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "562,868 kaspa addresses held at least 1 KAS on 17 dec, against 568,595 on 19 nov, source kaspalytics. one wallet can use many addresses, so this counts addresses, not people.",
-    "reply": "the address counts are on kaspapulse.com."
+    "x": "hashrate on kaspa is down 21% against 4 weeks ago. 254 PH/s on 20 dec, 324 PH/s then, both read from the kaspa rest api 27 days apart.",
+    "reply": "the weekly readings behind that are on kaspapulse.com. the anchor is the weekly reading we archived, not a chart high."
   }
 }
