@@ -11,7 +11,7 @@ Stand: Mo 21.12.2026, Lieferung der W53-Skripte mit Datenstand So 20.12.2026.
 
 ## Head
 
-- pulse-studio `claude/vigilant-dirac-nw7b8p` @ `ba46e4f` (gepusht)
+- pulse-studio `claude/vigilant-dirac-nw7b8p` @ `754bf4b` (gepusht, mit den Antworten vom 21.12.)
 - kaspa-pulse main @ `f4bd881` (Datenquelle; Kerzen bis 20.12.2026, Stand 21.12. 06:10 utc)
 
 ## Branch
@@ -46,9 +46,19 @@ Die Antwort bleibt „nein“, nur die Begründung ändert sich. Die Sats schwan
 
 Keine Zahl doppelt. Weekly 17 handelt von Gebühren; das Wort kommt in keinem W53-Text vor. Thematisch berührt sich der Short Mi 30.12. („What Did The Network Pay Miners?“, Jahressumme neuer Coins) mit Weekly 17 („every fee goes to the miners, still mostly new coins“). Er passt als Fortsetzung, die Zahl ist eine andere.
 
+## Antworten von Ben (21.12.2026) und was daraus wurde
+
+1. **Short Fr 1.1. bleibt.** Er beginnt jetzt mit Zahl und Frage: „Ten blocks a second, does Kaspa keep that promise?“. Beide Messtage werden genannt, 79 Wörter.
+2. **Themen der Shorts bleiben.**
+3. **Erklärer 24.12.:** keine Nachaufnahme, er ist hochgeladen und geplant.
+4. **Erklärer 31.12.:** Die Fassung mit 49 auf 46 Sats ist angenommen. Bitcoin dient nur als Maßstab, zwei Zahlen stehen nebeneinander, es gibt kein Urteil.
+   - Ersetzt sind „beat“, „better“, „won“, „lead“ und „did something bitcoin didn't“.
+   - Titel B: „Kaspa Crypto In Sats 2026: 34.87 To 56.74 In 27 Days“.
+   - Cover: „49 → 46 SATS“, kein Gewinner.
+   - Eine Wache in `skripte_bauen.py` bricht bei Urteilswörtern ab. 0 Befunde.
+5. **Aufnahme Di 22.12. früh, Render bis Mi 23.12. 12:00.** Ben lädt Mi oder Do hoch und plant: Weekly Mo 28.12. 16:00, Erklärer Do 31.12. 16:00, Shorts Di 29.12. bis Fr 1.1. je 12:00.
+6. **Aufgaben So 27.12. und Mi 30.12. sind ausgesetzt**, nichts zu tun.
+
 ## Offene Fragen
 
-1. Fr 1.1.-Short behalten? (Daten am Erscheinungstag 12 Tage alt)
-2. Themen-Bündelung der Shorts
-3. Nachaufnahme Erklärer 24.12. Block 2 und/oder 4
-4. Weekly 17: Freigabe trotz Kapitel-Wache Kapitel 1 bei 89,3 % (Bericht 2026-12-21-weekly17.md)
+1. Weekly 17: Freigabe trotz Kapitel-Wache Kapitel 1 bei 89,3 % (Bericht 2026-12-21-weekly17.md)
