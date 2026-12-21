@@ -10,58 +10,6 @@
  ],
  "erkannte_pools_im_zeitraum": 71,
  "ohne_kennung_bloecke": 194,
- "pools_ab_2_prozent": [
-  {
-   "pool": "jcbch",
-   "bloecke": 968,
-   "anteil": 0.2211
-  },
-  {
-   "pool": "viabtc",
-   "bloecke": 554,
-   "anteil": 0.1265
-  },
-  {
-   "pool": "antpool",
-   "bloecke": 482,
-   "anteil": 0.1101
-  },
-  {
-   "pool": "solopool",
-   "bloecke": 329,
-   "anteil": 0.0751
-  },
-  {
-   "pool": "nicehash",
-   "bloecke": 311,
-   "anteil": 0.071
-  },
-  {
-   "pool": "harshy's",
-   "bloecke": 205,
-   "anteil": 0.0468
-  },
-  {
-   "pool": "mining-dutch",
-   "bloecke": 191,
-   "anteil": 0.0436
-  },
-  {
-   "pool": "solo",
-   "bloecke": 122,
-   "anteil": 0.0279
-  },
-  {
-   "pool": "poolbtc",
-   "bloecke": 112,
-   "anteil": 0.0256
-  },
-  {
-   "pool": "minersme",
-   "bloecke": 101,
-   "anteil": 0.0231
-  }
- ],
  "fenster": {
   "120_ohne_ueberlappung": {
    "fenster": 36,
@@ -98,6 +46,20 @@
     "max": 12,
     "fenster_mit_mindestens_einem": 36
    },
+   "pools_ab_5_prozent": {
+    "anzahl": 5,
+    "je_pool_anteil_fenster": {
+     "jcbch": 1.0,
+     "viabtc": 1.0,
+     "antpool": 1.0,
+     "solopool": 1.0,
+     "nicehash": 1.0
+    },
+    "anteil_fenster_mit_allen": 1.0,
+    "vorhanden_je_fenster_median": 5.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 5.0,
+    "vorhanden_je_fenster_min": 5
+   },
    "pools_ab_2_prozent": {
     "anzahl": 10,
     "je_pool_anteil_fenster": {
@@ -115,6 +77,24 @@
     "anteil_fenster_mit_allen": 0.6389,
     "vorhanden_je_fenster_median": 10.0,
     "vorhanden_je_fenster_9_von_10_mindestens": 9.0,
+    "vorhanden_je_fenster_min": 7
+   },
+   "pools_ab_2_prozent_ohne_solo": {
+    "anzahl": 9,
+    "je_pool_anteil_fenster": {
+     "jcbch": 1.0,
+     "viabtc": 1.0,
+     "antpool": 1.0,
+     "solopool": 1.0,
+     "nicehash": 1.0,
+     "harshy's": 0.9167,
+     "mining-dutch": 0.8611,
+     "poolbtc": 0.9444,
+     "minersme": 0.9167
+    },
+    "anteil_fenster_mit_allen": 0.6944,
+    "vorhanden_je_fenster_median": 9.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 8.0,
     "vorhanden_je_fenster_min": 7
    }
   },
@@ -163,6 +143,20 @@
     "max": 12,
     "fenster_mit_mindestens_einem": 4260
    },
+   "pools_ab_5_prozent": {
+    "anzahl": 5,
+    "je_pool_anteil_fenster": {
+     "jcbch": 1.0,
+     "viabtc": 1.0,
+     "antpool": 1.0,
+     "solopool": 1.0,
+     "nicehash": 1.0
+    },
+    "anteil_fenster_mit_allen": 1.0,
+    "vorhanden_je_fenster_median": 5.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 5.0,
+    "vorhanden_je_fenster_min": 5
+   },
    "pools_ab_2_prozent": {
     "anzahl": 10,
     "je_pool_anteil_fenster": {
@@ -180,6 +174,24 @@
     "anteil_fenster_mit_allen": 0.6308,
     "vorhanden_je_fenster_median": 10.0,
     "vorhanden_je_fenster_9_von_10_mindestens": 9.0,
+    "vorhanden_je_fenster_min": 7
+   },
+   "pools_ab_2_prozent_ohne_solo": {
+    "anzahl": 9,
+    "je_pool_anteil_fenster": {
+     "jcbch": 1.0,
+     "viabtc": 1.0,
+     "antpool": 1.0,
+     "solopool": 1.0,
+     "nicehash": 1.0,
+     "harshy's": 0.9401,
+     "mining-dutch": 0.8535,
+     "poolbtc": 0.9075,
+     "minersme": 0.9131
+    },
+    "anteil_fenster_mit_allen": 0.6732,
+    "vorhanden_je_fenster_median": 9.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 8.0,
     "vorhanden_je_fenster_min": 7
    }
   },
@@ -220,6 +232,20 @@
     "max": 3,
     "fenster_mit_mindestens_einem": 149
    },
+   "pools_ab_5_prozent": {
+    "anzahl": 5,
+    "je_pool_anteil_fenster": {
+     "jcbch": 0.9505,
+     "viabtc": 0.783,
+     "antpool": 0.7088,
+     "solopool": 0.4753,
+     "nicehash": 0.5687
+    },
+    "anteil_fenster_mit_allen": 0.1181,
+    "vorhanden_je_fenster_median": 4.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 2.0,
+    "vorhanden_je_fenster_min": 0
+   },
    "pools_ab_2_prozent": {
     "anzahl": 10,
     "je_pool_anteil_fenster": {
@@ -231,6 +257,24 @@
      "harshy's": 0.3214,
      "mining-dutch": 0.272,
      "solo": 0.2445,
+     "poolbtc": 0.2637,
+     "minersme": 0.2363
+    },
+    "anteil_fenster_mit_allen": 0.0,
+    "vorhanden_je_fenster_median": 5.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 3.0,
+    "vorhanden_je_fenster_min": 1
+   },
+   "pools_ab_2_prozent_ohne_solo": {
+    "anzahl": 9,
+    "je_pool_anteil_fenster": {
+     "jcbch": 0.9505,
+     "viabtc": 0.783,
+     "antpool": 0.7088,
+     "solopool": 0.4753,
+     "nicehash": 0.5687,
+     "harshy's": 0.3214,
+     "mining-dutch": 0.272,
      "poolbtc": 0.2637,
      "minersme": 0.2363
     },
@@ -278,6 +322,20 @@
     "max": 3,
     "fenster_mit_mindestens_einem": 1841
    },
+   "pools_ab_5_prozent": {
+    "anzahl": 5,
+    "je_pool_anteil_fenster": {
+     "jcbch": 0.9446,
+     "viabtc": 0.7798,
+     "antpool": 0.736,
+     "solopool": 0.4707,
+     "nicehash": 0.5611
+    },
+    "anteil_fenster_mit_allen": 0.1172,
+    "vorhanden_je_fenster_median": 4.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 2.0,
+    "vorhanden_je_fenster_min": 0
+   },
    "pools_ab_2_prozent": {
     "anzahl": 10,
     "je_pool_anteil_fenster": {
@@ -296,7 +354,175 @@
     "vorhanden_je_fenster_median": 5.0,
     "vorhanden_je_fenster_9_von_10_mindestens": 3.0,
     "vorhanden_je_fenster_min": 0
+   },
+   "pools_ab_2_prozent_ohne_solo": {
+    "anzahl": 9,
+    "je_pool_anteil_fenster": {
+     "jcbch": 0.9446,
+     "viabtc": 0.7798,
+     "antpool": 0.736,
+     "solopool": 0.4707,
+     "nicehash": 0.5611,
+     "harshy's": 0.3221,
+     "mining-dutch": 0.2633,
+     "poolbtc": 0.2633,
+     "minersme": 0.2374
+    },
+    "anteil_fenster_mit_allen": 0.0,
+    "vorhanden_je_fenster_median": 5.0,
+    "vorhanden_je_fenster_9_von_10_mindestens": 3.0,
+    "vorhanden_je_fenster_min": 0
    }
   }
- }
+ },
+ "pools_ab_5_prozent": [
+  {
+   "pool": "jcbch",
+   "bloecke": 968,
+   "anteil": 0.2211,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "viabtc",
+   "bloecke": 554,
+   "anteil": 0.1265,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "antpool",
+   "bloecke": 482,
+   "anteil": 0.1101,
+   "kennungen_in_gruppe": 17
+  },
+  {
+   "pool": "solopool",
+   "bloecke": 329,
+   "anteil": 0.0751,
+   "kennungen_in_gruppe": 27
+  },
+  {
+   "pool": "nicehash",
+   "bloecke": 311,
+   "anteil": 0.071,
+   "kennungen_in_gruppe": 1
+  }
+ ],
+ "pools_ab_2_prozent": [
+  {
+   "pool": "jcbch",
+   "bloecke": 968,
+   "anteil": 0.2211,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "viabtc",
+   "bloecke": 554,
+   "anteil": 0.1265,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "antpool",
+   "bloecke": 482,
+   "anteil": 0.1101,
+   "kennungen_in_gruppe": 17
+  },
+  {
+   "pool": "solopool",
+   "bloecke": 329,
+   "anteil": 0.0751,
+   "kennungen_in_gruppe": 27
+  },
+  {
+   "pool": "nicehash",
+   "bloecke": 311,
+   "anteil": 0.071,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "harshy's",
+   "bloecke": 205,
+   "anteil": 0.0468,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "mining-dutch",
+   "bloecke": 191,
+   "anteil": 0.0436,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "solo",
+   "bloecke": 122,
+   "anteil": 0.0279,
+   "kennungen_in_gruppe": 5
+  },
+  {
+   "pool": "poolbtc",
+   "bloecke": 112,
+   "anteil": 0.0256,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "minersme",
+   "bloecke": 101,
+   "anteil": 0.0231,
+   "kennungen_in_gruppe": 1
+  }
+ ],
+ "pools_ab_2_prozent_ohne_solo": [
+  {
+   "pool": "jcbch",
+   "bloecke": 968,
+   "anteil": 0.2211,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "viabtc",
+   "bloecke": 554,
+   "anteil": 0.1265,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "antpool",
+   "bloecke": 482,
+   "anteil": 0.1101,
+   "kennungen_in_gruppe": 17
+  },
+  {
+   "pool": "solopool",
+   "bloecke": 329,
+   "anteil": 0.0751,
+   "kennungen_in_gruppe": 27
+  },
+  {
+   "pool": "nicehash",
+   "bloecke": 311,
+   "anteil": 0.071,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "harshy's",
+   "bloecke": 205,
+   "anteil": 0.0468,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "mining-dutch",
+   "bloecke": 191,
+   "anteil": 0.0436,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "poolbtc",
+   "bloecke": 112,
+   "anteil": 0.0256,
+   "kennungen_in_gruppe": 1
+  },
+  {
+   "pool": "minersme",
+   "bloecke": 101,
+   "anteil": 0.0231,
+   "kennungen_in_gruppe": 1
+  }
+ ]
 }
