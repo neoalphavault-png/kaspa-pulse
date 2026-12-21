@@ -61,4 +61,4 @@ Keine Zahl doppelt. Weekly 17 handelt von Gebühren; das Wort kommt in keinem W5
 
 ## Offene Fragen
 
-1. Weekly 17: Freigabe trotz Kapitel-Wache Kapitel 1 bei 89,3 % (Bericht 2026-12-21-weekly17.md)
+Keine. Weekly 17 ist von Ben am 21.12.2026 freigegeben, trotz Kapitel-Wache Kapitel 1 bei 89,3 % (Stimme vollständig, Bericht 2026-12-21-weekly17.md).
