@@ -224,6 +224,22 @@ LAENGE_MAX = 1950
 HASHRATE_DEF = "mittel7_bis_samstag"
 HASHRATE_QUELLE = " · source kaspa rest api, one reading a day"
 
+# KEIN KURS, KEIN DOLLAR (Ben, 21.12.2026). Die Entscheidung zu #154 vom
+# 15.12.2026 gilt ab der Ausgabe vom 28.12.2026 auch fuer den Montagspost:
+# keine Kurs- oder Dollarangabe in automatisch gesendeten Texten. Ab dann
+#   - faellt der Block "layer 2" weg (tvl, kasplex und igra, dex volume,
+#     chain fees, alles Dollarbetraege), und der Bot holt diese Werte nicht
+#     mehr, vier Quellen weniger, die den Post anhalten koennen;
+#   - gilt SHOW_USD nicht mehr, und es wird kein Kurs abgerufen;
+#   - fallen Saetze mit Kurs oder Dollar aus dem Lesetext, gemeldet in
+#     #ops-log wie die Kuerzung. Ein Satz mit "source kraken" ist bei uns
+#     immer ein Kurssatz, Kraken ist nur unsere Kursquelle;
+#   - prueft kursregel_pruefen() den fertigen Text vor dem Senden.
+# KURSREGEL ist dieselbe wie in entity_x_alert.py und entity_x_heartbeat.py.
+KURS_154_AB = dt.date(2026, 12, 28)
+KURSREGEL = re.compile(r"\$|usd", re.I)
+READ_KURS = re.compile(r"\$|usd|\bkraken\b", re.I)
+
 FORBIDDEN = ["—", "–", " - ", ":", "→"]
 
 
@@ -539,9 +555,41 @@ def hashrate_zeile(v):
     return zeile + HASHRATE_QUELLE
 
 
+def ohne_dollar(week_date):
+    """True ab der Ausgabe vom 28.12.2026, siehe KURS_154_AB."""
+    return dt.date.fromisoformat(str(week_date)[:10]) >= KURS_154_AB
+
+
+def layer2_zeilen(v, prev, extra):
+    """Der Block "layer 2", nur bis zur Ausgabe vom 21.12.2026 (#154)."""
+    out = ["\U0001f9f1 **layer 2**"]
+    out.append("total tvl **%s**%s" % (
+        fmt_money(v["tvl_total"]),
+        tail("tvl_total", v["tvl_total"], prev.get("tvl_total"), extra)))
+    out.append("kasplex **%s** and igra **%s**" % (
+        fmt_money(v["tvl_kasplex"]), fmt_money(v["tvl_igra"])))
+    # SIEBEN TAGE, und die Prozentzahl gegen die sieben davor - aus
+    # derselben Antwort, nicht aus der History. "7 days" steht in der Zeile,
+    # damit niemand sie fuer einen Tageswert haelt (wie die Gebuehrenzeile
+    # "for the day" sagt).
+    out.append("dex volume, 7 days **%s**%s" % (
+        fmt_money(v["dex_vol"]),
+        tail("dex_vol", v["dex_vol"], v.get("dex_vol_vor"), extra)))
+    # ohne frischen wert keine zeile, siehe gebuehren_pruefen()
+    if v.get("chain_fees") is not None:
+        out.append("chain fees **%s** for the day%s" % (
+            fmt_money(v["chain_fees"]),
+            tail("chain_fees", v["chain_fees"], prev.get("chain_fees"), extra)))
+    out.append("")
+    return out
+
+
 def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
                   quelle="discord", tps_def=TPS_DEF):
     prev = prev or {}
+    kein_dollar = ohne_dollar(week_date)
+    if kein_dollar:
+        show_usd = False
     seit = vergleich_seit(prev, week_date)
     extra = seit or ""
     # tps nur gegen eine vorwoche derselben definition, siehe TPS_DEF
@@ -576,25 +624,9 @@ def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
             fmt_int(v["holders_100kas"]), tag_kurz(v["holders_100kas_tag"])))
     out.append("")
 
-    out.append("\U0001f9f1 **layer 2**")
-    out.append("total tvl **%s**%s" % (
-        fmt_money(v["tvl_total"]),
-        tail("tvl_total", v["tvl_total"], prev.get("tvl_total"), extra)))
-    out.append("kasplex **%s** and igra **%s**" % (
-        fmt_money(v["tvl_kasplex"]), fmt_money(v["tvl_igra"])))
-    # SIEBEN TAGE, und die Prozentzahl gegen die sieben davor - aus
-    # derselben Antwort, nicht aus der History. "7 days" steht in der Zeile,
-    # damit niemand sie fuer einen Tageswert haelt (wie die Gebuehrenzeile
-    # "for the day" sagt).
-    out.append("dex volume, 7 days **%s**%s" % (
-        fmt_money(v["dex_vol"]),
-        tail("dex_vol", v["dex_vol"], v.get("dex_vol_vor"), extra)))
-    # ohne frischen wert keine zeile, siehe gebuehren_pruefen()
-    if v.get("chain_fees") is not None:
-        out.append("chain fees **%s** for the day%s" % (
-            fmt_money(v["chain_fees"]),
-            tail("chain_fees", v["chain_fees"], prev.get("chain_fees"), extra)))
-    out.append("")
+    # ab 28.12.2026 kein layer-2-block, alle vier zeilen sind dollar (#154)
+    if not kein_dollar:
+        out.extend(layer2_zeilen(v, prev, extra))
 
     out.append("\U0001fa99 **supply**")
     out.append("**%s%%** of all KAS already mined"
@@ -890,6 +922,46 @@ def kuerzung_melden(weg, vorher, nachher, dry=False, hook=None, ohne_read=False)
     return _log_senden(text, "weekly kuerzung", hook)
 
 
+def read_ohne_kurs(read):
+    """Nimmt die Saetze mit Kurs oder Dollar aus dem Lesetext (#154, ab
+    28.12.2026). Gibt (rest, weggenommene saetze) zurueck."""
+    bleibt, weg = [], []
+    for t in saetze(read):
+        (weg if READ_KURS.search(t) else bleibt).append(t)
+    return " ".join(bleibt), weg
+
+
+def kurs_text(weg, ohne_read=False):
+    """Die Meldung an #ops-log, wenn read_ohne_kurs() Saetze genommen hat."""
+    n = len(weg)
+    return ("weekly numbers, kein kurs und kein dollar (#154). %d %s mit kurs "
+            "oder dollar aus dem read genommen%s\n%s"
+            % (n, "satz" if n == 1 else "saetze",
+               ", der lesetext steht nicht im post" if ohne_read else "",
+               "\n".join("- " + t for t in weg)))[:1900]
+
+
+def kurs_melden(weg, dry=False, hook=None, ohne_read=False):
+    """Wie kuerzung_melden: im Trockenlauf nur im Job-Log."""
+    if not weg:
+        return False
+    text = kurs_text(weg, ohne_read=ohne_read)
+    print(text)
+    if dry and os.environ.get("WN_OPS_VORSCHAU", "").strip() != "1":
+        print("trockenlauf, die kursmeldung geht nicht an ops")
+        return False
+    return _log_senden(text, "weekly kursregel", hook)
+
+
+def kursregel_pruefen(*texte):
+    """Der fertige Post traegt ab 28.12.2026 kein "$" und kein "usd" (#154).
+    Ein Fund haelt den Post an, wie assert_punctuation."""
+    fund = [f for t in texte for f in KURSREGEL.findall(t)]
+    if fund:
+        raise Stop("kursregel verletzt, %r im post. kein kurs, kein dollar (#154)" % fund[:3])
+    return True
+
+
 def post_discord(msg, dry=False, msg_tg=None):
     hook = (os.environ.get("DISCORD_WEBHOOK_WEEKLY")
             or os.environ.get("DISCORD_WEBHOOK"))
@@ -1065,7 +1137,7 @@ def fetch_ab_100(heute=None, holer=None):
     return tage[t], t.isoformat()
 
 
-def collect_auto(now_ts, override, week_date=None):
+def collect_auto(now_ts, override, week_date=None, kein_dollar=False):
     """holt was zu holen ist. jedes feld laesst sich per override setzen."""
     v = {}
     errors = []
@@ -1114,24 +1186,30 @@ def collect_auto(now_ts, override, week_date=None):
     take("exchange_kas", lambda: kl_feld("exchange_kas"))
     take("tps", lambda: kl_feld("tps"))
 
-    tvl = {}
-    if override.get("tvl_kasplex") is None or override.get("tvl_igra") is None:
-        try:
-            tvl = fetch_llama_tvl()
-        except Exception as exc:  # noqa: BLE001
-            errors.append("defillama chains (%s)" % exc)
-    take("tvl_kasplex", lambda: _need(tvl, "kasplex"))
-    take("tvl_igra", lambda: _need(tvl, "igra"))
-    take("dex_vol", lambda: dex_fenster()[0])
-    # Das Fenster davor ist KEINE Postzahl: es steht in keiner Zeile, nur in
-    # der Prozentangabe, und sein Fehlen darf den Post nicht anhalten.
-    if override.get("dex_vol") is None:
-        try:
-            v["dex_vol_vor"] = dex_fenster()[1]
-        except Stop as exc:
-            print("WARN das vorige dex-fenster kam nicht (%s), die zeile "
-                  "bleibt ohne prozentzahl" % exc)
-    take("chain_fees", lambda: _sum_overview("fees"))
+    # ab 28.12.2026 stehen tvl, dex und gebuehren nicht mehr im post (#154),
+    # dann werden sie auch nicht geholt
+    if kein_dollar:
+        print("kein kurs, kein dollar (#154). tvl, dex volume und chain fees "
+              "werden nicht geholt")
+    else:
+        tvl = {}
+        if override.get("tvl_kasplex") is None or override.get("tvl_igra") is None:
+            try:
+                tvl = fetch_llama_tvl()
+            except Exception as exc:  # noqa: BLE001
+                errors.append("defillama chains (%s)" % exc)
+        take("tvl_kasplex", lambda: _need(tvl, "kasplex"))
+        take("tvl_igra", lambda: _need(tvl, "igra"))
+        take("dex_vol", lambda: dex_fenster()[0])
+        # Das Fenster davor ist KEINE Postzahl: es steht in keiner Zeile, nur in
+        # der Prozentangabe, und sein Fehlen darf den Post nicht anhalten.
+        if override.get("dex_vol") is None:
+            try:
+                v["dex_vol_vor"] = dex_fenster()[1]
+            except Stop as exc:
+                print("WARN das vorige dex-fenster kam nicht (%s), die zeile "
+                      "bleibt ohne prozentzahl" % exc)
+        take("chain_fees", lambda: _sum_overview("fees"))
 
     cur, nxt, nxt_ts = reward_state(now_ts)
     if override.get("block_reward") is not None:
@@ -1143,7 +1221,7 @@ def collect_auto(now_ts, override, week_date=None):
 
     if "tvl_kasplex" in v and "tvl_igra" in v:
         v["tvl_total"] = v["tvl_kasplex"] + v["tvl_igra"]
-    if override.get("tvl_total") is not None:
+    if override.get("tvl_total") is not None and not kein_dollar:
         v["tvl_total"] = float(override["tvl_total"])
 
     if errors:
@@ -1369,7 +1447,13 @@ def main():
 
     inp = read_input()
     now_ts = time.time()
-    v = collect_auto(now_ts, inp["override"], week_date=inp["date"])
+    kein_dollar = ohne_dollar(inp["date"])
+    if kein_dollar and show_usd:
+        print("SHOW_USD gilt ab der ausgabe vom 28.12.2026 nicht mehr (#154), "
+              "kein kurs, kein dollar")
+        show_usd = False
+    v = collect_auto(now_ts, inp["override"], week_date=inp["date"],
+                     kein_dollar=kein_dollar)
     grund = gebuehren_pruefen(v, inp["override"], inp["week"])
     if grund:
         print(grund)
@@ -1384,12 +1468,17 @@ def main():
     def baue(read, quelle="discord"):
         return build_message(v, prev, issue, inp["date"], read,
                              price=price, show_usd=show_usd, quelle=quelle)
-    vorher = len(baue(inp["read"]))
-    msg, read, weg = kuerzen(baue, inp["read"])
+    read_roh, weg_kurs = inp["read"], []
+    if kein_dollar:
+        read_roh, weg_kurs = read_ohne_kurs(read_roh)
+    vorher = len(baue(read_roh))
+    msg, read, weg = kuerzen(baue, read_roh)
     # telegram bekommt denselben, gegebenenfalls gekuerzten lesetext
     msg_tg = baue(read, quelle="tg")
     assert_punctuation(msg)
     assert_punctuation(msg_tg)
+    if kein_dollar:
+        kursregel_pruefen(msg, msg_tg)
     stufe_pruefen(msg, msg_tg, now=dt.datetime.now(dt.timezone.utc).date())
     print(msg)
     print("---- %d zeichen ----" % len(msg))
@@ -1397,6 +1486,7 @@ def main():
     if dry and os.environ.get("WN_OPS_VORSCHAU", "").strip() == "1":
         ops_vorschau(msg)
     post_discord(msg, dry=dry, msg_tg=msg_tg)
+    kurs_melden(weg_kurs, dry=dry, ohne_read=not read)
     kuerzung_melden(weg, vorher, len(msg), dry=dry, ohne_read=not read)
 
     if not dry:
@@ -1729,6 +1819,20 @@ READ_1412 = ('on saturday 12 december 2026 the largest known wallet sent out all
              'o 12 december. the block reward stepped down 5.61% on saturday 5 decem'
              'ber to 1.8354 kas, and the next step comes around 4 january, an estima'
              'te.')
+
+
+# Der Lesetext vom 21.12.2026 (letzte Ausgabe vor #154), fuer die Selbsttests
+# zur Kursregel. Sein letzter Satz nennt den Schluss bei Kraken in Dollar.
+READ_2112 = ('8,143,695.58 kas were paid in fees on kaspa in the 30 days from 20 nov'
+             'ember to 19 december 2026, source kaspalytics, against 96,123.43 kas i'
+             'n the 30 days to 12 december 2026. the 30 day total grew by at least 5'
+             ',445,883 kas on 16 december 2026 alone, source kaspalytics, and on kas'
+             "pa every fee goes to the miners. kaspa's hashrate averaged 225.44 PH/s"
+             ' from 13 to 19 december, 4.76% below the 236.72 PH/s of 6 to 12 decemb'
+             'er, source kaspa rest api, the lowest weekly average of the 16 full we'
+             'eks in our daily log, which starts on 13 august 2026. kaspa closed sat'
+             'urday 19 december at $0.02242, 30.41% below the 50 week average and 24'
+             '.72% below the 21 week average, source kraken.')
 
 
 def run_selftest():
@@ -2432,6 +2536,73 @@ def run_selftest():
     ok("ohne kuerzung keine meldung", kuerzung_melden([], 100, 100) is False)
     raises("post_discord haelt die grenze selbst",
            lambda: post_discord("x" * (LAENGE_MAX + 1), dry=True))
+    # 22 KEIN KURS, KEIN DOLLAR ab der ausgabe vom 28.12.2026 (Ben, 21.12.2026, #154)
+    ok("die ausgabe vom 21.12. ist noch die alte", not ohne_dollar(dt.date(2026, 12, 21)))
+    ok("ab der ausgabe vom 28.12. gilt #154", ohne_dollar(dt.date(2026, 12, 28))
+       and ohne_dollar("2027-01-04"))
+    v2812 = dict(GOLD_NOW, **hw)
+    v2812["cut_phrase"] = "cut to 1.732 around 4 jan, estimate"
+    for k in ("tvl_kasplex", "tvl_igra", "tvl_total", "dex_vol", "chain_fees"):
+        v2812.pop(k, None)
+    m2812 = build_message(v2812, GOLD_PREV, 25, dt.date(2026, 12, 28), GOLD_READ)
+    ok("kein $ und kein usd im post vom 28.12.", not KURSREGEL.search(m2812), KURSREGEL.findall(m2812))
+    ok("der block layer 2 faellt weg, mit tvl, dex volume und chain fees",
+       all(x not in m2812 for x in ("layer 2", "tvl", "dex volume", "chain fees", "kasplex")), m2812)
+    ok("hashrate, netzwerk und supply bleiben",
+       all(x in m2812 for x in ("hashrate **236.72 PH/s**", "**network** · source kaspalytics",
+                                "**supply**", "exchange balances **3.85B KAS**", "the read")))
+    ok("zwischen den bloecken genau eine leerzeile", "\n\n\n" not in m2812)
+    assert_punctuation(m2812)
+    usd = build_message(v2812, GOLD_PREV, 25, dt.date(2026, 12, 28), GOLD_READ,
+                        price=0.02242, show_usd=True)
+    ok("show_usd haengt ab 28.12. keinen dollarwert mehr an", usd == m2812)
+    m2112 = build_message(dict(v1412, tvl_total=330000.0, tvl_kasplex=83200.0, tvl_igra=247000.0,
+                               dex_vol=202000.0, chain_fees=32.0),
+                          GOLD_PREV, 24, dt.date(2026, 12, 21), GOLD_READ)
+    ok("die ausgabe vom 21.12. behaelt den block layer 2", "**layer 2**" in m2112 and "$" in m2112)
+    rest, weg_k = read_ohne_kurs(READ_2112)
+    ok("aus dem read vom 21.12. faellt genau der kurssatz",
+       len(weg_k) == 1 and "$0.02242" in weg_k[0] and "source kraken" in weg_k[0]
+       and saetze(rest) == saetze(READ_2112)[:-1], weg_k)
+    ok("ein read ohne kurs bleibt", read_ohne_kurs(GOLD_READ) == (GOLD_READ, []))
+    ok("usd, usdt und kraken zaehlen als kurssatz", len(read_ohne_kurs(
+        "fees were 5 USD a day. volume was 3 usdt. the 50 week line sits at 0.03, source kraken. "
+        "hashrate rose.")[1]) == 3)
+    leer_k, alle_k = read_ohne_kurs("kaspa closed at $0.02. the 21 week line, source kraken.")
+    ok("besteht der read nur aus kurssaetzen, steht kein read im post",
+       leer_k == "" and len(alle_k) == 2
+       and "the read" not in build_message(v2812, GOLD_PREV, 25, dt.date(2026, 12, 28), leer_k))
+    ok("kursregel_pruefen laesst einen sauberen post durch", kursregel_pruefen(m2812))
+    raises("kursregel_pruefen haelt $ an", lambda: kursregel_pruefen(m2812, "tvl **$330K**"))
+    raises("kursregel_pruefen haelt usdt an", lambda: kursregel_pruefen("0.02 USDT per kas"))
+    tk = kurs_text(weg_k)
+    ok("die ops-meldung nennt #154 und den satz", "#154" in tk and "$0.02242" in tk, tk[:120])
+    ok("ohne webhook geht die kursmeldung nur ins job-log", kurs_melden(weg_k, hook="") is False)
+    ok("im trockenlauf geht die kursmeldung nicht an ops", kurs_melden(weg_k, dry=True) is False)
+    ok("ohne kurssatz keine kursmeldung", kurs_melden([]) is False)
+    echte = (fetch_llama_tvl, dex_fenster, _sum_overview, kaspalytics.hole)
+    try:
+        def nie(*a, **k):
+            raise RuntimeError("darf ab 28.12. nicht gerufen werden")
+        g = globals()
+        g["fetch_llama_tvl"], g["dex_fenster"], g["_sum_overview"] = nie, nie, nie
+        kaspalytics.hole = nie
+        kaspalytics_reset()
+        v_kd = collect_auto(time.time(), {
+            "holders": 1, "active_addr": 1, "dormant_pct": 1, "exchange_kas": 1e9,
+            "tps": 1, "hashrate": 236.72, "mined_pct": 97.0,
+            "holders_100kas": 1, "holders_100kas_tag": "2026-12-27"},
+            week_date=dt.date(2026, 12, 28), kein_dollar=True)
+        ok("ab 28.12. holt der bot tvl, dex und gebuehren nicht mehr",
+           all(k not in v_kd for k in ("tvl_kasplex", "tvl_igra", "tvl_total", "dex_vol", "chain_fees")))
+        ok("und die history-zeile traegt sie nicht",
+           all(k not in history_eintrag("2026-12-28", 25, v_kd) for k in ("tvl_total", "dex_vol", "chain_fees")))
+    except Stop as exc:
+        ok("ab 28.12. holt der bot tvl, dex und gebuehren nicht mehr", False, exc)
+    finally:
+        g = globals()
+        g["fetch_llama_tvl"], g["dex_fenster"], g["_sum_overview"], kaspalytics.hole = echte
+        kaspalytics_reset()
     print("")
     if fails:
         print("%d von %d fehlgeschlagen: %s" % (len(fails), len(fails), fails))
