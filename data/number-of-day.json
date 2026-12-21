@@ -1,44 +1,32 @@
 {
-  "issue": "DEC 20 2026",
+  "issue": "DEC 21 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "254 PH/s",
-  "value_label": "petahash per second securing the network on 20 dec",
-  "headline": "hashrate is *down 21%*\nagainst 4 weeks ago.",
+  "value": "97.09%",
+  "value_label": "of every KAS that will ever exist is already mined",
+  "headline": "the supply story is *almost over*.",
   "panes": [
     {
-      "kind": "compare",
-      "title": "NETWORK HASHRATE",
-      "sub": "same measurement, two dates",
-      "rows": [
-        {
-          "label": "20 dec",
-          "sub": "",
-          "value": "254 PH/s",
-          "pct": 78.54204314474323,
-          "tone": "red"
-        },
-        {
-          "label": "4 weeks ago",
-          "sub": "",
-          "value": "324 PH/s",
-          "pct": 100.0,
-          "tone": "grey"
-        }
-      ]
+      "kind": "dots",
+      "title": "EVERY KAS THAT WILL EVER EXIST",
+      "sub": "one dot is 1% of the maximum",
+      "total": 100,
+      "lit": 97.09408451192357,
+      "tone": "teal",
+      "note": "*97.09%* mined, 2.91% still to come."
     },
     {
       "kind": "anchor",
-      "title": "WHAT THE NUMBER IS",
+      "title": "WHAT IS LEFT",
       "lines": [
-        "the difference is *69 PH/s*.",
-        "*read* from api.kaspa.org, both days."
+        "*834,115,016 KAS* are still to come.",
+        "99% is reached in june 2028."
       ]
     }
   ],
   "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "hashrate on kaspa is down 21% against 4 weeks ago. 254 PH/s on 20 dec, 324 PH/s then, both read from the kaspa rest api 27 days apart.",
-    "reply": "the weekly readings behind that are on kaspapulse.com. the anchor is the weekly reading we archived, not a chart high."
+    "x": "97.09% of every KAS that will ever exist is already mined. 834,115,016 KAS are still to come, and 99% is reached in june 2028 at the current schedule. what comes after keeps halving every twelve months.",
+    "reply": "the full emission schedule is on kaspapulse.com/kaspa-halving.html. the remaining amount shrinks and never quite reaches the maximum."
   }
 }
