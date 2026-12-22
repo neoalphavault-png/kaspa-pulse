@@ -22,6 +22,16 @@
 # - taeglich 05:23 UTC, sobald die Datei auf main liegt. Geplante Laeufe kommen
 #   in diesem Konto Stunden zu spaet; fuer den Mittwochsstand (bis 18:00
 #   Berlin) reicht das, sonst von Hand ueber workflow_dispatch.
+# - taeglich 17:47 UTC ein zweiter Start (Ben, 22.12.2026). Er laeuft nur, wenn
+#   es fuer den UTC-Tag noch keinen Stand gibt, also koepfe-meta.json auf
+#   messung/zcash-mainnet kein Abrufdatum von heute traegt. Gibt es danach
+#   immer noch keinen, geht eine Meldung nach #ops-log (letzter Schritt).
+#
+# Wiederholen (Ben, 22.12.2026): zcash_koepfe.py endet mit 75, wenn Peers
+# fehlen oder abbrechen; dann neuer Versuch nach 5 und nach weiteren 15 Minuten,
+# jeweils neuer Prozess mit neuer Peer-Liste aus den Seeds. Exit 65 (Kette
+# bricht, Arbeitsnachweis fehlt, Checkpoint passt nicht) und jeder andere Code
+# werden nicht wiederholt, der Lauf bleibt rot.
 name: zcash mainnet
 
 on:
@@ -33,6 +43,8 @@ on:
   schedule:
     # 05:23 UTC = 07:23 Berlin bis 25.10.2026 (Sommerzeit), danach 06:23 Berlin
     - cron: "23 5 * * *"
+    # zweiter Start am Abend, nur ohne Stand fuer den Tag (17:47 UTC = 18:47 Berlin)
+    - cron: "47 17 * * *"
   workflow_dispatch:
     inputs:
       stand:
@@ -50,6 +62,8 @@ concurrency:
 env:
   # Baseline ab Hoehe 3.490.000 (um den 20.09.2026), gut 5 Wochen vor NU7
   BASELINE_AB: "3490000"
+  # muss genau der Abend-Zeile unter schedule entsprechen
+  ABEND_CRON: "47 17 * * *"
 
 jobs:
   zaehlen:
@@ -67,13 +81,51 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: koepfe holen
+      # Abend-Start: nur weiter, wenn es fuer den UTC-Tag noch keinen Stand gibt.
+      - name: stand fuer heute pruefen
+        id: stand
+        env:
+          ZEITPLAN: ${{ github.event.schedule }}
         run: |
           set -eu
-          python3 scripts/zcash/zcash_koepfe.py --netz mainnet --ab "$BASELINE_AB" --vorlauf 0 \
-            --aus daten/data/zcash-mainnet/koepfe.csv.gz --meta daten/data/zcash-mainnet/koepfe-meta.json
+          TAG=$(date -u +%Y-%m-%d)
+          LETZTER=$(python3 -c 'import json,sys;print((json.load(open(sys.argv[1])).get("abruf_utc") or "")[:10])' \
+            daten/data/zcash-mainnet/koepfe-meta.json 2>/dev/null || true)
+          WEITER=ja
+          if [ "${ZEITPLAN:-}" = "$ABEND_CRON" ] && [ "$LETZTER" = "$TAG" ]; then
+            WEITER=nein
+            echo "abend-start: stand vom $TAG ist schon da, nichts zu tun"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "weiter=$WEITER" >> "$GITHUB_OUTPUT"
+
+      - name: koepfe holen
+        id: koepfe
+        if: steps.stand.outputs.weiter == 'ja'
+        run: |
+          set -u
+          for WARTEN in 0 300 900; do
+            if [ "$WARTEN" -gt 0 ]; then
+              echo "neuer versuch in $((WARTEN / 60)) min, mit neuer peer-liste"
+              sleep "$WARTEN"
+            fi
+            RC=0
+            python3 scripts/zcash/zcash_koepfe.py --netz mainnet --ab "$BASELINE_AB" --vorlauf 0 \
+              --aus daten/data/zcash-mainnet/koepfe.csv.gz --meta daten/data/zcash-mainnet/koepfe-meta.json || RC=$?
+            if [ "$RC" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$RC" -ne 75 ]; then
+              echo "::error::koepfe holen: exit $RC, kein neuer versuch (65 = kette, arbeitsnachweis oder checkpoint)"
+              exit "$RC"
+            fi
+            echo "::warning::koepfe holen: peers fehlen oder brechen ab (exit 75)"
+          done
+          echo "::error::koepfe holen: drei versuche ohne ausreichende peers"
+          exit 75
 
       - name: auswerten
+        if: steps.stand.outputs.weiter == 'ja'
         env:
           EREIGNIS: ${{ github.event_name }}
           STAND_EINGABE: ${{ inputs.stand }}
@@ -101,5 +153,46 @@ jobs:
           { echo "## Zcash Mainnet, $TAG ${GRUND:+(stand, $GRUND)}"; cat $D/aktuell.md; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: committen
+        id: committen
+        if: steps.stand.outputs.weiter == 'ja'
         run: |
           scripts/zcash/daten_committen.sh "zcash mainnet: koepfe und stand [bot]"
+
+      # Nach dem Abend-Start ohne Stand fuer den Tag nach #ops-log (Ben,
+      # 22.12.2026; Muster: letzter Schritt in kcc20-zaehlung.yml). Ein Stand ist
+      # da, wenn koepfe-meta.json das Abrufdatum von heute traegt und der Commit
+      # nicht gescheitert ist. Das Secret steht nur in diesem Schritt, die
+      # Eingaben kommen ueber env. Ein Fehler beim Melden aendert das Ergebnis
+      # des Laufs nicht (continue-on-error, und das Skript endet immer mit 0).
+      - name: ohne stand nach ops-log
+        if: always() && github.event.schedule == '47 17 * * *'
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
+          KP_TAG: ${{ steps.stand.outputs.tag }}
+          KP_KOEPFE: ${{ steps.koepfe.outcome }}
+          KP_COMMIT: ${{ steps.committen.outcome }}
+          KP_LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TAG="${KP_TAG:-$(date -u +%Y-%m-%d)}"
+          LETZTER=$(python3 -c 'import json,sys;print((json.load(open(sys.argv[1])).get("abruf_utc") or "")[:10])' \
+            daten/data/zcash-mainnet/koepfe-meta.json 2>/dev/null || true)
+          if [ "$LETZTER" = "$TAG" ] && [ "$KP_COMMIT" != "failure" ] && [ "$KP_COMMIT" != "cancelled" ]; then
+            echo "stand vom $TAG ist da, keine meldung"
+            exit 0
+          fi
+          KP_LETZTER="$LETZTER" KP_TAG="$TAG" python3 - <<'PY3' || echo "meldung nicht gesendet, der lauf bleibt wie er ist"
+          import os, sys
+          sys.path.insert(0, "scripts")
+          import ops_melden
+          text = ("zcash mainnet ohne stand fuer %s, auch nach dem abend-start. "
+                  "koepfe holen %s, committen %s, letzter stand %s. %s"
+                  % (os.environ.get("KP_TAG"),
+                     os.environ.get("KP_KOEPFE") or "unbekannt",
+                     os.environ.get("KP_COMMIT") or "unbekannt",
+                     os.environ.get("KP_LETZTER") or "unbekannt",
+                     os.environ.get("KP_LAUF", "")))
+          print(text)
+          ops_melden.log(text, was="zcash mainnet ohne stand")
+          PY3
+          exit 0

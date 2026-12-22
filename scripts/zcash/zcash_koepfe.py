@@ -25,6 +25,10 @@ Ablauf:
 Ausgabe: CSV (gzip) mit hoehe,hash,zeit,nbits,version und eine kleine
 JSON-Datei mit Abrufzeit, Spitze und Peer-Zahl.
 
+Exit-Codes (Ben, 22.12.2026): 0 ok; 75 Peers fehlen oder brechen ab (der
+Workflow darf mit neuen Peers wiederholen); 65 Kette bricht, Arbeitsnachweis
+fehlt oder ein Checkpoint passt nicht (nie wiederholen, der Lauf bleibt rot).
+
 IPs und Hostnamen von Peers stehen in keiner Ausgabe und in keinem Log.
 Wir nennen nur Anzahl und User-Agent (die Software, z. B. /Zebra:7.0.0/).
 
@@ -68,6 +72,17 @@ NETZE = {
 MAGIC, PORT, SEEDS, CHECKPOINTS_URL, NU7_HOEHE = b"", 0, [], "", 0
 PROTOKOLL = 0
 USER_AGENT = b"/kaspa-pulse-zaehler:0.1/"
+
+EXIT_PEERS = 75   # voruebergehend: Peers fehlen oder brechen ab, wiederholen erlaubt
+EXIT_KETTE = 65   # Daten falsch: nie wiederholen
+
+
+class PeerMangel(Exception):
+    """Keine oder zu wenige Peers, Abbrueche. Ein neuer Versuch mit neuen Peers kann helfen."""
+
+
+class KetteFalsch(Exception):
+    """Verkettung, Arbeitsnachweis oder Checkpoint stimmt nicht. Kein neuer Versuch."""
 
 
 def netz_setzen(name):
@@ -219,6 +234,33 @@ class Peer:
             return out
         raise TimeoutError("keine headers-antwort")
 
+    def pflegen(self):
+        """Offene, gerade nicht benutzte Verbindung am Leben halten: anstehende
+        Bytes ohne Warten lesen und nur ganze Nachrichten verarbeiten (ping wird
+        in empfangen() mit pong beantwortet). False, wenn der Peer getrennt hat."""
+        try:
+            self.s.setblocking(False)
+            while True:
+                d = self.s.recv(1 << 16)
+                if not d:
+                    return False
+                self.puffer += d
+        except (BlockingIOError, InterruptedError):
+            pass
+        except OSError:
+            return False
+        finally:
+            try:
+                self.s.settimeout(12)
+            except OSError:
+                pass
+        try:
+            while len(self.puffer) >= 24 and len(self.puffer) >= 24 + struct.unpack("<I", self.puffer[16:20])[0]:
+                self.empfangen()
+        except (OSError, ConnectionError, struct.error):
+            return False
+        return True
+
     def zu(self):
         try:
             self.s.close()
@@ -260,8 +302,12 @@ def checkpoints_laden():
     return cps
 
 
-def verbinden(adressen, ausschluss=(), mindesthoehe=0):
+def verbinden(adressen, ausschluss=(), mindesthoehe=0, offen=None):
     """Erster erreichbarer Peer, der mindestens bis mindesthoehe synchron ist.
+
+    offen: Liste (addr, peer) schon offener Verbindungen. Sie werden zwischen
+    den Versuchen gepflegt (ping/pong), damit sie nicht wegen Stille getrennt
+    werden.
 
     Lauf 2 (15.10.2026): Peers, die selbst noch synchronisieren (gemeldete
     Hoehe 3,1 Mio.), kennen unseren Locator nicht und antworten nie.
@@ -269,6 +315,8 @@ def verbinden(adressen, ausschluss=(), mindesthoehe=0):
     for addr in adressen:
         if addr in ausschluss:
             continue
+        for _, q in offen or ():
+            q.pflegen()
         try:
             p = Peer(addr)
             p.handschlag()
@@ -285,7 +333,18 @@ def verbinden(adressen, ausschluss=(), mindesthoehe=0):
     return None, None
 
 
-def main():
+def main(argv=None):
+    try:
+        holen(argv)
+    except PeerMangel as e:
+        print(f"peers: {e} (exit {EXIT_PEERS}, wiederholen erlaubt)", file=sys.stderr)
+        sys.exit(EXIT_PEERS)
+    except KetteFalsch as e:
+        print(f"kette: {e} (exit {EXIT_KETTE}, nicht wiederholen)", file=sys.stderr)
+        sys.exit(EXIT_KETTE)
+
+
+def holen(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--netz", choices=sorted(NETZE), default="testnet")
     ap.add_argument("--ab", type=int, default=None, help="erste Hoehe (Standard die NU7-Aktivierung)")
@@ -293,7 +352,7 @@ def main():
     ap.add_argument("--aus", required=True)
     ap.add_argument("--meta", required=True)
     ap.add_argument("--gegenproben", type=int, default=2)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     netz_setzen(args.netz)
     if args.ab is None:
         args.ab = NU7_HOEHE
@@ -305,7 +364,7 @@ def main():
 
     adressen = peers_finden()
     if not adressen:
-        sys.exit("keine peers")
+        raise PeerMangel("keine peers")
 
     kette = []  # (hoehe, kopf)
     benutzt, agents = set(), []
@@ -326,23 +385,38 @@ def main():
     # Zielhoehe: hoechste Hoehe, die mehrere Peers melden. Ein Peer, der weit
     # darunter liegt, synchronisiert noch oder steht auf einem anderen Zweig
     # (Lauf 17.10.2026: /Zakura:1.5.1/ meldete 4.482.036, die Spitze war 4.511.578).
-    gemeldet = []
+    #
+    # Die Verbindungen dieser Runde bleiben offen und werden danach benutzt
+    # (Ben, 22.12.2026). Bis dahin wurden sie geschlossen und gleich danach neu
+    # geoeffnet. Von gut 45 Adressen nehmen nur 3 oder 4 eine Verbindung an;
+    # dieselben Peers lehnten den sofortigen zweiten Handschlag in 5 von 7
+    # roten Laeufen im Dezember ab ("kein peer mehr erreichbar" direkt nach der
+    # Zielhoehe).
+    gemeldet, offen = [], []
     for _ in range(4):
-        a, p = verbinden(adressen, benutzt, mindesthoehe=args.ab)
+        a, p = verbinden(adressen, benutzt, mindesthoehe=args.ab, offen=offen)
         if p is None:
             break
         benutzt.add(a)
         gemeldet.append(p.hoehe)
-        p.zu()
+        offen.append((a, p))
     if not gemeldet:
-        sys.exit("kein peer erreichbar")
+        raise PeerMangel("kein peer erreichbar")
     ziel = sorted(gemeldet)[-2] if len(gemeldet) >= 2 else gemeldet[0]
     mindest = ziel - 20
     log(f"zielhoehe {ziel} (median-nahe aus {len(gemeldet)} peers), hauptpeer ab {mindest}")
-    benutzt = set()
+
+    def naechster(mindesthoehe):
+        """Erst ein offener Peer (ohne neuen Handschlag), dann neue Adressen."""
+        while offen:
+            a, p = offen.pop(0)
+            if p.hoehe >= mindesthoehe and p.pflegen():
+                return a, p
+            p.zu()
+        return verbinden(adressen, benutzt, mindesthoehe=mindesthoehe)
 
     abzweige = []  # verworfene Koepfe, wenn ein Peer auf einem anderen Zweig stand
-    addr, peer = verbinden(adressen, benutzt, mindesthoehe=mindest)
+    addr, peer = naechster(mindest)
     fehler = 0
 
     def wechseln(grund):
@@ -351,7 +425,7 @@ def main():
         peer.zu()
         benutzt.add(addr)
         fehler += 1
-        addr, peer = (None, None) if fehler > 12 else verbinden(adressen, benutzt, mindesthoehe=mindest)
+        addr, peer = (None, None) if fehler > 12 else naechster(mindest)
 
     while True:
         if peer is None:
@@ -360,7 +434,7 @@ def main():
             if letzter()[0] >= mindest:
                 log(f"WARNUNG: keine peers mehr, ende bei {letzter()[0]} (ziel {ziel})")
                 break
-            sys.exit("kein peer mehr erreichbar oder zu viele peer-fehler")
+            raise PeerMangel("kein peer mehr erreichbar oder zu viele peer-fehler")
         try:
             roh = peer.koepfe(locator())
         except (OSError, ConnectionError, TimeoutError) as e:
@@ -391,13 +465,13 @@ def main():
         for r in roh:
             k = kopf_lesen(r)
             if k["prev"] != letzter_hash:
-                sys.exit(f"kette bricht bei hoehe {letzte_h + 1}: prev passt nicht")
+                raise KetteFalsch(f"kette bricht bei hoehe {letzte_h + 1}: prev passt nicht")
             if int.from_bytes(k["hash"], "little") > ziel_aus_nbits(k["bits"]):
-                sys.exit(f"arbeitsnachweis fehlt bei hoehe {letzte_h + 1}")
+                raise KetteFalsch(f"arbeitsnachweis fehlt bei hoehe {letzte_h + 1}")
             letzte_h += 1
             letzter_hash = k["hash"]
             if letzte_h in cps and cps[letzte_h] != k["hash"][::-1].hex():
-                sys.exit(f"checkpoint {letzte_h} passt nicht")
+                raise KetteFalsch(f"checkpoint {letzte_h} passt nicht")
             kette.append((letzte_h, k))
         if len(kette) % 8000 < len(roh):
             log(f"... hoehe {letzte_h}")
@@ -417,7 +491,7 @@ def main():
     abruf = datetime.now(timezone.utc)
     log(f"spitze {letzte_h}, {len(kette)} koepfe")
     if letzte_h < args.ab:
-        sys.exit(f"kette endet vor hoehe {args.ab}")
+        raise PeerMangel(f"kette endet vor hoehe {args.ab}")
 
     # Gegenprobe: andere Peers, ab 500 Bloecke vor der Spitze. Nur Peers nahe
     # der Spitze; wir suchen weiter, bis --gegenproben gelungen sind, und
@@ -434,7 +508,7 @@ def main():
     # --gegenproben 0: keine Gegenprobe (kurzer Abruf, etwa im Zuhoerer)
     while args.gegenproben > 0 and len(proben) < args.gegenproben + 1 and versuche < 25 and time.time() < budget_ende:
         versuche += 1
-        a2, p2 = verbinden(adressen, benutzt, mindesthoehe=letzte_h - 50)
+        a2, p2 = naechster(letzte_h - 50)
         if p2 is None:
             break
         benutzt.add(a2)
@@ -472,6 +546,8 @@ def main():
         p2.zu()
         if p2.agent not in agents:
             agents.append(p2.agent)
+    for _, p in offen:
+        p.zu()
     abweichend = [g for g in proben if g["gleich"] < g["verglichen"]]
     if abweichend:
         log(f"WARNUNG: {len(abweichend)} gegenproben weichen ab")
