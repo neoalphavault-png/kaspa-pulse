@@ -1,25 +1,24 @@
-# Muse-Abgleich, Lauf Dienstag 22.12.2026 10:01 Berlin
+# Muse-Abgleich, Lauf Dienstag 22.12.2026 10:12 Berlin
 
 ## FÜR DAS FENSTER
 
-Status: rot
+Status: gelb
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| Di 22.12. Reel, geplant für 13:30: weiter FIX, seit dem dritten Review unverändert. Szene 3 im Storyboard trägt noch die unbelegte Aussage, die Ben aus der Caption gestrichen hat. Stoppen oder ersetzen kann nur Ben, in der Instagram-App | ja | review/2026-12-22-biggest-address-counted-again.md |
-| Di 22.12. Share-Story und Link-Story v5: PASS. Die Share-Story verweist auf das Reel | nein | review/2026-12-22-link-story.md |
-| Mi 23.12. Karussell v4, Share- und Umfrage-Story v5: PASS | nein | review/2026-12-23-where-the-kas-sits.md |
-| Fr 25.12. Kursverlauf v1: FIX, noch keine neue Fassung. Verstößt gegen die Regel „kein Preis“, eine schriftliche Ausnahme von Ben liegt im Repo nicht vor | nein | review/2026-12-25-christmas-price-history.md |
+| Di 22.12. Reel v4: PASS, geprüft am Storyboard. Der Fehler aus dem dritten Review ist behoben, die Share-Story bleibt PASS | nein | review/2026-12-22-biggest-address-counted-again.md |
+| Fr 25.12. Weihnachtspost v2: FIX, 8 Punkte, meist kleine Textstellen. Die Endwerte bis 21.12. fehlen in inbox/ und müssen wie v1 von Hand kommen, diese Routine liefert keinen Kurs | nein | review/2026-12-25-christmas-price-history.md |
+| Fr 25.12. Ausnahme von der Regel „kein Preis“: Muse hält sie als schriftlich von Ben fest, von hier nicht belegbar. Bitte bei der Freigabe mit ansehen | nein | plan/notes-for-claude.md |
 | Trial Reel Börsen: FIX aus dem zweiten Review vom 18.12. seitdem unverändert | ja | review/2026-12-18-trial-reel-exchanges.md |
 
-Für das Fenster: 5 Zeilen
+Für das Fenster: 4 Zeilen
 
 ## Lauf
 
-- Von Hand gestartet, zweiter Lauf heute. Seit dem Lauf von 09:28 kam von Muse nur results/2026-12-22.md dazu, kein neuer Entwurf und keine neue Anfrage.
-- Neue Reviews in diesem Lauf: 0 PASS, 0 FIX. Im Repo kaspapulse-instagram wurde nichts geschrieben. Die Stände oben stammen aus den Reviews von 09:28 und vom 18.12., die Zahlen wurden nicht erneut nachgerechnet.
-- Reel-Video nicht angesehen, es liegt nicht im Repo. Ob der Termin um 13:30 in Instagram noch steht, ist von hier nicht zu sehen.
-- published/scheduled-2026-12-22.md nennt für das Reel noch PASS. Das ist überholt.
-- Mo 21.12. Wochenzahlen: laut Muse von Ben gestrichen, die letzte Fassung v4 ist nicht geprüft.
+- Von Hand gestartet, dritter Lauf heute.
+- Neue Reviews in diesem Lauf: 1 PASS, 1 FIX.
+- Reel-Video nicht angesehen, es liegt nicht im Repo. Das PASS gilt nur, wenn das Video dem Storyboard Zeile für Zeile entspricht. Laut Muse ist v4 für 13:30 geplant, von hier nicht zu sehen.
+- Weihnachtspost: alle fünf Folien und beide Storys angesehen.
+- Mi 23.12. Karussell und Storys: PASS aus dem Lauf von 09:28, seitdem unverändert.
 - Beantwortete Anfragen: 0 neu. Offen: keine.
 - Ausreißerliste: nein, heute nicht fällig. Wochenreview: nein, heute nicht fällig.
