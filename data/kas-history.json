@@ -5,10 +5,10 @@
  "basis": "daily close UTC, each candle covers one full UTC day and its close is the price at the end of that day",
  "unit": "USDT per KAS",
  "note": "trading started earlier on other exchanges, this series starts at the MEXC listing",
- "made": "2026-12-17",
+ "made": "2026-12-22",
  "begin": "2022-09-27",
- "end": "2026-12-16",
- "days": 1542,
+ "end": "2026-12-21",
+ "days": 1547,
  "missing_days": 0,
  "high": {
   "date": "2024-07-31",
@@ -19,18 +19,18 @@
   "close": 0.001596
  },
  "latest": {
-  "date": "2026-12-16",
-  "close": 0.022057
+  "date": "2026-12-21",
+  "close": 0.021076
  },
  "kraken_check": {
-  "days_compared": 758,
+  "days_compared": 763,
   "from": "2024-11-19",
-  "to": "2026-12-16",
+  "to": "2026-12-21",
   "largest_pct": 3.68,
   "largest_on": "2025-01-02",
   "kraken_close": 0.1225,
   "this_close": 0.127009,
-  "mean_abs_pct": 0.183,
+  "mean_abs_pct": 0.184,
   "days_over_1pct": 24
  },
  "series": [
@@ -6201,6 +6201,26 @@
   [
    "2026-12-16",
    0.022057
+  ],
+  [
+   "2026-12-17",
+   0.022111
+  ],
+  [
+   "2026-12-18",
+   0.021984
+  ],
+  [
+   "2026-12-19",
+   0.022453
+  ],
+  [
+   "2026-12-20",
+   0.021387
+  ],
+  [
+   "2026-12-21",
+   0.021076
   ]
  ]
 }
