@@ -227,10 +227,16 @@ def _json(pfad):
 ZAHL1_HALT = ("boerse", "pool", "miner", "bruecke", "offen")
 ZAHL1_EINHEIT = 0.01                  # rang 1 laut liste gegen seinen kontostand, ein prozent
 ZAHL1_LISTE_TAGE = 2                  # so alt darf die rangliste hoechstens sein
-# der bruch vom 12.12.2026, gezaehlt aus der kaspa rest api (8 abgaenge,
-# netto 1,585,601,888 KAS, kontostand danach 0). die karte nennt ihn, solange
-# die vorausgabe noch die alte wallet zeigte.
-BRUCH = {"tag": "2026-12-12", "etikett": "entity x", "kas": 1585601888, "tx": 8}
+# der bruch vom 12.12.2026, gezaehlt aus der kaspa rest api: 7 abgaenge in
+# 0.84 sekunden leerten den ganzen bestand, 1,585,601,886.59 KAS, gerundet
+# 1,585,601,887, kontostand danach 0. die karte nennt ihn, solange die
+# vorausgabe noch die alte wallet zeigte.
+# BERICHTIGT 23.12.2026 (Ben). Bis dahin stand hier 8 abgaenge und "netto"
+# 1,585,601,888. Die achte tx war 1 KAS, das 4 sekunden nach dem leeren kam und
+# um 10:22 utc weiterging; brutto waren es 1,585,601,887.59 KAS, netto
+# 1,585,601,886.59 (ablage/2026-12-30-d1-entity-x-daten.md, abschnitt 1).
+BRUCH = {"tag": "2026-12-12", "etikett": "entity x", "kas": 1585601887, "tx": 7,
+         "spanne": "within one second"}
 
 
 def _rangliste_live():
@@ -854,9 +860,11 @@ def karte_1(ex, ex_pct, ex_eins_von):
         plain += " explorers call it entity x."
     b = ex.get("bruch")
     if b:
-        nerd = ("until %s this was the address labelled %s. that day %s KAS went out of it in %d "
-                "transactions. since then a different address is rank 1, so this number does not "
-                "continue the last edition." % (tag_kurz(b["tag"]), b["etikett"], fmt(b["kas"]), b["tx"]))
+        nerd = ("until %s this was the address labelled %s. that day its whole balance of %s KAS went "
+                "out of it in %d transactions%s. since then a different address is rank 1, so this "
+                "number does not continue the last edition."
+                % (tag_kurz(b["tag"]), b["etikett"], fmt(b["kas"]), b["tx"],
+                   (" " + b["spanne"]) if b.get("spanne") else ""))
     else:
         nerd = ("we read the list of the 10,000 largest addresses, the balance of rank 1 and the "
                 "supply on the same day. rank 1 can be a different address in the next edition.")
@@ -2247,7 +2255,8 @@ def selbsttest():
            and z_neu["umlauf"] == 27.857e9 and z_neu["etikett"] is None, z_neu)
         ok("zahl 1, rang 1 wechselt, die karte nennt den bruch vom 12.12., nur gezaehltes",
            "until 12 dec this was the address labelled entity x" in k_neu["nerd"]
-           and "1,585,601,888 KAS went out of it in 8 transactions" in k_neu["nerd"]
+           and "its whole balance of 1,585,601,887 KAS went out of it in 7 transactions within one second"
+           in k_neu["nerd"] and "1,585,601,888" not in k_neu["nerd"] and "8 transactions" not in k_neu["nerd"]
            and "a different address is rank 1" in k_neu["nerd"]
            and "does not continue the last edition" in k_neu["nerd"]
            and "entity x" not in k_neu["plain"], k_neu)
