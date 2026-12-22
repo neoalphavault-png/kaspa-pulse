@@ -45,6 +45,12 @@ AUSGENOMMEN = {"index.html", "utm-test.html"}
 KOPF = ("<!--AUTO:rahmen-kopf-->", "<!--/AUTO:rahmen-kopf-->")
 KANAELE = ("<!--AUTO:rahmen-kanaele-->", "<!--/AUTO:rahmen-kanaele-->")
 MARKE = ("<!--AUTO:rahmen-marke-->", "<!--/AUTO:rahmen-marke-->")
+# Fussnavigation "data" (Ben, 21.12.2026): die eigenen Datenseiten unter der
+# Wortmarke, auf jeder Unterseite gleich. Ein Rahmen-Block, also kein Inhalt
+# der Seite (seo_seiten.inhalt_hash), kein Seitendatum springt.
+DATEN = ("<!--AUTO:rahmen-daten-->", "<!--/AUTO:rahmen-daten-->")
+DATEN_HTML = ('<div class="daten">data · <a href="/forecasts.html">our kaspa forecasts, hits and misses</a>'
+              ' · <a href="/kaspa-blockrate-fees.html">kaspa block rate and fees</a></div>')
 CSS_LINK = '<link rel="stylesheet" href="/rahmen.css">'
 FONT_PRELOAD = ('<link rel="preload" href="/graphics/fonts/archivo-latin-900-normal.woff2" as="font" '
                 'type="font/woff2" crossorigin>')
@@ -233,6 +239,10 @@ def anwenden(s, datei, js=None):
         else:
             s = re.sub(r"(<footer[^>]*>\n?)", lambda m: m.group(1) + "    " + block(MARKE, "") + "\n", s, count=1)
     s = setzen(s, MARKE, wortmarke.WEB_FUSS)
+    if DATEN[0] not in s:
+        i = s.index(MARKE[1]) + len(MARKE[1])
+        s = s[:i] + "\n    " + block(DATEN, "") + s[i:]
+    s = setzen(s, DATEN, DATEN_HTML)
     # 4. farben
     return farben_umstellen(s)
 
@@ -326,6 +336,13 @@ def selbsttest():
     ok("kanaele vor dem fuss", n.index(KANAELE[0]) < n.index("<footer"))
     ok("marke im fuss nach der stand-zeile", n.index("<!--/AUTO:seitenstand-->") < n.index(MARKE[0]) < n.index("further reading"))
     ok("inhalt des fusses bleibt", "further reading" in n)
+    ok("fussnavigation data nach der marke, mit beiden datenseiten (Ben, 21.12.2026)",
+       n.index(MARKE[1]) < n.index(DATEN[0]) < n.index("further reading")
+       and 'href="/forecasts.html"' in n and 'href="/kaspa-blockrate-fees.html"' in n
+       and anwenden(n, "x.html").count(DATEN[0]) == 1)
+    import seo_seiten
+    ok("fussnavigation zaehlt nicht als inhalt der seite",
+       seo_seiten.inhalt_hash(n) == seo_seiten.inhalt_hash(n.replace(DATEN_HTML, "")))
     ok("farben werden variablen", ".a { color:var(--dimmer); border:1px solid color-mix(in srgb, var(--teal) 35%, transparent); }" in n)
     ok(":root der seite bleibt", ":root { --bg:#050608; --teal:#49EACB; }" in n)
     ok("discord-knopf behaelt weisse schrift", ".dc { background:#5865F2; color:#FFFFFF; }" in n)
