@@ -354,3 +354,39 @@ jobs:
             sleep $((v * 3))
           done
           exit 1
+
+      # Ohne kcc20-zaehlung.json nach #ops-log (Ben, 23.12.2026). Vom 18. bis
+      # 21.12. fiel die Zaehlung viermal aus, gesehen hat es niemand. Der
+      # Schritt steht in diesem Job, nicht in zaehlen: sichern laeuft mit
+      # if: always() auch dann, wenn zaehlen in die Zeitgrenze von 355 Minuten
+      # laeuft oder abgebrochen wird. Geprueft wird, was hier angekommen ist;
+      # fehlt die Datei oder das ganze Artefakt, geht die Meldung raus. Das
+      # Secret steht nur in diesem Schritt, die Stichzeit kommt ueber env.
+      # Ein Fehler beim Melden aendert das Ergebnis des Laufs nicht
+      # (continue-on-error, und das Skript endet immer mit 0).
+      - name: ohne zaehlung nach ops-log
+        if: always()
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
+          KP_STICHZEIT: ${{ needs.zaehlen.outputs.stichzeit }}
+          KP_ZAEHLEN: ${{ needs.zaehlen.result }}
+          KP_LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -s "$RUNNER_TEMP/aus/kcc20-zaehlung.json" ]; then
+            echo "kcc20-zaehlung.json ist da, keine meldung"
+            exit 0
+          fi
+          python3 - <<'PY3' || echo "meldung nicht gesendet, der lauf bleibt wie er ist"
+          import os, sys
+          sys.path.insert(0, "scripts")
+          import ops_melden
+          text = ("kcc20 zaehlung ohne ergebnis, stichzeit %s, job zaehlen %s. "
+                  "kcc20-zaehlung.json ist nicht angekommen. %s"
+                  % (os.environ.get("KP_STICHZEIT") or "unbekannt",
+                     os.environ.get("KP_ZAEHLEN") or "unbekannt",
+                     os.environ.get("KP_LAUF", "")))
+          print(text)
+          ops_melden.log(text, was="kcc20 ohne zaehlung")
+          PY3
+          exit 0
