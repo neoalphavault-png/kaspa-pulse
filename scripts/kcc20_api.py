@@ -28,12 +28,31 @@ import os
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 REST = "https://api.kaspa.org"
 UA = "kaspa-pulse-kcc20 (+https://kaspapulse.com)"
 BATCH = 50
 TAGS = ("0479c71c23", "04fd3ef14a")
+# AUSFALL 18. BIS 21.12.2026 (Ben, 22.12.2026). Vier Laeufe in Folge brachen in
+# holen() ab: ein Paket von /transactions/search kam viermal mit HTTPError
+# zurueck, und eine einzige Tx, die die API nicht liefern konnte, hielt die
+# ganze Zaehlung an. Jetzt wird ein gescheitertes Paket halbiert, bis die
+# einzelne Tx feststeht; nur sie faellt weg und steht in meta
+# ("api_nicht_abrufbar"). Die Zaehlung fuehrt den lebenden Output dann wie
+# bisher unter lebende_outputs_ohne_erzeugende_tx. Faellt die API ganz aus
+# (mehr als EINZELN_MAX einzelne Tx scheitern), bricht der Lauf weiter ab.
+# Die Meldung nennt jetzt den HTTP-Code, vorher stand dort nur "HTTPError".
+EINZELN_MAX = 20
+
+
+class ApiFehler(RuntimeError):
+    """Ein Abruf ist endgueltig gescheitert. code ist der HTTP-Code oder der
+    Name der Ausnahme."""
+    def __init__(self, pfad, code):
+        self.code = code
+        super().__init__("api.kaspa.org %s nicht erreichbar (%s)" % (pfad.split("?")[0], code))
 
 
 def hole(pfad, daten=None, versuche=4):
@@ -47,10 +66,16 @@ def hole(pfad, daten=None, versuche=4):
                 **({"Content-Type": "application/json"} if body else {})})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            letzter = "HTTP %s" % exc.code
+            # eine abgelehnte anfrage wird durch wiederholen nicht besser, ausser 429
+            if 400 <= exc.code < 500 and exc.code != 429:
+                break
+            time.sleep(2 * (i + 1))
         except Exception as exc:                    # noqa: BLE001
             letzter = type(exc).__name__
             time.sleep(2 * (i + 1))
-    raise RuntimeError("api.kaspa.org %s nicht erreichbar (%s)" % (pfad.split("?")[0], letzter))
+    raise ApiFehler(pfad, letzter)
 
 
 def ms(text):
@@ -81,16 +106,37 @@ def relevant(t):
     return any(o[3] for o in t["out"]) or any(any(g in s for g in TAGS) for _p, s in t["in"])
 
 
-def holen(ids, abruf):
+def holen(ids, abruf, nicht=None, pause=0.2):
+    """Holt die Tx in Paketen zu BATCH. Scheitert ein Paket, wird es halbiert,
+    bis die einzelne Tx feststeht. Sie landet in nicht (HTTP-Code je Tx) und
+    faellt weg. Mehr als EINZELN_MAX solche Tx heisst: die API ist weg, Abbruch."""
     aus = {}
+    nicht = {} if nicht is None else nicht
     ids = sorted(set(ids))
-    for i in range(0, len(ids), BATCH):
-        for t in abruf("/transactions/search?resolve_previous_outpoints=no",
-                       {"transactionIds": ids[i:i + BATCH]}) or []:
+
+    def paket(teil):
+        try:
+            antwort = abruf("/transactions/search?resolve_previous_outpoints=no",
+                            {"transactionIds": teil}) or []
+        except RuntimeError as exc:
+            if len(teil) == 1:
+                nicht[teil[0]] = str(getattr(exc, "code", None) or type(exc).__name__)
+                if len(nicht) > EINZELN_MAX:
+                    raise RuntimeError("api.kaspa.org liefert %d einzelne tx nicht (zuletzt %s), "
+                                       "das ist kein einzelfall mehr" % (len(nicht), nicht[teil[0]]))
+                return
+            mitte = len(teil) // 2
+            paket(teil[:mitte])
+            paket(teil[mitte:])
+            return
+        for t in antwort:
             n = normal(t)
             if n["id"]:
                 aus[n["id"]] = n
-        time.sleep(0.2)
+        time.sleep(pause)
+
+    for i in range(0, len(ids), BATCH):
+        paket(ids[i:i + BATCH])
     return aus
 
 
@@ -109,7 +155,8 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000):
                 txid = r["outpoint"].split(":")[0]
                 if txid not in eigen:
                     fehlt.add(txid)
-    geholt = holen(fehlt, abruf)
+    nicht = {}
+    geholt = holen(fehlt, abruf, nicht)
     meta = {"lebend_erzeugende_tx_gesucht": len(fehlt), "lebend_erzeugende_tx_gefunden": len(geholt)}
     # vorfahren ab den fruehesten bekannten kcc20-tx, solange nach seit_ms
     bekannt = dict(geholt)
@@ -128,7 +175,7 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000):
                     eltern.add(ptx)
         if not eltern:
             break
-        neu = holen(eltern, abruf)
+        neu = holen(eltern, abruf, nicht)
         gesehen |= eltern
         rand = set()
         for txid, t in neu.items():
@@ -137,7 +184,11 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000):
                 rand.add(txid)
     meta.update({"vorfahren_runden": runden, "api_tx": len(bekannt), "eigen_tx": len(eigen),
                  "eigen_ab_utc": dt.datetime.fromtimestamp(eigen_von / 1000, dt.timezone.utc).isoformat()
-                 if eigen_von else None, "budget_erreicht": len(bekannt) >= budget})
+                 if eigen_von else None, "budget_erreicht": len(bekannt) >= budget,
+                 # nur anzahl und codes, keine tx-ids im log
+                 "api_nicht_abrufbar": len(nicht),
+                 "api_nicht_abrufbar_codes": dict(sorted(
+                     {c: list(nicht.values()).count(c) for c in set(nicht.values())}.items()))})
     with open(out, "w", encoding="utf-8") as fh:
         for t in sorted(bekannt.values(), key=lambda x: (x.get("t") or 0, x["id"])):
             fh.write(json.dumps(t) + "\n")
@@ -327,6 +378,49 @@ def selbsttest():
     n = normal(kette["t3"])
     ok("normalform wie kp-stichzeit", n["in"][0] == ["t2:0", tag_sig] and n["out"][0][3] == "c0" * 32
        and n["out"][0][2] == "aa20" + "11" * 32 + "87", n)
+    # AUSFALL 18. BIS 21.12.2026: eine tx, die die api nicht liefert, haelt die
+    # zaehlung nicht mehr an. gescheitertes paket wird halbiert, nur sie faellt weg.
+    rufe2 = []
+
+    def abruf_kaputt(pfad, daten):
+        teil = daten["transactionIds"]
+        rufe2.append(len(teil))
+        if "kaputt" in teil:
+            raise ApiFehler(pfad, "HTTP 500")
+        return [kette[i] for i in teil if i in kette]
+    with tempfile.TemporaryDirectory() as d:
+        bp, tp, op = os.path.join(d, "b.csv"), os.path.join(d, "tx.jsonl"), os.path.join(d, "api.jsonl")
+        with open(bp, "w", encoding="utf-8") as fh:
+            fh.write("outpoint,sompi,block_daa_score,is_coinbase,covenant_id,klasse,adresse,spk_version,spk_hex\n")
+            fh.write("t3:0,100,1,false,%s,p2sh,,0,aa\n" % ("c0" * 32))
+            fh.write("kaputt:0,100,1,false,%s,p2sh,,0,aa\n" % ("c1" * 32))
+            for k in range(60):
+                fh.write("x%02d:0,100,1,false,%s,p2sh,,0,aa\n" % (k, "c2" * 32))
+        open(tp, "w").close()
+        try:
+            meta2 = laufen(bp, [tp], seit, op, abruf=abruf_kaputt)
+            ids2 = [json.loads(z)["id"] for z in open(op, encoding="utf-8")]
+        except RuntimeError as exc:
+            meta2, ids2 = {"abbruch": str(exc)}, []
+    ok("eine nicht lieferbare tx haelt den lauf nicht an (ausfall 18.12.2026)",
+       ids2 == ["t2", "t3"] and meta2.get("lebend_erzeugende_tx_gefunden") == 1, meta2)
+    ok("sie steht mit code in meta, ohne tx-id", meta2.get("api_nicht_abrufbar") == 1
+       and meta2.get("api_nicht_abrufbar_codes") == {"HTTP 500": 1}, meta2)
+    ok("nur das gescheiterte paket wird halbiert, die anderen bleiben ganz",
+       rufe2.count(BATCH) >= 1 and max(rufe2) <= BATCH and len(rufe2) < 25, rufe2)
+
+    def abruf_weg(pfad, daten):
+        raise ApiFehler(pfad, "HTTP 503")
+    try:
+        holen(["a%03d" % k for k in range(80)], abruf_weg, pause=0)
+        weg = False
+    except RuntimeError as exc:
+        weg = "kein einzelfall" in str(exc)
+    ok("faellt die api ganz aus, bricht der lauf weiter ab", weg)
+    try:
+        raise ApiFehler("/transactions/search?x=1", "HTTP 500")
+    except RuntimeError as exc:
+        ok("die meldung nennt den http-code", str(exc) == "api.kaspa.org /transactions/search nicht erreichbar (HTTP 500)", str(exc))
     z, l = seite_text('<html><style>x{}</style><a href="/api/tokens">97</a><p>KCC20 Tokens</p><script>fetch("/api/v1/stats")</script></html>')
     ok("seitentext ohne skript und stil, pfade", z == ["97", "KCC20 Tokens"] and l == ["/api/tokens", "/api/v1/stats"],
        (z, l))
