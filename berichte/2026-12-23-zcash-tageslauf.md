@@ -1,7 +1,7 @@
 # Zcash-Tageslauf zuverlässig machen (Auftrag Ben 22.12.2026, Frist Mi 23.12. 16:00)
 
 **Kopf:**
-- **PR:** PR an main, Branch `fix/zcash-tageslauf`. Darin geändert: Workflow-Datei `zcash-mainnet.yml`, `zcash_koepfe.py` und ein neuer Testfall. Ben merged nach Prüfung.
+- **PR:** #396 an main, Branch `fix/zcash-tageslauf`. Darin geändert: Workflow-Datei `zcash-mainnet.yml`, `zcash_koepfe.py` und ein neuer Testfall. Ben merged nach Prüfung.
 - **Ursache:**
   - 5 der 7 roten Läufe seit 1.12. brechen an derselben Stelle ab: direkt nach der Zielhöhe mit „kein peer mehr erreichbar oder zu viele peer-fehler“.
   - Das Skript schloss die Verbindungen aus der Zielhöhen-Runde und öffnete sofort neue zu denselben Peers. Von gut 45 Adressen nehmen nur 3 oder 4 überhaupt eine Verbindung an, und genau diese lehnten den zweiten Handschlag ab.
@@ -153,7 +153,7 @@ Lauf 51130578618 lief am 22.12. um 18:02 UTC per workflow_dispatch auf dem PR-Br
 
 ## PR-Nummern
 
-- PR an main, Branch `fix/zcash-tageslauf` (Nummer siehe unten)
+- #396: PR an main, Branch `fix/zcash-tageslauf`
 - #386 (Protokollversion 170210), Ursache der beiden roten Läufe vom 17.12.
 
 ## Offene Fragen an Ben
