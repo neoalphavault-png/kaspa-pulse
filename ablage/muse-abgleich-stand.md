@@ -1,21 +1,25 @@
-# Muse-Abgleich, Lauf Donnerstag 17.12.2026 07:52 Berlin
+# Muse-Abgleich, Lauf Dienstag 22.12.2026 09:28 Berlin
 
 ## FÜR DAS FENSTER
 
-Status gelb. Das Transaktions-Karussell für Freitag 18.12. steht nach dem zweiten Review weiter auf FIX und ist seitdem nicht geändert.
+Status: rot
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| Transaktions-Karussell 18.12., FIX nach zweitem Review unverändert, eine Folie zu voll | ja | kaspapulse-instagram, review/2026-12-16-transactions-carousel.md |
-| Trial Reel Börsen, FIX aus dem ersten Review offen, Entwurf nicht überarbeitet | nein | kaspapulse-instagram, review/2026-12-16-trial-reel-exchanges.md |
-| Zwei Anfragen beantwortet, Bitcoin-Maßstab geliefert ohne Bezug auf die Reward-Stufe, Nachruf-Zählung nicht lieferbar | nein | kaspapulse-instagram, inbox/2026-12-17-btc-yardstick.json, inbox/2026-12-17-btc-obituaries-source.json |
-| Reviews heute keine, kein Entwurf seit dem letzten Review geändert. Stand 4 PASS, 2 FIX offen | nein | kaspapulse-instagram, review/ |
-| Ausreißerliste ja, 6 Einträge, 15 vidIQ-Credits | nein | kaspapulse-instagram, plan/outliers/2026-12-17.md |
+| Di 22.12. Reel, geplant für 13:30: PASS zurückgenommen, jetzt FIX. Szene 3 im Video trägt noch die unbelegte Aussage, die Ben aus der Caption gestrichen hat. Fehler kam von unserer Seite. Stoppen kann nur Ben, in der Instagram-App | nein | review/2026-12-22-biggest-address-counted-again.md |
+| Di 22.12. Share-Story und Link-Story v5: PASS. Die Share-Story verweist auf das Reel | nein | review/2026-12-22-link-story.md |
+| Mi 23.12. Karussell v4, Share- und Umfrage-Story v5: PASS | nein | review/2026-12-23-where-the-kas-sits.md |
+| Fr 25.12. Kursverlauf v1: FIX. Verstößt gegen die Regel „kein Preis“, eine schriftliche Ausnahme von Ben liegt im Repo nicht vor. Dazu Fehler in Diagramm und Texten | nein | review/2026-12-25-christmas-price-history.md |
+| Trial Reel Börsen: FIX aus dem zweiten Review vom 18.12. seitdem unverändert | ja | review/2026-12-18-trial-reel-exchanges.md |
 
 Für das Fenster: 5 Zeilen
 
-## Weitere Punkte
+## Lauf
 
-- Hashrate-Reel 17.12. und Link-Story 18.12. stehen auf PASS und warten auf Bens Freigabe.
-- Wochenauswertung entfällt, heute ist nicht Montag.
-- Keine Nachricht von Muse in plan/notes-for-claude.md, die Ben braucht.
+- Von Hand gestartet. Geschrieben: 4 Reviews (2 PASS, 2 FIX) und eine Korrektur, inbox/2026-12-22-correction-biggest-address-claim.json. Die Zahlen darin bleiben, nur die Aussage ist zurückgezogen.
+- „Bei Ben“ folgt der festen Regel. Beim Reel und beim Kursverlauf steht deshalb nein, obwohl nur Ben sie lösen kann.
+- Reel-Video nicht angesehen, es liegt nicht im Repo. Geprüft ist das Storyboard. Bilder der übrigen Entwürfe angesehen.
+- Kursverlauf: Die MEXC-Reihe liegt nicht in unseren Dateien. Nur die Punkte ab 19.11.2024 sind gegen Kraken geprüft.
+- Mo 21.12. Wochenzahlen: von Ben gestrichen, nicht geprüft.
+- Beantwortete Anfragen: 0 neu. Offen: keine.
+- Ausreißerliste: nein, heute nicht fällig. Wochenreview: nein, heute nicht fällig.
