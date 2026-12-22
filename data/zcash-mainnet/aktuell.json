@@ -1,14 +1,20 @@
 {
   "netz": "zcash mainnet",
   "quelle": "eigene header ueber p2p",
-  "abruf_utc": "2026-12-21T13:16:25Z",
+  "abruf_utc": "2026-12-22T17:59:30Z",
   "peer_software": [
-    "/Zakura:1.10.0/",
-    "/Zebra:8.0.0/"
+    "/Zakura:1.10.0-modified/",
+    "/Zakura:1.10.2/",
+    "/Zebra:8.0.1/"
   ],
   "gegenproben": [
     {
-      "agent": "/Zebra:8.0.0/",
+      "agent": "/Zakura:1.10.2/",
+      "verglichen": 500,
+      "gleich": 500
+    },
+    {
+      "agent": "/Zebra:8.0.1/",
       "verglichen": 500,
       "gleich": 500
     }
@@ -23,10 +29,10 @@
   "nu7_hoehe": 3543405,
   "bereich": {
     "von_hoehe": 3489717,
-    "bis_hoehe": 3700231,
+    "bis_hoehe": 3704387,
     "von_utc": "2026-09-20 06:59:07",
-    "bis_utc": "2026-12-21 13:16:09",
-    "bloecke": 210515
+    "bis_utc": "2026-12-22 17:58:54",
+    "bloecke": 214671
   },
   "vor_nu7": {
     "abstaende": 53687,
@@ -109,9 +115,9 @@
   },
   "vorhersage": null,
   "nach_nu7": {
-    "abstaende": 156826,
+    "abstaende": 160982,
     "gezaehlt": {
-      "mittel_s": 25.04,
+      "mittel_s": 25.03,
       "median_s": 17.0,
       "p90_s": 57.0,
       "p99_s": 114.0,
@@ -134,12 +140,12 @@
     },
     "bereich": {
       "von_hoehe": 3543406,
-      "bis_hoehe": 3700231
+      "bis_hoehe": 3704387
     },
     "erster_nu7_block_utc": "2026-11-06 02:34:02"
   },
   "einpendeln": {
-    "bloecke_nach_nu7": 156826,
+    "bloecke_nach_nu7": 160982,
     "fenster": 100,
     "toleranz_prozent": 20,
     "halten_bloecke": 1000,
@@ -154,7 +160,7 @@
       "block_nu7_plus_1000": 0.321,
       "block_nu7_plus_5000": 0.326
     },
-    "schwierigkeit_spitze_relativ": 0.387,
+    "schwierigkeit_spitze_relativ": 0.429,
     "berechnet_bei_gleicher_hashrate": 0.333
   }
 }

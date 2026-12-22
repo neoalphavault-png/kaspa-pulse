@@ -1,5 +1,5 @@
-Quelle: eigene Header ueber P2P, Abruf 2026-12-21T13:16:25Z UTC. Peer-Software: /Zakura:1.10.0/, /Zebra:8.0.0/. Gegenproben: /Zebra:8.0.0/ 500/500.
-Bereich 3,489,717 bis 3,700,231 (2026-09-20 06:59:07 bis 2026-12-21 13:16:09 UTC).
+Quelle: eigene Header ueber P2P, Abruf 2026-12-22T17:59:30Z UTC. Peer-Software: /Zakura:1.10.0-modified/, /Zakura:1.10.2/, /Zebra:8.0.1/. Gegenproben: /Zakura:1.10.2/ 500/500, /Zebra:8.0.1/ 500/500.
+Bereich 3,489,717 bis 3,704,387 (2026-09-20 06:59:07 bis 2026-12-22 17:58:54 UTC).
 
 ### Vor NU7, gegen 75 s (53,687 Abstaende, Bloecke 3,489,718 bis 3,543,404)
 
@@ -25,11 +25,11 @@ Bereich 3,489,717 bis 3,700,231 (2026-09-20 06:59:07 bis 2026-12-21 13:16:09 UTC
 | 2026-W44 | 8,028 | 75.33 s | 53.0 s |
 | 2026-W45 | 4,711 | 75.32 s | 51 s |
 
-### Ab NU7, gegen 25 s (156,826 Abstaende, Bloecke 3,543,406 bis 3,700,231)
+### Ab NU7, gegen 25 s (160,982 Abstaende, Bloecke 3,543,406 bis 3,704,387)
 
 | Kennzahl | gezaehlt | berechnet |
 |---|---:|---:|
-| Mittel | 25.04 s | 25 s |
+| Mittel | 25.03 s | 25 s |
 | Median | 17.0 s | 17.3 s |
 | p90 | 57.0 s | 57.6 s |
 | p99 | 114.0 s | 115.1 s |
@@ -42,7 +42,7 @@ Bereich 3,489,717 bis 3,700,231 (2026-09-20 06:59:07 bis 2026-12-21 13:16:09 UTC
 
 ```
 {
-  "bloecke_nach_nu7": 156826,
+  "bloecke_nach_nu7": 160982,
   "fenster": 100,
   "toleranz_prozent": 20,
   "halten_bloecke": 1000,
@@ -57,7 +57,7 @@ Bereich 3,489,717 bis 3,700,231 (2026-09-20 06:59:07 bis 2026-12-21 13:16:09 UTC
     "block_nu7_plus_1000": 0.321,
     "block_nu7_plus_5000": 0.326
   },
-  "schwierigkeit_spitze_relativ": 0.387,
+  "schwierigkeit_spitze_relativ": 0.429,
   "berechnet_bei_gleicher_hashrate": 0.333
 }
 ```
