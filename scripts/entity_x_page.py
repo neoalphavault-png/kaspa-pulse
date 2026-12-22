@@ -187,8 +187,9 @@ def pruefe_datei(cb):
     for o in out:
         if not re.fullmatch(r"[0-9a-f]{64}", o.get("tx") or ""):
             fehler.append("transaktion ohne gueltige nummer am %s" % o.get("day"))
-    if cb["reliable"] and not all(cb.get(f) for f in (
-            "avg_cost_usd", "usd_invested", "price_now", "balance_kas")):
+    # ein bestand von 0 KAS ist ein wert, kein fehlen (seit 12.12.2026)
+    if cb["reliable"] and not (all(cb.get(f) for f in ("avg_cost_usd", "usd_invested", "price_now"))
+                               and cb.get("balance_kas") is not None):
         fehler.append("reliable, aber preis, bestand oder einsatz fehlt")
     return fehler
 
@@ -205,13 +206,18 @@ def werte(cb):
                       + dstr(cb["first_deposit"]) + " and " + dstr(cb["last_deposit"]))
         t["cbInv"] = usd(cb["usd_invested"])
         # paint(null, null): kurs und bestand vom letzten botlauf
-        val = cb["balance_kas"] * cb["price_now"]
-        pnl = val - cb["usd_invested"]
-        t["cbVal"] = usd(val)
-        pct = pnl / cb["usd_invested"] * 100
-        t["cbPnl"] = (usd(pnl) + " (" + ("−" if pct < 0 else "+")
-                      + fixed(abs(pct), 0) + "%)")
-        klasse = "k " + ("red" if pnl < 0 else "teal")
+        if cb["balance_kas"] == 0:
+            # wie im seitenskript: leerer bestand, kein wert, kein verlust
+            t["cbVal"] = t["cbPnl"] = "—"
+            klasse = "k"
+        else:
+            val = cb["balance_kas"] * cb["price_now"]
+            pnl = val - cb["usd_invested"]
+            t["cbVal"] = usd(val)
+            pct = pnl / cb["usd_invested"] * 100
+            t["cbPnl"] = (usd(pnl) + " (" + ("−" if pct < 0 else "+")
+                          + fixed(abs(pct), 0) + "%)")
+            klasse = "k " + ("red" if pnl < 0 else "teal")
     else:
         for i in ("cbAvg", "factCost", "cbSub", "cbInv", "cbVal", "cbPnl"):
             t[i] = "—"
@@ -593,6 +599,14 @@ def run_selftest():
     check("gleichstand usd", usd(136250000.0), "$136.3M")
     check("gleichstand staub", num(2.5), "3")
     check("python rundet dort anders", round(2000014.5), 2000014)
+    # 12.12.2026: entity x steht auf 0 KAS. die datei ist gueltig, wert und
+    # verlust bleiben leer wie im seitenskript, kein -100%
+    leer = dict(_cb_stub(), balance_kas=0.0)
+    check("bestand 0 besteht die dateipruefung", pruefe_datei(leer), [])
+    tl, _, kl, aus = werte(leer)
+    check("bestand 0, kein wert und kein verlust", (tl["cbVal"], tl["cbPnl"], kl, aus), ("—", "—", "k", False))
+    check("bestand fehlt ganz ist weiter ein fehler",
+          bool(pruefe_datei(dict(_cb_stub(), balance_kas=None))), True)
     rp, rf = rundungsprobe(_cb_stub())
     check("rundungsprobe besteht die dateipruefung", pruefe_datei(rp), [])
     check("rundungsprobe: jeder fall ist ein echter gleichstand",

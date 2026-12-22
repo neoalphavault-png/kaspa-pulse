@@ -1,34 +1,18 @@
-# Stand der taeglichen Automatik-Pruefung
+# Automatik-Prüfung, Stand 22.12.2026 09:50 Berlin
 
-Zeitpunkt: 12.11.2026, 09:41 bis 09:55 Uhr Berlin-Zeit (08:41 bis 08:55 utc).
-Donnerstag, also kein Uhrwerk-Bericht.
+## FÜR DAS FENSTER
+Status: gelb
+Sofort gemeldet: nein
+Multibagger-Daten auf Kursdatum 18.12., letzter Handelstag 21.12.: heutiger Scan (Zeitplan 05:10 utc) um 09:40 Berlin noch nicht gestartet, die geplanten Läufe starten seit Tagen erst 10:38 bis 12:52 utc. Nachmittags prüfen, ob der Scan mit Kursdatum 21.12. durchkam. Bei Ben: nein
+Für das Fenster: 1 Zeile
 
-## Meldung an Ben
+## Meldung (wörtlich)
 
-1. NOD: heute lag bis 08:41 utc kein Lauf vor, deshalb von der Pruefung genau
-   einmal gestartet (workflow_dispatch auf main) -- Lauf 323, Run-ID
-   43185046264, gruen durchgelaufen 08:41:40 bis 08:42:30 utc.
-2. X-Post: nein. `post to x` bleibt `skipped`, der Schalter X_GOKU_AN steht
-   weiter auf Bens Pause vom 07.11.; letzter Eintrag in data/x-post-log.json
-   ist nod-2026-11-08. Kein Fehler, kein Post von Hand.
-3. Datenstaende: ok. data/kas-candles.json 2026-11-12 07:38 utc (heute),
-   multibagger-pick.json date 2026-11-11 (Pick MRNA), multibagger-state.json
-   last_run 2026-11-11 -- planmaessig der Vortagslauf.
-4. Wachstumslog: eingetragen Short yy6M1vPoHPk (09.11. 17:45 utc, 69 Aufrufe
-   oeffentlich / 52 in Analytics, 23 s Wiedergabedauer, 2 Likes, 0 Kommentare,
-   0 neue Abos); offen bleiben Impressionen und Klickrate. Noch nicht faellig:
-   2FmcA5-WBJU (48-h-Marke erst heute 11:00 utc), 7BkVbLxaIGc (ab 13.11.),
-   Erklaerer fuer 12.11. noch nicht veroeffentlicht. Diff: 98 Einfuegungen,
-   0 Loeschungen, nur wachstum-log.md.
-5. Reels: 0 eingetragen, kein Reel im Fenster 48 bis 72 Stunden. Seit dem
-   08.11. ist kein neues Reel erschienen. Keine Zwei-Satz-Notiz faellig, die
-   Ein-Reel-Ansicht bleibt unverbraucht. Instagram-Follower 145 (11.11.: 144).
-6. Haengender Lauf neben dem bekannten Lauf 166: `monero stressnet dauer`
-   Lauf 1, Run-ID 42374283536, seit 07.11. 12:51 utc auf queued, Branch
-   messung/monero-stressnet. Nicht angefasst.
-7. Push: claude/wachstumslog-2026-11-12, Commit a840dbd813ddf3bbdf73508442ca74cd9709d19c.
-8. Ablage: claude/ablage-automatik-pruefung, Head = dieser Commit.
+NOD: grün, Lauf 490 (Run-ID 51007901561), 08:12 utc, von der Prüfung nicht gestartet.
+X-Post: nein, nach Vorgabe pausiert (`post to x` skipped per Schalter), letzter Eintrag nod-2026-11-08.
+Datenstände: abweichend. kas-candles ok (2026-12-22 06:58 utc); Multibagger Kursdatum 18.12. statt 21.12., heutiger Scan noch nicht gestartet (geplante Läufe kommen verspätet, zuletzt 12:51 utc).
+Wachstumslog: eingetragen Weekly DqkTl8Wov8s (21.12., 93 Aufrufe, 5 Likes, 1 Kommentar; Wiedergabedauer, Impressionen, Klickrate, Abos offen), kein Short am 20.12. fällig. Diff: 31 Einfügungen, 0 Löschungen (pulse-studio, claude/wachstumslog-2026-12-22, Commit 1b9e8e4).
+Reels: 0 eingetragen (im Fenster 19./20.12. kein Reel veröffentlicht, nur Karussell DhBITpTjw4B), keine Skip-Rate über 80 % im Fenster.
+Hängende Läufe: keine neuen (nur die bekannten queued-Läufe in kaspa-pulse und pulse-studio).
 
-## Unsicherheiten
-
-Keine.
+Ablage: claude/ablage-automatik-pruefung, Head = der Commit, der diese Datei enthält (Hash steht in der Schlussmeldung des Laufs)

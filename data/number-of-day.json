@@ -1,27 +1,27 @@
 {
-  "issue": "NOV 12 2026",
+  "issue": "DEC 22 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "328 PH",
-  "value_label": "petahash per second securing the network on 12 nov",
-  "headline": "hashrate is *down 14%*\nagainst 3 weeks ago.",
+  "value": "735",
+  "value_label": "covenant transactions on kaspa layer 1 on 20 dec",
+  "headline": "*735 covenant transactions*\nin one day.",
   "panes": [
     {
       "kind": "compare",
-      "title": "NETWORK HASHRATE",
-      "sub": "same measurement, two dates",
+      "title": "COVENANT TRANSACTIONS PER DAY",
+      "sub": "source kaspalytics, full utc days",
       "rows": [
         {
-          "label": "12 nov",
+          "label": "20 dec",
           "sub": "",
-          "value": "328 PH",
-          "pct": 85.59796638085312,
-          "tone": "red"
+          "value": "735",
+          "pct": 100.0,
+          "tone": "teal"
         },
         {
-          "label": "3 weeks ago",
+          "label": "13 dec",
           "sub": "",
-          "value": "383 PH",
-          "pct": 100.0,
+          "value": "584",
+          "pct": 79.45578231292517,
           "tone": "grey"
         }
       ]
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "the difference is *55 PH*.",
-        "*read* from api.kaspa.org, both days."
+        "transactions that use a covenant output.",
+        "*read* from kaspalytics, both days."
       ]
     }
   ],
-  "sources": "api.kaspa.org",
+  "sources": "kaspalytics.com",
   "site": "kaspapulse.com",
   "post": {
-    "x": "hashrate on kaspa is down 14% against 3 weeks ago. 328 PH on 12 nov, 383 PH then, both read from the kaspa rest api 24 days apart.",
-    "reply": "the weekly readings behind that are on kaspapulse.com. the anchor is the weekly reading we archived, not a chart high."
+    "x": "735 covenant transactions on kaspa layer 1 on 20 dec, against 584 on 13 dec, source kaspalytics. covenants are the layer 1 rules that let an output say how it may be spent.",
+    "reply": "the daily covenant count is on kaspapulse.com."
   }
 }

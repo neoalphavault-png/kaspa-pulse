@@ -1,85 +1,35 @@
-# Stand: KASPA WEEKLY vorbereiten (Routine 3)
+Lauf: So 20.12.2026 08:22 Berlin time (KASPA WEEKLY Folge 17, Mo 21.12.2026)
+Frage der Woche: Wer hat die Millionen KAS bekommen, die in dieser Woche als Gebühren gezahlt wurden, und ändert das, was ein Miner verdient?
+Suchbegriff: kaspa crypto (8 854 Suchen im Monat, source vidiq, 20.12.2026)
+Ausreißer: „Over 37 Million Dollars in Kaspa Was Taken By AI" (6 400 Aufrufe, 3x) · „🔥 Biggest Kaspa Wallet Is Empty - KAS Crypto Analysis" (4 500 Aufrufe, 2,6x) · „2 Million Kaspa Paid As A Fee, Kaspa To Support Post Quantum Proof Addresses In January & More!" (2 700 Aufrufe, 2x)
+vidIQ-Guthaben: 692 (vorher 707)
 
-**So 08.11.2026, 08:35 Berlin time.** Lauf für die Montagsfolge am
-09.11.2026 und den Montags-Short desselben Tages.
+## FÜR DAS FENSTER
 
-Diese Datei ist die Ablage des Kopfteils der Meldung an Ben. Sie enthält
-keine Skripte, keine Titel und keine Uploadfelder — das Repo ist öffentlich.
+Status: gelb
+1. Die Heldenzahl ist eine Kaspalytics-Reihe (Gebühren der letzten 30 Tage aus dem Tageslog der Tagesgrafik), keine eigene Zählung; die eigene Monatszählung der Gebühren gibt es im Repo nicht. Bitte vor der Aufnahme die Größenordnung im Explorer ansehen, aus der Sitzung war keine Schnittstelle erreichbar.
+2. Einsprechen: sechs Blöcke der Folge (591 Wörter, gerechnet 3:20) und der Montags-Short (80 Wörter).
+3. Mergen: pulse-studio, Branch review/weekly-2026-12-21, bis Sonntagabend.
+4. Tageswerte der Gebühren sind Untergrenzen aus dem Zuwachs der 30-Tage-Summe; alle Texte sagen "at least". Wer gezahlt hat und warum, steht in keiner Reihe und in keinem Text.
+5. Montags-Short: der Bau ist neu und muss in der Bau-Sitzung angelegt werden; kp/shorts/2026-w52/bauen.py nicht noch einmal starten, es kennt den Montag nicht.
+6. Abspann-Ziel gewechselt auf den Erklärer vom 10.09.2026; Telegram und Discord tragen den Platzhalter für den Link der Folge.
+Für das Fenster: 6 Zeilen
 
----
+## Kopfteil
 
-## Zahl der Woche
-
-Kaspa hat die Woche zum 07.11.2026 bei 0,02967 $ geschlossen, 8,90 % tiefer,
-und steht 15,54 % unter der 50-Wochen-Linie — der weiteste Abstand unter
-dieser Linie seit der Woche zum 05.09.2026, gezählt in den 53 Wochen, die
-unsere Reihe diese Linie führt, und die zweite Woche in Folge unter beiden
-Linien.
-
-## Prüfzeilen
-
-- **Short-Skript enthalten: ja, Manifest-Eintrag: ja.**
-- **Rekorde geprüft: alle mit Zeitraum.** Vier Rekord-Aussagen, jede mit
-  ihrem Fenster im selben Satz: „widest gap … in nine weeks", „the fewest
-  sats in nine weeks", „the third strongest of the ten full weeks in our own
-  log", „five of them closed above it … fifty three weeks". Ausdrücklich
-  **kein** Allzeitwert: der Abstand ist der 45.-weiteste von 53 Wochen.
-- **Quellen geprüft: ok.** Zwei fremde Zahlen im Gesprochenen, beide mit
-  „source kaspalytics" im selben Satz. Nichts ergänzt, nichts nachgetragen.
-- **Keine Wenn-dann-Sätze zum Kurs: geprüft.** `preis_wache.verstoesse()`
-  und `weekly_numbers.kurs_wenn_dann()` über Skript, Beschreibung, Pin,
-  X-Teaser, Telegram, Discord, Short und Befund: leer. Erste Folge, die den
-  Schwellensatz durch die beiden Linienwerte als Daten ersetzt.
-- **Telegram 440 Zeichen, Discord 444 Zeichen, Verhältnisse geprüft, keine
-  Echtzeit-Wörter.**
-- **Gegenprobe bestanden:** dieselbe Rechnung reproduziert die vierzehn
-  Endzahlen der Vorwoche exakt.
-- **Maschinelle Prüfung des Sprechskripts:** 690 Wörter, längster Satz 14
-  Wörter, 0 Ziffern, 0 verbotene Wörter; elf Befunde der Wache, alle von
-  Hand geprüft und im Paket einzeln begründet (Einheiten, Liniendefinition,
-  Rückbezug, feste Wendung, Linienwert-Sätze, ein Fehlalarm).
-- **Test dieser Woche: keiner von Ben freigegeben.** Der Uhrwerk-Bericht vom
-  02.11. schlägt zwei vor, eine Freigabe steht in keiner Datei. Es gilt nur
-  Test & Compare.
-
-## Zahlen auf offen
-
-| Zeile | Letzte echte Messung | Alter am Montag |
-| --- | --- | --- |
-| Gebührenanteil in Dollar (`fees_day`) | Mo 17.08.2026 | 84 Tage |
-| Kaspalytics-Wochenzeile (tps, Halter, aktive Adressen, Börsen, ruhender Anteil) | Mo 02.11.2026 | 7 Tage |
-| vidIQ-Score der drei Cover | nicht gemessen, das Werkzeug braucht eine abrufbare Adresse | — |
-
-Alles Übrige ist gerechnet. Die drei Titel **sind** gescort, vidIQ war in
-dieser Sitzung angemeldet.
-
-## Datenausfall
-
-| Reihe | Letzter gültiger Wert |
-| --- | --- |
-| `fees_day` / `fees_7d` | Wochenzeile Mo 17.08.2026 |
-| Entity-X-Transaktionsliste mit Absender-Label | keine Liste für 01.–07.11.2026 |
-| `igra_tx` / `kasplex_tx` | dauerhaft `null` |
-
-Keine dieser Reihen trägt eine gesprochene Zahl. Die beiden fremden
-Datendienste sind aus dieser Sitzung durch die Netzrichtlinie nicht
-erreichbar; die Kaspalytics-Zeile ist deshalb die vom 02.11.2026.
-
-## Branch und Head
-
-- **Lieferung:** `review/weekly-2026-11-09` in `pulse-studio`, Head
-  `f8583bf`, ein Commit, nichts unter `.github/workflows/`.
-- **Diese Ablage:** `claude/ablage-weekly-vorbereiten` in `kaspa-pulse`.
-
-## Was Ben tun muss
-
-1. Die Lieferung bis Sonntagabend mergen, sonst rechnet die Montagsroutine
-   selbst.
-2. Die sechs m4a der Folge in die Rendersitzung geben, die eine m4a des
-   Shorts in die Shorts-Builder-Sitzung.
-3. Entscheiden, ob die Wochenseiten-Adresse in Telegram und Discord
-   UTM-Parameter tragen soll — die Form steht in der Lieferung, sie braucht
-   vorher einen Eintrag in `docs/kanal-links.md`.
-4. Zur Kenntnis: die vier Donnerstags-Titel der Woche 46 sind am 08.11.
-   nachgemessen worden, drei liegen unter 85. Geändert wurde keiner, das ist
-   die Lieferung eines anderen Laufs.
+Zahl der Woche: In den 30 Tagen vom 20.11. bis 19.12.2026 wurden 8 143 695,58 KAS an Gebühren gezahlt, source kaspalytics; für die 30 Tage vom 13.11. bis 12.12.2026 waren es 96 123,43 KAS, das 84,72-Fache.
+Abwechslung geprüft: Frage und Heldenzahl neu gegenüber 23.11., 30.11., 07.12. und 14.12.2026.
+Short-Skript enthalten: ja, Manifest-Eintrag: ja
+Zahlen auf offen: Kaspalytics-Wochenzeile (Transaktionen je Sekunde, aktive Adressen, ruhender Anteil, Börsenbestände; letzte Messung Mo 14.12.2026) · Gebühren in Dollar (17.08.2026) · eigene Monatszählung der Gebühren (gibt es nicht) · Gebühr je einzelnem Tag (nur als Untergrenze). Der Wochenschluss vom Sa 19.12.2026 liegt vor.
+Datenausfall: fees_day seit 17.08.2026 (126 Tage) · igra_tx und kasplex_tx dauerhaft leer · Herkunft der Einzahlungen der größten bekannten Wallet, Lauf 21.09.2026 (91 Tage) · kohorte.json, Messpunkt 04.10.2026 · Reward-Prognose für den Schritt im Januar fehlt (letzter Lauf 05.12.2026)
+Rekorde geprüft: alle mit Zeitraum
+Quellen geprüft: ok, je Quelle einmal gesprochen (kaspalytics Block 2, kraken Block 5, kaspa rest api Block 6)
+Keine Wenn-dann-Sätze zum Kurs, kein Reward-Termin mit Uhrzeit: geprüft
+Stilregeln 1 bis 7: geprüft
+Telegram 443 Zeichen, Discord 447 Zeichen, Verhältnisse geprüft, keine Echtzeit-Wörter
+Gegenprobe: zwölf von zwölf Endzahlen der Woche zum 05.12.2026 und sechs von sechs der Woche zum 12.12.2026 exakt reproduziert
+Wochenschluss: 0,02242 $ am Sa 19.12.2026, source kraken, 30,41 % unter der 50-Wochen-Linie, 24,72 % unter der 21-Wochen-Linie
+Antwort auf die Vorwochenfrage: Hashrate tiefer, Wochenmittel 225,44 PH/s gegen 236,72 PH/s, −4,76 %, source kaspa rest api
+Hashrate-Lesungen nachgetragen: 6 dazu, 126 insgesamt, keine Lücke gemeldet
+Wachen: preis_wache 0 Verstöße, stufe_schaetzung 0 Verstöße, uploadpaket_wache 2 Befunde (beide der Platzhalter für den Link der Folge), Secret-Scan sauber
+Branch: pulse-studio review/weekly-2026-12-21, Head fe736ac

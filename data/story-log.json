@@ -200,6 +200,503 @@
     "datum": "11 nov 2026 · source kaspa rest api"
    },
    "quelle_vorlage": "zahl des tages 2026-11-11, kein erklaerer gefunden"
+  },
+  {
+   "datum": "2026-11-13",
+   "tag": "fr",
+   "art": "wahr",
+   "frage": "true or false?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "most KAS sent to entity x came from fresh wallets",
+    "zahl": "FALSE",
+    "einheit": "",
+    "satz": "9% of all KAS sent to entity x came from fresh wallets",
+    "datum": "as of 21 sep 2026 · counted by kaspa pulse"
+   },
+   "quelle_vorlage": "entity x, eigene zaehlung",
+   "optionen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "datum": "2026-11-16",
+   "tag": "mo",
+   "art": "quiz",
+   "frage": "what share of all KAS has not moved in a year?",
+   "richtig": 2,
+   "aufloesung": {
+    "frage": "what share of all KAS has not moved in a year?",
+    "zahl": "52%",
+    "einheit": "",
+    "satz": "52.2% of all KAS has not moved in a year",
+    "datum": "week to 31 oct 2026 · source kaspalytics"
+   },
+   "quelle_vorlage": "weekly 2026-11-02",
+   "antworten": [
+    "21%",
+    "35%",
+    "52%",
+    "74%"
+   ]
+  },
+  {
+   "datum": "2026-11-17",
+   "tag": "di",
+   "art": "slider",
+   "frage": "how many KAS are mined during one movie of 2 hours?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "how many KAS are mined during one movie of 2 hours?",
+    "zahl": "148k",
+    "einheit": "KAS",
+    "satz": "1,779,989 KAS a day, so 148,332 KAS in one movie of 2 hours",
+    "datum": "as of 2 nov 2026 · source kaspa emission schedule"
+   },
+   "quelle_vorlage": "emission 2026-11-02",
+   "antwort": "148k KAS",
+   "emoji": "🍿"
+  },
+  {
+   "datum": "2026-11-18",
+   "tag": "mi",
+   "art": "poll",
+   "frage": "more KAS asleep or awake this week?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "more KAS asleep or awake this week?",
+    "zahl": "52.5%",
+    "einheit": "",
+    "satz": "more woke up, of all KAS has not moved in a year, 52.80% the week before",
+    "datum": "week to 14 nov 2026 · source kaspalytics"
+   },
+   "quelle_vorlage": "weekly 2026-11-16",
+   "optionen": [
+    "more fell asleep",
+    "more woke up"
+   ]
+  },
+  {
+   "datum": "2026-11-19",
+   "tag": "do",
+   "art": "zitat",
+   "frage": "what should we count next?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "yesterday's number",
+    "zahl": "307 PH",
+    "einheit": "",
+    "satz": "petahash per second securing the network on 18 nov",
+    "datum": "18 nov 2026 · source kaspa rest api"
+   },
+   "quelle_vorlage": "zahl des tages 2026-11-18, kein erklaerer gefunden"
+  },
+  {
+   "datum": "2026-11-20",
+   "tag": "fr",
+   "art": "wahr",
+   "frage": "true or false?",
+   "richtig": 0,
+   "aufloesung": {
+    "frage": "one address holds more than 1 billion KAS",
+    "zahl": "TRUE",
+    "einheit": "",
+    "satz": "1.56B KAS sit at the entity x address",
+    "datum": "as of 19 nov 2026 · source kaspa rest api, address tracked by kaspa pulse"
+   },
+   "quelle_vorlage": "entity x, eigene zaehlung",
+   "optionen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "datum": "2026-11-23",
+   "tag": "mo",
+   "art": "quiz",
+   "frage": "how much did kaspa hashrate move this week?",
+   "richtig": 0,
+   "aufloesung": {
+    "frage": "how much did kaspa hashrate move this week?",
+    "zahl": "-3.3%",
+    "einheit": "",
+    "satz": "hashrate 343 PH/s in the week to 14 nov, -3.3% against 7 nov",
+    "datum": "week to 14 nov 2026 · source kaspa rest api"
+   },
+   "quelle_vorlage": "weekly 2026-11-16",
+   "antworten": [
+    "-3.3%",
+    "-7.4%",
+    "+2.1%",
+    "+3.3%"
+   ]
+  },
+  {
+   "datum": "2026-11-24",
+   "tag": "di",
+   "art": "slider",
+   "frage": "how many KAS are mined during one 25 minute lunch break?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "how many KAS are mined during one 25 minute lunch break?",
+    "zahl": "29k",
+    "einheit": "KAS",
+    "satz": "1,680,086 KAS a day, so 29,168 KAS in one 25 minute lunch break",
+    "datum": "as of 16 nov 2026 · source kaspa emission schedule"
+   },
+   "quelle_vorlage": "emission 2026-11-16",
+   "antwort": "29k KAS",
+   "emoji": "🥪"
+  },
+  {
+   "datum": "2026-11-25",
+   "tag": "mi",
+   "art": "poll",
+   "frage": "kaspa hashrate this week, up or down?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "kaspa hashrate this week, up or down?",
+    "zahl": "-3.3%",
+    "einheit": "",
+    "satz": "down, 343 PH/s against 355 PH/s in the week to 7 nov",
+    "datum": "week to 14 nov 2026 · source kaspa rest api"
+   },
+   "quelle_vorlage": "weekly 2026-11-16",
+   "optionen": [
+    "up",
+    "down"
+   ]
+  },
+  {
+   "datum": "2026-11-27",
+   "tag": "fr",
+   "art": "wahr",
+   "frage": "true or false?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "entity x got KAS straight from mining",
+    "zahl": "FALSE",
+    "einheit": "",
+    "satz": "0 of 313 inflows came straight from mining",
+    "datum": "as of 21 sep 2026 · counted by kaspa pulse"
+   },
+   "quelle_vorlage": "entity x, eigene zaehlung",
+   "optionen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "datum": "2026-11-30",
+   "tag": "mo",
+   "art": "quiz",
+   "frage": "how many more kaspa addresses hold 100 KAS or more?",
+   "richtig": 3,
+   "aufloesung": {
+    "frage": "how many more kaspa addresses hold 100 KAS or more?",
+    "zahl": "-1,491",
+    "einheit": "",
+    "satz": "294,946 addresses with at least 100 KAS, -1,491 in a week",
+    "datum": "week to 14 nov 2026 · source kaspalytics address counts"
+   },
+   "quelle_vorlage": "weekly 2026-11-16",
+   "antworten": [
+    "+1,109",
+    "-3,441",
+    "+3,709",
+    "-1491"
+   ]
+  },
+  {
+   "datum": "2026-12-01",
+   "tag": "di",
+   "art": "slider",
+   "frage": "how many KAS are mined during the 4 minutes your coffee brews?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "how many KAS are mined during the 4 minutes your coffee brews?",
+    "zahl": "4,667",
+    "einheit": "KAS",
+    "satz": "1,680,086 KAS a day, so 4,667 KAS in the 4 minutes your coffee brews",
+    "datum": "as of 16 nov 2026 · source kaspa emission schedule"
+   },
+   "quelle_vorlage": "emission 2026-11-16",
+   "antwort": "4,667 KAS",
+   "emoji": "☕"
+  },
+  {
+   "datum": "2026-12-02",
+   "tag": "mi",
+   "art": "poll",
+   "frage": "more KAS asleep or awake this week?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "more KAS asleep or awake this week?",
+    "zahl": "52.5%",
+    "einheit": "",
+    "satz": "more woke up, of all KAS has not moved in a year, 52.80% the week before",
+    "datum": "week to 14 nov 2026 · source kaspalytics"
+   },
+   "quelle_vorlage": "weekly 2026-11-16",
+   "optionen": [
+    "more fell asleep",
+    "more woke up"
+   ]
+  },
+  {
+   "datum": "2026-12-03",
+   "tag": "do",
+   "art": "zitat",
+   "frage": "what should we count next?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "yesterday's number",
+    "zahl": "5.66%",
+    "einheit": "",
+    "satz": "of every kaspa in circulation sits in one address",
+    "datum": "2 dec 2026 · source kaspa rest api"
+   },
+   "quelle_vorlage": "zahl des tages 2026-12-02, kein erklaerer gefunden"
+  },
+  {
+   "datum": "2026-12-04",
+   "tag": "fr",
+   "art": "wahr",
+   "frage": "true or false?",
+   "richtig": 0,
+   "aufloesung": {
+    "frage": "most KAS sent to entity x came from exchange wallets",
+    "zahl": "TRUE",
+    "einheit": "",
+    "satz": "88% of all KAS sent to entity x came from exchange wallets",
+    "datum": "as of 21 sep 2026 · counted by kaspa pulse"
+   },
+   "quelle_vorlage": "entity x, eigene zaehlung",
+   "optionen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "datum": "2026-12-07",
+   "tag": "mo",
+   "art": "quiz",
+   "frage": "what share of all KAS has not moved in a year?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "what share of all KAS has not moved in a year?",
+    "zahl": "53%",
+    "einheit": "",
+    "satz": "53.1% of all KAS has not moved in a year",
+    "datum": "week to 28 nov 2026 · source kaspalytics"
+   },
+   "quelle_vorlage": "weekly 2026-11-30",
+   "antworten": [
+    "36%",
+    "53%",
+    "22%",
+    "75%"
+   ]
+  },
+  {
+   "datum": "2026-12-08",
+   "tag": "di",
+   "art": "slider",
+   "frage": "how many KAS are mined during one football match of 90 minutes?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "how many KAS are mined during one football match of 90 minutes?",
+    "zahl": "99k",
+    "einheit": "KAS",
+    "satz": "1,585,790 KAS a day, so 99,112 KAS in one football match of 90 minutes",
+    "datum": "as of 7 dec 2026 · source kaspa emission schedule"
+   },
+   "quelle_vorlage": "emission 2026-12-07",
+   "antwort": "99k KAS",
+   "emoji": "⚽"
+  },
+  {
+   "datum": "2026-12-09",
+   "tag": "mi",
+   "art": "poll",
+   "frage": "kaspa hashrate this week, up or down?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "kaspa hashrate this week, up or down?",
+    "zahl": "-28.3%",
+    "einheit": "",
+    "satz": "down, 225 PH/s against 314 PH/s in the week to 28 nov",
+    "datum": "week to 5 dec 2026 · source kaspa rest api"
+   },
+   "quelle_vorlage": "weekly 2026-12-07",
+   "optionen": [
+    "up",
+    "down"
+   ]
+  },
+  {
+   "datum": "2026-12-10",
+   "tag": "do",
+   "art": "zitat",
+   "frage": "what should we count next?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "yesterday's explainer",
+    "zahl": "63 s",
+    "einheit": "",
+    "satz": "Our forecast from 7 days out missed by 63 seconds",
+    "datum": "5 dec 2026 · counted by kaspa pulse"
+   },
+   "quelle_vorlage": "erklaerer, data/karussell-story.json"
+  },
+  {
+   "datum": "2026-12-11",
+   "tag": "fr",
+   "art": "wahr",
+   "frage": "true or false?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "most KAS sent to entity x came from fresh wallets",
+    "zahl": "FALSE",
+    "einheit": "",
+    "satz": "9% of all KAS sent to entity x came from fresh wallets",
+    "datum": "as of 21 sep 2026 · counted by kaspa pulse"
+   },
+   "quelle_vorlage": "entity x, eigene zaehlung",
+   "optionen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "datum": "2026-12-14",
+   "tag": "mo",
+   "art": "quiz",
+   "frage": "how much did kaspa hashrate move this week?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "how much did kaspa hashrate move this week?",
+    "zahl": "-28.3%",
+    "einheit": "",
+    "satz": "hashrate 225 PH/s in the week to 5 dec, -28.3% against 28 nov",
+    "datum": "week to 5 dec 2026 · source kaspa rest api"
+   },
+   "quelle_vorlage": "weekly 2026-12-07",
+   "antworten": [
+    "+28.3%",
+    "-28.3%",
+    "-62.2%",
+    "+16.9%"
+   ]
+  },
+  {
+   "datum": "2026-12-15",
+   "tag": "di",
+   "art": "slider",
+   "frage": "how many KAS are mined during one night of 8 hours sleep?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "how many KAS are mined during one night of 8 hours sleep?",
+    "zahl": "529k",
+    "einheit": "KAS",
+    "satz": "1,585,790 KAS a day, so 528,597 KAS in one night of 8 hours sleep",
+    "datum": "as of 14 dec 2026 · source kaspa emission schedule"
+   },
+   "quelle_vorlage": "emission 2026-12-14",
+   "antwort": "529k KAS",
+   "emoji": "😴"
+  },
+  {
+   "datum": "2026-12-16",
+   "tag": "mi",
+   "art": "poll",
+   "frage": "kaspa hashrate this week, up or down?",
+   "richtig": 0,
+   "aufloesung": {
+    "frage": "kaspa hashrate this week, up or down?",
+    "zahl": "+5.4%",
+    "einheit": "",
+    "satz": "up, 237 PH/s against 225 PH/s in the week to 5 dec",
+    "datum": "week to 12 dec 2026 · source kaspa rest api"
+   },
+   "quelle_vorlage": "weekly 2026-12-14",
+   "optionen": [
+    "up",
+    "down"
+   ]
+  },
+  {
+   "datum": "2026-12-17",
+   "tag": "do",
+   "art": "zitat",
+   "frage": "what should we count next?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "yesterday's number",
+    "zahl": "9.6M",
+    "einheit": "",
+    "satz": "blocks since the reward cut of 5 dec, to 16 dec",
+    "datum": "16 dec 2026 · source emission schedule"
+   },
+   "quelle_vorlage": "zahl des tages 2026-12-16, kein erklaerer gefunden"
+  },
+  {
+   "datum": "2026-12-18",
+   "tag": "fr",
+   "art": "wahr",
+   "frage": "true or false?",
+   "richtig": 1,
+   "aufloesung": {
+    "frage": "entity x got KAS straight from mining",
+    "zahl": "FALSE",
+    "einheit": "",
+    "satz": "0 of 313 inflows came straight from mining",
+    "datum": "as of 21 sep 2026 · counted by kaspa pulse"
+   },
+   "quelle_vorlage": "entity x, eigene zaehlung",
+   "optionen": [
+    "true",
+    "false"
+   ]
+  },
+  {
+   "datum": "2026-12-21",
+   "tag": "mo",
+   "art": "quiz",
+   "frage": "how many more kaspa addresses hold 100 KAS or more?",
+   "richtig": 2,
+   "aufloesung": {
+    "frage": "how many more kaspa addresses hold 100 KAS or more?",
+    "zahl": "-842",
+    "einheit": "",
+    "satz": "285,967 addresses with at least 100 KAS, -842 in a week",
+    "datum": "week to 12 dec 2026 · source kaspalytics address counts"
+   },
+   "quelle_vorlage": "weekly 2026-12-14",
+   "antworten": [
+    "+758",
+    "-2,042",
+    "-842",
+    "+2,358"
+   ]
+  },
+  {
+   "datum": "2026-12-22",
+   "tag": "di",
+   "art": "slider",
+   "frage": "how many KAS are mined during one movie of 2 hours?",
+   "richtig": null,
+   "aufloesung": {
+    "frage": "how many KAS are mined during one movie of 2 hours?",
+    "zahl": "132k",
+    "einheit": "KAS",
+    "satz": "1,585,790 KAS a day, so 132,149 KAS in one movie of 2 hours",
+    "datum": "as of 21 dec 2026 · source kaspa emission schedule"
+   },
+   "quelle_vorlage": "emission 2026-12-21",
+   "antwort": "132k KAS",
+   "emoji": "🍿"
   }
  ]
 }

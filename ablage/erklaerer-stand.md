@@ -1,104 +1,62 @@
-# Stand Donnerstags-Erklärer
+Lauf vom 16.12.2026, 18:23 Berliner Zeit (Donnerstags-Erklärer für Do 24.12.2026 und vier Shorts der Woche 52, 22. bis 25.12.2026). Recherche durchgeführt.
+Frage der Woche: Kaspa fällt, und die Videos sagen „ich stocke auf": Stockt wirklich jemand auf, und wie viele tun gar nichts?
+Suchbegriff: kaspa crypto (8.881 Suchen im Monat, source vidiq, 16.12.2026)
+Ausreißer: „I'm Buying More Kaspa Before Everyone Realizes What's Coming!" (8.000 Aufrufe) · „KASPA- Why Isn't Anyone Talking About THIS...and THIS" (7.000 Aufrufe) · „I'm Buying More Kaspa Because of THIS + $KAS Price Prediction!" (5.700 Aufrufe), alle source vidiq, 16.12.2026, Fenster dieser Monat. 5 der 15 Ausreißer tragen die Behauptung, im Fall aufzustocken.
+vidIQ-Guthaben: 767 (vorher 782, 15 verbraucht: einmal Ausreißer, zweimal Suchbegriffe; Budget 20)
 
-**Lauf vom 11.11.2026, 18:47 Berliner Zeit.** Diese Datei wird bei jedem Lauf
-vollständig ersetzt. Sie trägt nur den Kopfteil der Meldung an Ben, keine
-Skripte, keine Titel, keine Uploadfelder, weil dieses Repo öffentlich ist.
+## FÜR DAS FENSTER
 
-## Thema
+Status: gelb
+1. Der Erklärer dieses Laufs ist für Do 24.12.2026, nicht für morgen: der 17.12. ist mit Entity X belegt, aufgenommen und gerendert (review/erklaerer-2026-12-17-render). Keine zweite Fassung für den 17.12. gebaut.
+2. Einsprechen am Do 17.12.: die sechs Blöcke für den 24.12. (794 Wörter, rund 5:00) und die vier Shorts der Woche 52 (80, 79, 77, 75 Wörter). Alles liegt in pulse-studio auf review/erklaerer-2026-12-24, lesen und mergen.
+3. Die Rangliste ist vom 13.12.2026 und am 24.12. elf Tage alt, das Skript sagt es. Am 20.12. kommt eine neue Liste; eine Fassung damit wäre eine zweite Fassung und braucht Bens Auftrag.
+4. Mittwochs-Short: kein Format war vier Wochen frei (b 25.11., d 02.12., c 09.12., a 16.12.), b, d und a sind thematisch gesperrt. Genommen ist Format c. Bitte entscheiden, ob das so bleibt.
+5. Abspann zeigt auf den Erklärer vom 05.11.2026 (dieselbe Rangliste), weil die ID des Erklärers vom 17.12. noch nicht existiert. Nach dem Upload vom 17.12. die ID in kanal-links eintragen, der Donnerstags-Short vom 24.12. braucht sie.
+6. Alle vier Short-Bauten sind neu und fehlen im Builder (Manifest-Prüfung meldet nur das). Freitag „nobody counts" stützt sich auf eine Websuche vom 16.12.2026. Do 24.12. und Fr 25.12. sind Feiertage, Sendezeiten unverändert.
+7. Kein Test freigegeben. Der Shorts-Test „Einstieg Sekunde 0, Zahl gegen Frage" steht seit dem 16.11.2026 auf „nicht freigegeben", also seit mehr als zwei Wochen.
+Für das Fenster: 7 Zeilen
 
-Niemand zählt die Maschinen, die Kaspa minen. Der Erklärer für Do 12.11.2026
-zeigt, dass die Hashrate keine Zählung ist, sondern eine Schätzung aus
-Schwierigkeit und Blocktakt, und was unser eigenes Tagesprotokoll aus 88
-Lesungen über ihre Schwankung sagt. Der Reward-Schnitt vom 04.11.2026 ist der
-Testfall: die Woche danach liegt niedriger als die Woche davor, und eine
-einzelne Nacht im selben Fenster bewegt sich stärker als der ganze
-Wochenabstand.
+## Thema und Gruppe
 
-**Warum dieses Thema.** `vidiq_outliers` für „kaspa", letzte 30 Tage, Kanäle
-unter 5.000 Abos, liefert von 25 Treffern nur drei echte Kaspa-Videos, und
-alle drei sind Meinungs- oder Nachrichtenstücke, die sich mit unserer
-Textregel nicht bauen lassen. Zuschauerfragen gibt es laut Uhrwerk-Bericht vom
-09.11.2026 keine (null Zuschauerkommentare auf beiden letzten Langvideos). Die
-drei Kaspa-Punkte in `format-radar.md` sind erschöpft: einer ist als Short
-beschrieben und bis zum 14.12.2026 gesperrt, einer war der Erklärer vom
-05.11., einer braucht die leere Rechner-Seite. Damit greift die gleichrangige
-Stufe aus Schritt 0, die Ausreißer-Form 1 des Uhrwerk-Berichts: der Irrtum in
-Sekunde 0, dann die Mechanik.
+Die Videos dieses Monats behaupten, im Kursfall aufzustocken. Unser Tracker legt jede Woche die Rangliste der 10.000 größten Adressen ab (source kaspa rest api). Zwischen den Listen vom 27.09.2026 und vom 13.12.2026 fiel der Kurs um 48,76 % (source kraken). Von den 10.000 Adressen stehen 8.893 in beiden Listen: 7.116 zeigen denselben Bestand in ganzen KAS, 1.346 halten mehr, 431 weniger (eigene Zählung). Gruppe 3, eine Behauptung im Test. Kein Kursziel, keine Richtung.
 
-**Experiment dieser Folge:** genau diese Form. Block 1 nennt zuerst, was die
-Zahl nicht ist, erst Block 2 sagt, wie sie entsteht. Bisher stand in Sekunde 0
-immer eine Zahl. Messgröße: Aufrufe nach 48 h gegen die Kanal-Messlatte 174
-(Stand 12.10.2026) und Kommentare je Video.
+Abwechslung geprüft: neu gegenüber den Erklärern vom 12.11., 19.11., 26.11., 03.12., 10.12. und 17.12.2026. Die Vorwoche (17.12.2026) ist Gruppe 1. Nähe, offen gesagt: Die Rangliste war am 05.11.2026 Erklärer und am 12.11. und 13.11.2026 Short (zweimal im Sechs-Wochen-Fenster); der Vergleich zweier Listen Adresse für Adresse lief noch nie. Getragen vom tiefsten Tagesschluss unserer Kursreihe seit dem 19.11.2024 (15.12.2026, source kraken) und von der Recherche.
+
+Experiment dieser Folge: ein einziges wiederkehrendes Bild (Raster aus 10.000 Punkten), das die Antwort in Block 1 zeigt, bevor sie gesprochen wird. Messgröße: gesehener Anteil bei Sekunde 30 (Ausgang 67,0 %) und mittlerer gesehener Anteil (Ausgang etwa 44 %).
+
+Uhrwerk-Bericht vom 14.12.2026 gelesen: kein von Ben freigegebener Test. Häufigste Zuschauerfrage dort: Analysen anderer Coins (nicht unser Feld).
+
+Shorts der Woche 52: Di Behauptung im Test (Anteil, der sich ein Jahr nicht bewegt hat, 53,12 % auf 45,73 % in zwei Wochenzeilen, source kaspalytics, Gruppe 3), Mi Wechsel-Short Format c (Frage aus der Recherche, Adressen ab 1 KAS plus 3.902 und ab 100 KAS minus 7.706, source kaspalytics, Gruppe 1), Do Zubringer zum Erklärer vom 17.12. (Gruppe 1), Fr eigene Zählung (1.107 von 10.000 Plätzen der Rangliste ausgetauscht, Gruppe 1). Bild-Haken der Woche: ein Turm mit dunklen Fenstern, 7 von 10 großen Adressen unverändert, counted.
 
 ## Prüfzeilen
 
-- Short-Skripte enthalten: **4 von 4, Manifest: ja**
-- Telegram-Grafik: **ja, bei 390 px geprüft**, jede Zeile lesbar
-- **Differenzen gegengerechnet: ok** (14 Rechnungen, beide Endpunkte je Zeile)
-- **Quellen geprüft: ok**, drei Angaben im Lauf ergänzt
-- `pruefung.py`: **BESTANDEN** für die sechs Blöcke, die vier Shorts, die
-  geposteten Texte und alle Rechnungen gegen die Rohdaten
-- Grafiknorm: **sauber**, gemessen mit der node-Fassung der Prüfung, weil
-  `scripts/grafik_check.py` in diesem Container kein python-playwright findet
-- `secret_scan.py --staged`: sauber
+- Recherche: Frage der Woche Aufstocken im Kursfall, Suchbegriff kaspa crypto (8.881 Suchen), Guthaben 767
+- Short-Skripte enthalten: 4 von 4, Manifest: ja, Mittwoch Format c, zuletzt gelaufen am 09.12.2026
+- Stilregeln 1 bis 7: geprüft, 45 von 46 Szenen sind keine Karten, längstes Standbild 0 Sekunden (jede Szene trägt eine Bewegung, längste Szene 12,1 Sekunden)
+- Telegram-Grafik: ja, bei 390 px geprüft, jede Zeile lesbar
+- Differenzen gegengerechnet: ok (18 Rechnungen mit beiden Endpunkten)
+- Quellen geprüft: ok, je Quelle einmal gesprochen (Erklärer: kraken, kaspa rest api, kaspalytics; Shorts: kaspalytics, kaspalytics, keine fremde, kaspa rest api). Keine Quelle nachträglich ergänzt
+- Maschinelle Prüfung von Skript, Shorts und geposteten Texten: 0 Befunde
+- uploadpaket_wache.py: sauber
+- Manifest-Prüfung der Woche 52: Pins im Rahmen, einziger Befund je Short „unbekannter Bau" (vier neue Bauten)
+- Grafiknorm der Telegram-Grafik: sauber gemessen
+- secret_scan.py --staged: nichts gefunden
+- Mittwochs-Manifest: keine feste Tageskennzahl vorhanden, nichts zu entfernen
+- Links folgen docs/kanal-links.md (Kurzlinks), nicht den UTM-Adressen des Auftrags, weil die Wache sie stoppt
+- Kein Clip im Szenenplan (Regel seit Weekly 16, synthetische Inhalte nein)
 
 ## Zahlen, die auf „offen" stehen
 
-| Zahl | letzte echte Messung |
-| --- | --- |
-| Tagesgebühren der Kette | nie gefüllt, `fees_day` steht in allen **18** Wochenzeilen auf `null` |
-| `holder_baselines` m3 und y1, `entityx_baselines` y1 | nie gefüllt |
-| die drei Thumbnail-Scores | **nicht messbar**, nicht wegen Guthaben (vidIQ hat 1.334 Credits und alle Titel sind frisch gemessen), sondern weil diese Sitzung keine Bilder zu vidIQ hochladen darf: die Netzrichtlinie lehnt die Verbindung ab |
-
-Alle Zahlen, die im Erklärer oder in einem der vier Shorts gesprochen werden,
-sind geprüft und tragen Stand und Quelle. Die jüngste Lesung ist vom
-11.11.2026 und am Erscheinungstag einen Tag alt; alle älteren Punkte derselben
-Reihe stehen mit ihrem Datum im Satz.
+Alle Zahlen geprüft. Letzte echte Messung: Rangliste vom 13.12.2026 17:41 UTC (source kaspa rest api), Kraken-Schlüsse vom 27.09. und 13.12.2026, Schwellenreihe vom 13.12.2026 (source kaspalytics, abgerufen 15.12.2026), Wochenzeile vom 14.12.2026 (source kaspalytics). Am Erscheinungstag des Erklärers ist die Rangliste 11 Tage alt, das Skript nennt Datum und Alter. Am Sendetag der Shorts: Di 8, Mi 10, Do 12, Fr 12 Tage.
 
 ## Datenausfall
 
-- **Gebührenreihe, weiter leer.** `fees_day` und `fees_7d` in `data/weekly.json`
-  stehen in allen 18 Wochenzeilen auf `null`. Keine Gebührenzahl in dieser
-  Lieferung.
-- **Drei fehlende Tage in der Hashrate-Reihe**, 29. bis 31.08.2026. Alte Lücke
-  am Anfang der Reihe, seit dem 01.09.2026 lückenlos. Steht im Skript und in
-  der Beschreibung.
-- **`kp/shorts/hashrate-lesungen.json` steht auf dem 07.11.2026**, das Tageslog
-  auf dem 11.11. Kein Ausfall, sondern ein Nachtrag, der seit dem 08.11. nicht
-  gelaufen ist. Diese Lieferung liest beide Dateien zusammen und ändert keine
-  von beiden.
+Tagesgebühren in Dollar (fees_7d) stehen weiter auf null. Die TVL-Werte der Woche vom 14.12.2026 stehen in zwei Dateien verschieden (weekly.json und weekly-history.json), deshalb trägt TVL in dieser Lieferung keine Zahl. Keine leere Reihe trägt eine Zahl.
 
 ## Ausreißer
 
-- **Die Hashrate-Reihe hat keinen Ausreißer nach unserer Regel.** Die Regel
-  verlangt einen Einzeltag auf mehr als das Doppelte mit Rückfall; die größte
-  Nachtbewegung der Reihe liegt weit darunter. Genau das ist der Inhalt der
-  Folge: die Reihe ist nicht sprunghaft im Sinne der Regel, sie ist
-  durchgehend unruhig.
-- **`tvl_total` am 21.09.2026** und **`dex_vol` am 19.10.2026** bleiben die
-  bekannten Ausreißer der Wochenreihe. Keiner von beiden wird verwendet.
-- **`active_addr` am 31.08. und 07.09.2026** bleibt der bekannte Ausreißer
-  dieser Reihe. Nicht verwendet.
-
-## Eine Unstimmigkeit, gemeldet, nicht repariert
-
-`data/weekly.json` trägt für die Zeile 09.11.2026 eine Hashrate, die im
-Tageslog unter dem 10.11.2026 steht. Dieser Lauf nimmt durchgehend das
-Tageslog mit dessen eigenen Datumsangaben, damit Zähler und Nenner jeder
-Aussage aus demselben Lauf stammen. In keinem Satz der Lieferung steht ein
-Wert aus `weekly.json`.
-
-## Offener Punkt für Ben, Mittwochs-Short der Folgewoche
-
-Alle vier Kennzahlen, die `kennzahl_heute()` in
-`scripts/number_of_day_data.py` kennt, liegen innerhalb der 60-Tage-Sperre für
-Kernzahlen. Genommen ist die mit dem größten Abstand (42 Tage) und einem
-anderen Stand; der gesprochene Text nennt ohnehin keinen Wert. Die
-Alternativen wären ein Mittwoch ohne Short oder eine fünfte Zeile in
-`KENNZAHLEN`. Beides ist Bens Entscheidung, nicht die dieses Laufs.
+Keiner in den benutzten Reihen (kein Einzeltag der Schwellenreihe springt auf mehr als das Doppelte). Der Anteil, der sich ein Jahr nicht bewegt hat, fiel in zwei Wochenzeilen von 53,12 % auf 45,73 % (source kaspalytics); das ist ein Rückgang, kein Sprung mit Rückfall, und steht im Dienstags-Short mit beiden Stichtagen. Die größte Adresse der Rangliste vom 27.09.2026 steht am 13.12.2026 nicht mehr in der Liste; sie zählt weder zu „mehr" noch zu „weniger", das Skript sagt es.
 
 ## Branch und Head
 
-- Lieferung: `pulse-studio`, Branch **`review/erklaerer-2026-11-12`**, Head
-  **`319f01b`**, ein Commit, bereit zum Merge.
-- Diese Datei: `kaspa-pulse`, Branch `claude/ablage-erklaerer`.
+pulse-studio, review/erklaerer-2026-12-24, Head f1e5f17, ein Commit, bereit zum Merge.

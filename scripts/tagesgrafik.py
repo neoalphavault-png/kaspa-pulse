@@ -191,6 +191,19 @@ def tag_kurz(d):
     return "%d %s" % (d.day, MONATE[d.month - 1])
 
 
+def stufe_satz(t):
+    """'around 5 dec, an estimate, the step is set by daa score'."""
+    import stufe_schaetzung
+    return stufe_schaetzung.countdown(t)
+
+
+def stufe_kurz(t):
+    """'around 5 dec, estimate', die naechste Reward-Stufe nur als Schaetzung
+    (Ben, 12.11.2026). Die Form kommt aus stufe_schaetzung.py."""
+    import stufe_schaetzung
+    return stufe_schaetzung.kurz(t)
+
+
 def uhr(t):
     return t.strftime("%H:%M") + " utc"
 
@@ -371,6 +384,8 @@ def emission_am_tag(datum):
 # gezeigte Zahl selbst aus Kettendaten oder dem Emissionsplan gerechnet
 # haben. Steckt eine Kaspalytics-Zahl darin, steht allein die Quelle.
 SELBST = "counted by kaspa pulse"
+# form 6, der daa score aus /info/blockdag (virtualDaaScore)
+QUELLE_DAA = "source kaspa rest api"
 # Werte aus festen Protokollregeln (Ben, 9.11.2026): der Reward-Cut-Countdown
 # kommt aus dem Emissionsplan, gezaehlt wird dort nichts.
 RECHNUNG = "computed by kaspa pulse from the emission schedule"
@@ -620,6 +635,10 @@ def vorlage_1(w, now):
 def messen_2(now):
     circ, _ = m_supply()
     bal = m_balance(EX_ADR)
+    # seit 12.12.2026 steht entity x auf 0 KAS (Ben, 12.12.2026): dann faellt
+    # form 2 aus der rotation, statt durch null zu teilen oder 0.00% zu zeigen
+    if not bal > 0:
+        raise Stop("entity x kontostand %s KAS laut kaspa rest api" % kurz(bal))
     bew = m_entityx_bewegungen(7)
     return {"circ": circ, "bal": bal, "bewegungen": bew}
 
@@ -703,14 +722,34 @@ def vorlage_2(w, now):
 
 # --------------------------------------------------------------- form 3
 
-def messen_3(now):
+def daa_schritt_ts(now, daa=None):
+    """Der naechste Schritt als Zeitpunkt, geschaetzt aus dem DAA-Score am
+    Morgen (Ben, 23.11.2026): Ziel-Score nach kaspa_reward_prognose, die
+    restlichen Scores bei 10 je Sekunde. None, wenn der Score nicht kommt."""
+    import kaspa_reward_prognose as krp
+    try:
+        daa = int(daa if daa is not None else hole(REST + "/info/blockdag")["virtualDaaScore"])
+    except Exception as exc:                               # noqa: BLE001
+        print("daa-score nicht erreichbar (%s), der schritt kommt aus dem emissionsplan" % type(exc).__name__)
+        return None
+    _, ziel = krp.naechster(daa)
+    return now.timestamp() + (ziel - daa) / 10.0
+
+
+def messen_3(now, daa=None):
     nod = reward_plan()
     cur, nxt, nxt_ts = nod.reward_state(now.timestamp())
+    plan_ts = nxt_ts
+    geschaetzt = daa_schritt_ts(now, daa)
+    # nur eine schaetzung, die zum plan passt (hoechstens zwei tage daneben)
+    if geschaetzt is not None and abs(geschaetzt - plan_ts) < 2 * 86400:
+        nxt_ts = geschaetzt
     # fuenf vergangene stufen, die laufende, die naechste
     stufen = [nod.reward_state(nxt_ts - (k + 0.5) * nod.STEP)[0] for k in range(5, -1, -1)]
     if abs(stufen[-1] - cur) > 1e-9:
         raise Stop("treppe passt nicht zur laufenden stufe")
-    return {"cur": cur, "nxt": nxt, "nxt_ts": nxt_ts, "stufen": stufen + [nxt]}
+    return {"cur": cur, "nxt": nxt, "nxt_ts": nxt_ts, "plan_ts": plan_ts, "stufen": stufen + [nxt],
+            "aus_daa": nxt_ts != plan_ts}
 
 
 def cut_tage(w, now):
@@ -728,10 +767,17 @@ def vorlage_3(w, now):
         # die zahl steht neben der naechsten stufe, nicht darueber
         xs = x + len(w["stufen"]) * (bw + gap) + 24
         ys = y + hh - hh * w["stufen"][-1] / max(w["stufen"])
+        # die tage bis zur stufe sind eine schaetzung, die stufe haengt am daa
+        # score (Ben, 20.11.2026): "about" ueber der zahl, "estimate" darunter
+        s += ("<text x='%.1f' y='%.1f' fill='%s' font-family='Archivo' font-weight='800' "
+              "font-size='64'>about</text>" % (xs + 6, ys - 24, WEISS))
         s += ("<text x='%.1f' y='%.1f' fill='%s' font-family='Archivo' font-weight='900' "
               "font-size='220' letter-spacing='-6' data-rolle='zahl'>%d</text><text x='%.1f' y='%.1f' "
-              "fill='%s' font-family='Archivo' font-weight='800' font-size='64'>day%s</text>" % (xs, ys + 150, WEISS, tage, xs + 6, ys + 222, WEISS,
-                                              "" if tage == 1 else "s"))
+              "fill='%s' font-family='Archivo' font-weight='800' font-size='64'>day%s</text>"
+              "<text x='%.1f' y='%.1f' fill='%s' font-family='Archivo' font-weight='800' "
+              "font-size='64'>estimate</text>"
+              % (xs, ys + 150, WEISS, tage, xs + 6, ys + 222, WEISS, "" if tage == 1 else "s",
+                 xs + 6, ys + 294, WEISS))
         # die beiden letzten stufen tragen ihren wert, klein ueber der saeule
         # (Ben, 02.10.2026). kein eigenes textelement der seite, die zahl
         # bleibt die einzige grosse zahl, die fusszeile bleibt.
@@ -743,16 +789,19 @@ def vorlage_3(w, now):
                                                        y + hh - hh * v / max(w["stufen"]) - 14, schrift(farbe), v))
         return s
     return {"kopf": "NEXT REWARD CUT", "zahl": zahl, "zahl_im_objekt": True,
-            "bedeutung": "KAS per block, one step a month. the next step, %s, %s" % (tag(t.date()), uhr(t)),
+            # die naechste stufe nur als schaetzung, ohne uhrzeit (Ben, 12.11.2026)
+            "bedeutung": "KAS per block, one step a month. the next step %s" % stufe_kurz(t),
             "zusatz": "from zero",
             "herkunft": RECHNUNG, "objekt": objekt,
-            "x1": "kaspa cuts its block reward again in %s." % zahl,
-            "x2": "next step %s, %s, %s" % (tag(t.date()), uhr(t), RECHNUNG),
+            # die feste formulierung (Ben, 23.11.2026), stufe_schaetzung.countdown
+            "stufe_satz": stufe_satz(t),
+            "x1": "kaspa cuts its block reward again in about %s, %s." % (zahl, stufe_satz(t)),
+            "x2": "as of %s, %s" % (tag(now.date()), RECHNUNG),
             "x3": "how often does that happen?",
             "einordnung": "the reward steps down once a month, and 12 steps halve it",
             "pointe": "no vote needed, the schedule sets the date",
-            "aufloesung": "once a month, and 12 steps halve the reward. on %s it goes from %.2f "
-                          "to %.2f KAS per block." % (tag_kurz(t.date()), w["cur"], w["nxt"]),
+            "aufloesung": "once a month, and 12 steps halve the reward. the next step, %s, takes it from "
+                          "%.2f to %.2f KAS per block." % (stufe_kurz(t), w["cur"], w["nxt"]),
             "pruefung": "ja, knappe Terminzahl mit Datum, Halter teilen Countdowns gern"}
 
 
@@ -760,38 +809,68 @@ def vorlage_3(w, now):
 
 RUHEPULS, SCHLAF_H = 60, 8
 
+# ALLTAG AM DIENSTAG UND FREITAG (Ben, 07.12.2026, Wochenbilanz 6.12.). Das
+# Bild vom 3.12. ("285,000 blocks while you slept") erreichte 2,027 Konten,
+# Bilder mit nackter Zahl 23 bis 61. Ab Fr 11.12.2026 traegt das Bild am
+# Dienstag und Freitag im ersten Satz einen Vergleich aus dem Alltag mit einer
+# Zeitangabe: die Rotation nimmt an diesen Tagen Form 4, und die Bloecke
+# werden auf den Zeitraum umgerechnet. Freitag die Nacht (8 Stunden),
+# Dienstag die Mittagspause (30 Minuten). Die Blockrate ist im Lauf gemessen,
+# also steht "counted by kaspa pulse" dabei, nicht "computed". Die uebrigen
+# Tage bleiben wie bisher, auch Form 4 aus der Rotation bleibt die Nacht.
+ALLTAG_AB = dt.date(2026, 12, 11)
+ALLTAG_TAGE = {1: "mittag", 4: "schlaf"}          # weekday() 1 = di, 4 = fr
+ALLTAG_ZEITRAUM = {
+    # name: (minuten, kopf, im satz, objekt-wort, frage, pointe)
+    "schlaf": (SCHLAF_H * 60, "WHILE YOU SLEPT", "while you slept", "%d hours" % SCHLAF_H,
+               "how many did you sleep through?", "the chain did not take the night off"),
+    "mittag": (30, "YOUR LUNCH BREAK", "during your lunch break", "30 minutes",
+               "how many fit into your lunch break?", "the chain did not take a lunch break"),
+}
+
+
+def alltag_tag(d):
+    """Der Zeitraum fuer diesen Berliner Tag, wenn er ein Alltagstag ist
+    (Dienstag oder Freitag ab ALLTAG_AB), sonst None."""
+    return ALLTAG_TAGE.get(d.weekday()) if d >= ALLTAG_AB else None
+
 
 def messen_4(now):
     bps, daa = blockrate()
-    return {"bps": bps, "daa": daa, "sek": BLOCKRATE_SEK}
+    from zoneinfo import ZoneInfo
+    tag_b = now.astimezone(ZoneInfo("Europe/Berlin")).date()
+    return {"bps": bps, "daa": daa, "sek": BLOCKRATE_SEK, "zeitraum": alltag_tag(tag_b) or "schlaf"}
 
 
 def vorlage_4(w, now):
-    """Zwei Balken ab null in denselben 8 Stunden: deine Herzschlaege gegen
+    """Zwei Balken ab null im selben Zeitraum: deine Herzschlaege gegen
     die Bloecke, der Bloecke-Balken hell (Ben, 30.09.2026, v5). Die Bloecke
-    aus der einen Blockrate, ueber 10 Minuten gemessen."""
-    bloecke = w["bps"] * SCHLAF_H * 3600
-    schlaege = RUHEPULS * 60 * SCHLAF_H
+    aus der einen Blockrate, ueber 10 Minuten gemessen. Der Zeitraum ist die
+    Nacht (8 Stunden) oder am Dienstag die Mittagspause (30 Minuten)."""
+    minuten, kopf, alltag, dauer, frage, pointe = ALLTAG_ZEITRAUM[w.get("zeitraum") or "schlaf"]
+    bloecke = w["bps"] * minuten * 60
+    schlaege = RUHEPULS * minuten
     je_schlag = bloecke / schlaege
+    runden = -3 if bloecke >= 100000 else -2
 
     def objekt(x, y, ww, hh):
         return o_zwei_saeulen(x, y, ww, hh,
                               (schlaege, "your heartbeats, %s" % ganz(schlaege), RESTTON),
-                              (bloecke, "blocks, %s" % ganz(round(bloecke, -3)), AK))
-    return {"kopf": "WHILE YOU SLEPT", "zahl": ganz(round(bloecke, -3)),
-            "bedeutung": "%.0f blocks for every heartbeat while you slept" % je_schlag,
-            "zusatz": "the same %d hours, from zero, resting pulse %d assumed" % (SCHLAF_H, RUHEPULS),
+                              (bloecke, "blocks, %s" % ganz(round(bloecke, runden)), AK))
+    return {"kopf": kopf, "zahl": ganz(round(bloecke, runden)), "alltag": alltag,
+            "bedeutung": "%.0f blocks for every heartbeat %s" % (je_schlag, alltag),
+            "zusatz": "the same %s, from zero, resting pulse %d assumed" % (dauer, RUHEPULS),
             "herkunft": SELBST, "objekt": objekt,
-            "x1": "kaspa added %s blocks while you slept." % ganz(round(bloecke, -3)),
-            "x2": "%d hours at the block rate we measured over %d minutes, %s, %s" % (
-                SCHLAF_H, w.get("sek", BLOCKRATE_SEK) // 60, tag(now.date()), uhr(now)),
-            "x3": "how many did you sleep through?",
+            "x1": "kaspa added %s blocks %s." % (ganz(round(bloecke, runden)), alltag),
+            "x2": "%s at the block rate we measured over %d minutes, %s, %s" % (
+                dauer, w.get("sek", BLOCKRATE_SEK) // 60, tag(now.date()), uhr(now)),
+            "x3": frage,
             "einordnung": "at a resting pulse of %d that is about %.0f blocks for every heartbeat" % (
                 RUHEPULS, je_schlag),
-            "pointe": "the chain did not take the night off",
+            "pointe": pointe,
             "aufloesung": "about %.0f for every heartbeat, at a resting pulse of %d that is %s beats "
-                          "in %d hours. we measured %.2f blocks per second over %d minutes." % (
-                              je_schlag, RUHEPULS, ganz(schlaege), SCHLAF_H, w["bps"],
+                          "in %s. we measured %.2f blocks per second over %d minutes." % (
+                              je_schlag, RUHEPULS, ganz(schlaege), dauer, w["bps"],
                               w.get("sek", BLOCKRATE_SEK) // 60),
             "pruefung": "ja, die Bloecke stehen im Bild neben dem eigenen Herzschlag"}
 
@@ -888,9 +967,13 @@ def vorlage_6(w, now):
     return {"kopf": "FROM THE CHAIN", "zahl": "%dM" % mio,
             "bedeutung": "blocks since nov 2021, %d%% of them since may 2025" % math.floor(danach),
             "zusatz": "daa score, a mark every 100 million, 10 blocks a second since may 2025, 1 before",
-            "herkunft": SELBST, "objekt": objekt,
-            "x1": "the kaspa chain has passed %d million blocks since nov 2021." % (daa // 1000000),
-            "x2": "counted by the network's daa score, %s, %s" % (tag(now.date()), uhr(now)),
+            # der daa score ist ein zaehler des protokolls, den wir von der api
+            # lesen. wir zaehlen ihn nicht und rechnen ihn nicht aus einer regel,
+            # also "source kaspa rest api" statt "counted" (Ben, 13.11.2026)
+            "herkunft": QUELLE_DAA, "objekt": objekt,
+            # zeile 1 rundet wie das bild, ueberall dieselbe zahl (Ben, 20.11.2026)
+            "x1": "the kaspa chain counts about %d million blocks since nov 2021." % mio,
+            "x2": "the daa score on %s, %s, %s" % (tag(now.date()), uhr(now), QUELLE_DAA),
             "x3": "who keeps that count?",
             "einordnung": "every kaspa node keeps the same count, the daa score",
             "pointe": "one counter, running since nov 2021",
@@ -1487,8 +1570,8 @@ def ig_zahl(s, form):
     if form == 6 and z.endswith("M"):
         return "%s million blocks since nov 2021" % z[:-1]
     muster = {2: "%s of all KAS in circulation at one address",
-              3: "%s to the next block reward cut",
-              4: "%s blocks while you slept",
+              3: "about %s to the next block reward cut, " + s.get("stufe_satz", "estimate"),
+              4: "%s blocks " + s.get("alltag", "while you slept"),
               5: "%s more KAS for miners from new coins than from fees",
               8: "%s of hashrate",
               9: "%s addresses holding at least 100 KAS",
@@ -1552,6 +1635,11 @@ def ig_pruefung(t, form, s=None, bauplan=None):
     if len(t) > IG_MAX_ZEICHEN:
         fehler.append("instagram hat %d zeichen, erlaubt %d" % (len(t), IG_MAX_ZEICHEN))
     if s:
+        # die feste countdown-formulierung nennt den schritt mit datum (Ben,
+        # 23.11.2026). sie zaehlt nicht als zweites datum und nicht als zweite zahl
+        if form == 3 and s.get("stufe_satz"):
+            t = re.sub(re.escape(s["stufe_satz"]), "STUFE", t, flags=re.I)
+            absaetze = t.split("\n\n")
         muster = _ig_zahlmuster(s.get("zahl"))
         if muster and len(muster.findall(t)) != 1:
             fehler.append("instagram nennt %s %d mal, genau einmal ist richtig"
@@ -1674,7 +1762,9 @@ def texte(s, form, messzeit, stand=None, tag_iso=None):
                "discord": lambda t, b: pruefe_eine(t, form, "discord", massstab=b == "vergleich")}
     s["bauplaene"] = {}
     for k in KANAL_FOLGE:
-        b, t = stimme.waehlen(tag_iso, k, bauen[k], stand, pruefen[k])
+        # das countdown-bild geht auf instagram mit frage (Ben, 23.11.2026)
+        b, t = stimme.waehlen(tag_iso, k, bauen[k], stand, pruefen[k],
+                              zuerst="frage" if form == 3 and k == "instagram" else None)
         s["bauplaene"][k] = b
         s[k] = t
     return s
@@ -1951,20 +2041,46 @@ def cut_lage(heute, tage_bis, nxt_ts, prev_ts, log):
     tag_senkung = berlin_tag(nxt_ts)
     cut_tag = berlin_tag(prev_ts) == heute or tag_senkung == heute
     im_fenster = 0 < tage_bis <= CUT_EREIGNIS_TAGE and not cut_tag
-    fenster_ab = berlin_tag(nxt_ts - CUT_EREIGNIS_TAGE * 86400)
-    schon = sorted(e["datum"] for e in log.get("laeufe", []) if e["form"] == 3
-                   and fenster_ab <= dt.date.fromisoformat(e["datum"]) < heute)
+    # seit 23.11.2026 (Ben): das countdown-bild kommt an tag 10, 7 und 3 vor
+    # dem schritt, gerechnet aus dem daa-score am morgen, an keinem anderen tag
+    ct = None if cut_tag else countdown_tag(tage_bis)
+    schon = [e["datum"] for e in log.get("laeufe", []) if e["form"] == 3 and e["datum"] == heute.isoformat()]
     gesperrt, text = set(), []
     if cut_tag:
         text.append("tag der reward-senkung")
-    if im_fenster and schon:
+    if ct and not schon:
+        text.append("countdown, tag %d vor dem schritt am %s" % (ct, tag_senkung))
+    else:
         gesperrt.add(3)
-        text.append("form 3 fuer die senkung am %s schon am %s, gesperrt" % (tag_senkung, schon[0]))
     if not cut_tag and heute < tag_senkung and (
             im_fenster or heute.isocalendar()[:2] == tag_senkung.isocalendar()[:2]):
         gesperrt.add(10)
         text.append("form 10 fuer den %s reserviert" % tag_senkung)
-    return im_fenster and not schon, cut_tag, gesperrt, ", ".join(text)
+    return bool(ct) and not schon, cut_tag, gesperrt, ", ".join(text)
+
+
+COUNTDOWN_TAGE = (10, 7, 3)
+
+
+def countdown_tag(tage_bis):
+    """10, 7 oder 3, wenn heute (gerundet) so viele Tage vor dem Schritt liegt."""
+    r = int(round(tage_bis))
+    return r if tage_bis > 0 and r in COUNTDOWN_TAGE else None
+
+
+def countdown_plan(nxt_ts, uhrzeit=(7, 30)):
+    """Die drei Tage in Berlin, an denen der Lauf um uhrzeit Form 3 waehlt."""
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Europe/Berlin")
+    aus = []
+    for n in COUNTDOWN_TAGE:
+        d = (dt.datetime.fromtimestamp(nxt_ts, tz) - dt.timedelta(days=n + 1)).date()
+        for k in range(3):
+            lauf = dt.datetime.combine(d + dt.timedelta(days=k), dt.time(*uhrzeit), tz)
+            if countdown_tag((nxt_ts - lauf.timestamp()) / 86400) == n:
+                aus.append((n, lauf.date()))
+                break
+    return aus
 
 
 # Das Geruest je Form (Ben, 15.10.2026). Zwei Diagramme nie nebeneinander:
@@ -1985,8 +2101,15 @@ def waehle_form(heute, log, ereignis_cut=False, ereignis_ex=False, verfuegbar=No
     frei = verfuegbar - diese_woche
     if cut_tag and 10 in frei:
         return 10, "tag der reward-senkung"
-    if ereignis_cut and 3 in frei:
-        return 3, "reward-senkung in hoechstens %d tagen" % CUT_EREIGNIS_TAGE
+    if ereignis_cut and 3 in verfuegbar:
+        # der countdown-tag geht vor, auch wenn form 3 diese woche schon lief
+        return 3, "countdown vor der reward-senkung"
+    # alltag am dienstag und freitag (Ben, 07.12.2026): vor entity x und plan,
+    # nach dem reward-schritt und dem countdown
+    zr = alltag_tag(heute)
+    if zr and 4 in verfuegbar:
+        return 4, "alltag am %s, %s" % ("dienstag" if heute.weekday() == 1 else "freitag",
+                                        ALLTAG_ZEITRAUM[zr][2])
     if ereignis_ex and 2 in frei:
         return 2, "entity-x-bewegung ab %s KAS in 24 h" % ganz(EX_EREIGNIS)
     if heute.weekday() == 0 and 1 in verfuegbar:
@@ -2399,6 +2522,7 @@ def main(argv=None):
                 print("%s steht heute im karussell, formen %s gesperrt" % (k_kar, sorted(f_kar)))
             print("zahl des tages %s (%s), uebersprungen %s" % (notd, woher, sorted(ausgeschl) or "keine"))
             m = None
+            ausfall = []
             while m is None:
                 verf = FREIGESCHALTET - ausgeschl - cut_sperre
                 if not verf:
@@ -2409,10 +2533,13 @@ def main(argv=None):
                 if notd:
                     grund += ", zahl des tages %s (%s)%s" % (
                         notd, woher, ", uebersprungen %s" % sorted(ausgeschl) if ausgeschl else "")
+                if ausfall:
+                    grund += ", " + ", ".join(ausfall)
                 try:
                     m = messen(form, now)
                 except Stop as exc:
                     print("form %d faellt heute aus: %s" % (form, exc))
+                    ausfall.append("form %d faellt aus (%s)" % (form, exc))
                     ausgeschl.add(form)
         m["grund"] = grund
         messzeit = dt.datetime.fromisoformat(m["messzeit_utc"])
@@ -2574,7 +2701,8 @@ def selbsttest():
         ok("instagram form %d mit dem stichtag der quelle, %s" % (f, c), c.startswith("As of 28 Sep 2026, "))
     for f in (2, 3, 4, 6, 10):
         c = _asof(seite_bauen(f, FAKE[f], FAKE_NOW, log)["instagram"])
-        ok("instagram form %d eigene zaehlung mit dem messtag" % f, c.startswith("As of 29 Sep 2026, "))
+        # form 6 liest den daa score von der api, ihr stichtag ist der tag der messung
+        ok("instagram form %d mit dem messtag" % f, c.startswith("As of 29 Sep 2026, "))
     # zahl mit einheit und datum fuer kommentar-entwuerfe (Ben, 09.10.2026)
     for f in sorted(FAKE):
         s = seite_bauen(f, FAKE[f], FAKE_NOW, log)
@@ -2898,6 +3026,14 @@ def selbsttest():
        and ">blocks, 281,000<" in o4 and o4.index(RESTTON) < o4.index(AK))
     s6 = seite_bauen(6, FAKE[6], FAKE_NOW, log)
     o6 = s6["objekt"](*objektzone(zahlgroesse(s6["zahl"])))
+    k6 = ("datumszeile", "x", "threads", "discord", "instagram")
+    ok("form 6, daa score mit source kaspa rest api, nirgends counted (Ben, 13.11.2026)",
+       s6["herkunft"] == QUELLE_DAA and s6["datumszeile"].endswith(QUELLE_DAA)
+       and all("counted" not in s6[k].lower() for k in k6 if s6.get(k))
+       and all("source kaspa rest api" in s6[k].lower() for k in k6 if s6.get(k)))
+    ok("form 6, zeile 1 rundet wie das bild", ("about %s million blocks" % s6["zahl"][:-1]) in s6["x"]
+       and all(("%s million" % s6["zahl"][:-1]) in s6[k] for k in ("threads", "discord", "instagram") if s6.get(k)))
+    ok("form 6, stichtag ist der tag der messung", s6["ig_stand"] == tag(FAKE_NOW.date()))
     ok("form 6, lineal vor und nach crescendo", ">may 2025<" in o6 and "80% of them since may 2025"
        in s6["bedeutung"])
     s7 = seite_bauen(7, FAKE[7], FAKE_NOW, log)
@@ -2927,6 +3063,24 @@ def selbsttest():
     ok("form 3, caption, threads und discord nennen computed aus dem emissionsplan",
        all(RECHNUNG in s3[k].lower() for k in ("instagram", "threads", "discord") if s3.get(k))
        and all("counted" not in s3[k].lower() for k in ("instagram", "threads", "discord") if s3.get(k)))
+    # die naechste stufe nur als schaetzung, ohne uhrzeit (Ben, 12.11.2026)
+    import stufe_schaetzung
+    k3 = ("bedeutung", "x", "threads", "discord", "instagram", "antwort")
+    o3 = s3["objekt"](*objektzone(zahlgroesse(s3["zahl"])))
+    ok("form 3, tage bis zur stufe als schaetzung in bild, caption, threads, discord und x (Ben, 20.11.2026)",
+       ">about<" in o3 and ">estimate<" in o3
+       and s3["ig_zahl"] == "about 6 days to the next block reward cut, around 5 oct, an estimate, "
+                            "the step is set by daa score"
+       and all("about 6 days" in s3[k].lower() and "around 5 oct, an estimate, the step is set by daa score"
+               in s3[k].lower() for k in ("x", "threads", "discord", "instagram")))
+    ok("form 3, instagram mit frage (bauplan frage zuerst, Ben, 23.11.2026)",
+       s3["bauplaene"]["instagram"] == "frage" and s3["instagram"].count("?") == 1)
+    ok("form 3, naechste stufe nur mit around und estimate, ohne uhrzeit",
+       all(not stufe_schaetzung.verstoesse(s3[k], FAKE_NOW.date()) for k in k3 if s3.get(k))
+       and "around 5 oct, an estimate" in s3["x"].lower() and "03:15" not in " ".join(s3.get(k, "") for k in k3))
+    for k in k3:
+        if s3.get(k) and stufe_schaetzung.verstoesse(s3[k], FAKE_NOW.date()):
+            print("     %s, %s" % (k, stufe_schaetzung.verstoesse(s3[k], FAKE_NOW.date())))
     ok("datumszeile ueber %d zeichen wird abgelehnt" % DATUMSZEILE_MAX,
        any("hoechstens %d" % DATUMSZEILE_MAX in f for f in
            textpruefung(dict(s3, datumszeile=s3["datumszeile"] + " ·" + " x" * 80), 3)))
@@ -2968,6 +3122,21 @@ def selbsttest():
     ok("montag gibt form 1", waehle_form(mo, log)[0] == 1)
     ok("reward-senkung schlaegt montag", waehle_form(mo, log, ereignis_cut=True)[0] == 3)
     ok("entity x schlaegt montag", waehle_form(mo, log, ereignis_ex=True)[0] == 2)
+    # entity x mit 0 KAS (12.12.2026): form 2 faellt mit namen aus, keine division
+    _alt = (globals()["m_supply"], globals()["m_balance"], globals()["m_entityx_bewegungen"])
+    globals()["m_supply"] = lambda: (27.85e9, 28.7e9)
+    globals()["m_balance"] = lambda adr: 0.0
+    globals()["m_entityx_bewegungen"] = lambda tage=7: [{"zeit_utc": "2026-12-12T07:39:00+00:00",
+                                                        "netto": -1585601888.0}]
+    try:
+        messen_2(dt.datetime(2026, 12, 15, 6, 30, tzinfo=dt.timezone.utc))
+        ok("form 2 bei kontostand 0 faellt aus", False)
+    except Stop as exc:
+        ok("form 2 bei kontostand 0 faellt aus, mit namen", "entity x kontostand 0" in str(exc))
+    except ZeroDivisionError:
+        ok("form 2 bei kontostand 0 ohne division durch null", False)
+    finally:
+        globals()["m_supply"], globals()["m_balance"], globals()["m_entityx_bewegungen"] = _alt
     di = dt.date(2026, 10, 6)
     log2 = {"laeufe": [{"datum": "2026-10-05", "form": 1}, {"datum": "2026-10-02", "form": 2}]}
     f, _ = waehle_form(di, log2)
@@ -2975,41 +3144,42 @@ def selbsttest():
     woche = {"laeufe": [{"datum": "2026-10-0%d" % (5 + i), "form": g} for i, g in enumerate((1, 2, 3, 4))]}
     f, _ = waehle_form(dt.date(2026, 10, 9), woche)
     ok("keine form zweimal in derselben woche", f not in (2, 3, 4))
-    # reward-senkung 05.10.2026 03:15:44 utc, form 3 einmal je senkung (Ben, 03.10.2026)
-    nxt = 1791170144
+    # countdown an tag 10, 7 und 3 vor dem schritt (Ben, 23.11.2026), der schritt
+    # um den 5.12.2026 00:29 utc, wie am 23.11. aus dem daa-score geschaetzt
+    nxt = dt.datetime(2026, 12, 5, 0, 29, tzinfo=dt.timezone.utc).timestamp()
     prev = nxt - reward_plan().STEP
     nach = nxt + reward_plan().STEP
 
     def tage(berlin):
         return (nxt - dt.datetime.fromisoformat(berlin).timestamp()) / 86400
-    w40 = {"laeufe": [{"datum": "2026-09-29", "form": 2}, {"datum": "2026-09-30", "form": 4},
-                      {"datum": "2026-10-01", "form": 2}]}
-    e, ct, sp, _ = cut_lage(dt.date(2026, 10, 2), tage("2026-10-02T09:02:15+02:00"), nxt, prev, w40)
-    ok("02.10. erster treffer im fenster gibt form 3", e and not ct
-       and waehle_form(dt.date(2026, 10, 2), w40, e, False, FREIGESCHALTET - sp)[0] == 3)
-    w40["laeufe"].append({"datum": "2026-10-02", "form": 3})
-    e, ct, sp, txt = cut_lage(dt.date(2026, 10, 3), tage("2026-10-03T13:27:41+02:00"), nxt, prev, w40)
-    f, _ = waehle_form(dt.date(2026, 10, 3), w40, e, False, FREIGESCHALTET - sp - kollision("hashrate_move"))
-    ok("03.10. kein zweites mal form 3, rotation waehlt %d" % f,
-       not e and sp == {3, 10} and f not in (1, 2, 3, 4, 8, 10) and "2026-10-02" in txt)
-    w40["laeufe"].append({"datum": "2026-10-03", "form": f})
-    e, ct, sp, _ = cut_lage(dt.date(2026, 10, 4), tage("2026-10-04T07:30:00+02:00"), nxt, prev, w40)
-    ok("04.10. form 3 bleibt bis zur senkung gesperrt", not e and 3 in sp and 10 in sp)
-    e, ct, sp, _ = cut_lage(dt.date(2026, 10, 5), 30.2, nach, nxt, w40)
-    ok("05.10. tag der senkung gibt form 10, auch am montag", ct and not e
-       and waehle_form(dt.date(2026, 10, 5), w40, e, False, FREIGESCHALTET - sp, ct)[0] == 10)
-    e, ct, sp, _ = cut_lage(dt.date(2026, 10, 6), 29.2, nach, nxt, w40)
-    ok("06.10. nach der senkung keine sperre", not e and not ct and not sp)
-    sa = {"laeufe": [{"datum": "2026-10-03", "form": 3}]}
-    di = 1791270000                      # dienstag 06.10.2026 09:00 berlin, gedachte senkung
-    e, ct, sp, _ = cut_lage(dt.date(2026, 10, 5), 1.06, di, di - reward_plan().STEP, sa)
-    ok("fenster ueber die woche, montag kein zweites mal form 3", not e and 3 in sp)
-    ok("ereignis haelt die wochenregel", waehle_form(dt.date(2026, 10, 3), w40, False, True)[0] != 2)
-    do = 1792058400                      # donnerstag 15.10.2026 12:00 berlin, gedachte senkung
-    e, ct, sp, _ = cut_lage(dt.date(2026, 10, 13), 2.2, do, do - reward_plan().STEP, {"laeufe": []})
-    ok("im fenster ohne treffer gibt form 3", e)
-    e, ct, sp, _ = cut_lage(dt.date(2026, 10, 12), 3.2, do, do - reward_plan().STEP, {"laeufe": []})
+    ok("countdown-plan 25.11., 28.11. und 2.12.", countdown_plan(nxt) == [
+        (10, dt.date(2026, 11, 25)), (7, dt.date(2026, 11, 28)), (3, dt.date(2026, 12, 2))])
+    w47 = {"laeufe": [{"datum": "2026-11-23", "form": 1}, {"datum": "2026-11-24", "form": 5}]}
+    e, ct, sp, txt = cut_lage(dt.date(2026, 11, 25), tage("2026-11-25T07:30:00+01:00"), nxt, prev, w47)
+    ok("25.11. tag 10 gibt form 3", e and not ct and 3 not in sp and "tag 10" in txt
+       and waehle_form(dt.date(2026, 11, 25), w47, e, False, FREIGESCHALTET - sp)[0] == 3)
+    w47["laeufe"].append({"datum": "2026-11-25", "form": 3})
+    e, ct, sp, _ = cut_lage(dt.date(2026, 11, 26), tage("2026-11-26T07:30:00+01:00"), nxt, prev, w47)
+    f, _ = waehle_form(dt.date(2026, 11, 26), w47, e, False, FREIGESCHALTET - sp)
+    ok("26.11. kein countdown-tag, form 3 gesperrt, rotation waehlt %d" % f, not e and 3 in sp and f != 3)
+    w47["laeufe"].append({"datum": "2026-11-26", "form": f})
+    e, ct, sp, _ = cut_lage(dt.date(2026, 11, 28), tage("2026-11-28T07:30:00+01:00"), nxt, prev, w47)
+    ok("28.11. tag 7 gibt form 3, auch in derselben woche wie der 25.11.", e
+       and waehle_form(dt.date(2026, 11, 28), w47, e, False, FREIGESCHALTET - sp)[0] == 3)
+    e, ct, sp, _ = cut_lage(dt.date(2026, 12, 2), tage("2026-12-02T07:30:00+01:00"), nxt, prev, w47)
+    ok("2.12. tag 3 gibt form 3", e and 3 not in sp)
+    e, ct, sp, _ = cut_lage(dt.date(2026, 12, 2), tage("2026-12-02T07:30:00+01:00"), nxt, prev,
+                            {"laeufe": [{"datum": "2026-12-02", "form": 3}]})
+    ok("am selben tag kein zweites mal", not e and 3 in sp)
+    e, ct, sp, _ = cut_lage(dt.date(2026, 12, 5), 30.2, nach, nxt, w47)
+    ok("5.12. tag der senkung gibt form 10", ct and not e
+       and waehle_form(dt.date(2026, 12, 5), w47, e, False, FREIGESCHALTET - sp, ct)[0] == 10)
+    e, ct, sp, _ = cut_lage(dt.date(2026, 12, 6), 29.2, nach, nxt, w47)
+    ok("6.12. nach der senkung kein countdown, form 3 gesperrt", not e and not ct and sp == {3})
+    e, ct, sp, _ = cut_lage(dt.date(2026, 11, 30), tage("2026-11-30T07:30:00+01:00"), nxt, prev, w47)
     ok("woche der senkung haelt form 10 frei", 10 in sp and not e)
+    e, ct, sp, _ = cut_lage(dt.date(2026, 11, 20), tage("2026-11-20T07:30:00+01:00"), nxt, prev, w47)
+    ok("20.11. (15 tage) kein countdown-bild mehr in der rotation", not e and 3 in sp)
     gezaehlt = {}
     lg = {"laeufe": []}
     d = dt.date(2026, 10, 1)
@@ -3024,10 +3194,41 @@ def selbsttest():
     doppelt = False
     for e in lg["laeufe"]:
         dd = dt.date.fromisoformat(e["datum"])
+        # form 4 am dienstag und freitag ist ab 11.12. gewollt zweimal die
+        # woche (Ben, 07.12.2026), sie zaehlt hier nicht
         gleich = [x for x in lg["laeufe"] if x["form"] == e["form"] and x["form"] != 1
+                  and not (x["form"] == 4 and alltag_tag(dt.date.fromisoformat(x["datum"])))
                   and dt.date.fromisoformat(x["datum"]).isocalendar()[:2] == dd.isocalendar()[:2]]
         doppelt |= len(gleich) > 1
     ok("90 tage ohne doppelte form in einer woche", not doppelt)
+    # alltag am dienstag und freitag ab fr 11.12.2026 (Ben, 07.12.2026)
+    ok("fr 11.12. und di 15.12. nehmen form 4, fr 4.12. und di 8.12. noch nicht",
+       waehle_form(dt.date(2026, 12, 11), {"laeufe": []})[0] == 4
+       and waehle_form(dt.date(2026, 12, 15), {"laeufe": [{"datum": "2026-12-11", "form": 4}]})[0] == 4
+       and alltag_tag(dt.date(2026, 12, 4)) is None and alltag_tag(dt.date(2026, 12, 8)) is None)
+    ok("mittwoch 16.12. ist kein alltagstag", alltag_tag(dt.date(2026, 12, 16)) is None
+       and waehle_form(dt.date(2026, 12, 16), {"laeufe": [{"datum": "2026-12-15", "form": 4}]})[0] != 4)
+    ok("alltag schlaegt entity x, countdown und reward-tag schlagen alltag",
+       waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, ereignis_ex=True)[0] == 4
+       and waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, ereignis_cut=True)[0] == 3
+       and waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, cut_tag=True)[0] == 10)
+    ok("ohne form 4 (zahl des tages blocks) geht die rotation weiter",
+       waehle_form(dt.date(2026, 12, 18), {"laeufe": []}, verfuegbar=FREIGESCHALTET - {4})[0] != 4)
+    di = dt.datetime(2026, 12, 15, 7, 30, tzinfo=dt.timezone.utc)
+    fr = dt.datetime(2026, 12, 11, 7, 30, tzinfo=dt.timezone.utc)
+    sdi = seite_bauen(4, dict(FAKE[4], zeitraum="mittag"), di, log)
+    sfr = seite_bauen(4, dict(FAKE[4], zeitraum="schlaf"), fr, log)
+    ok("dienstag: mittagspause im ersten satz, auf 30 minuten umgerechnet (%s)" % sdi["ig_zahl"],
+       sdi["ig_zahl"] == "17,600 blocks during your lunch break" and sdi["kopf"] == "YOUR LUNCH BREAK"
+       and sdi["instagram"].startswith("17,600 blocks during your lunch break")
+       and "the same 30 minutes" in sdi["datumszeile"] and "counted by kaspa pulse" in sdi["datumszeile"])
+    ok("freitag: die nacht im ersten satz, auf 8 stunden umgerechnet (%s)" % sfr["ig_zahl"],
+       sfr["ig_zahl"] == "281,000 blocks while you slept"
+       and sfr["instagram"].startswith("281,000 blocks while you slept")
+       and "counted by kaspa pulse" in sfr["datumszeile"])
+    ok("alltag ohne echtzeit, kurs und fremde chain",
+       not any(f for t in (sdi, sfr) for f in ig_pruefung(t["instagram"], 4, t))
+       and not re.search(r"(?i)\b(now|live|price|\$|bitcoin|ethereum)\b", sdi["instagram"] + sfr["instagram"]))
     ok("form 13 (nodes) gesperrt", 13 not in FREIGESCHALTET and 12 not in FORMEN)
     s11 = seite_bauen(11, FAKE[11], FAKE_NOW, log)
     o11 = s11["objekt"](*objektzone(zahlgroesse(s11["zahl"])))

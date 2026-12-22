@@ -65,6 +65,13 @@ KURZLINKS = {
     # Schlussfolie jedes Karussells (Ben, 28.10.2026), eigene Kampagne
     # karussell, damit Anmeldungen aus dem Karussell getrennt zu sehen sind
     "nl": ("instagram", "post"),
+    # Instagram-Test 14. bis 27.12.2026 (Ben, 10.12.2026): je ein Link fuer
+    # das Profil und fuer Stories, beide zur Anmeldung, eigene Kampagne
+    # ig-test-dez, damit die Anmeldungen des Tests getrennt von /ig, /story
+    # und /nl zu lesen sind. Gelesen am So 27.12. in Brevo, Attribute
+    # UTM_CAMPAIGN = ig-test-dez und UTM_MEDIUM = bio oder story.
+    "sub": ("instagram", "bio"),
+    "sub-story": ("instagram", "story"),
 }
 
 # Abweichende campaign und Anker je Ordner (Ben, 24.10.2026): /story kommt
@@ -75,6 +82,8 @@ KURZLINKS = {
 EIGEN = {
     "story": ("story", ""),
     "nl": ("karussell", ANKER),
+    "sub": ("ig-test-dez", ANKER),
+    "sub-story": ("ig-test-dez", ANKER),
 }
 
 ORDNER = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
@@ -177,8 +186,14 @@ def selbsttest():
         if not bedingung:
             schlecht += 1
 
-    ok("fuenf profile, die story und die karussell-schlussfolie",
-       sorted(KURZLINKS) == ["discord", "ig", "nl", "story", "threads", "x", "yt"], sorted(KURZLINKS))
+    ok("fuenf profile, die story, die karussell-schlussfolie und die zwei test-links",
+       sorted(KURZLINKS) == ["discord", "ig", "nl", "story", "sub", "sub-story", "threads", "x", "yt"],
+       sorted(KURZLINKS))
+    ok("test-links profil und story, eigene kampagne, beide zur anmeldung (Ben, 10.12.2026)",
+       (ziel("sub"), ziel("sub-story")) == (
+           "/?utm_source=instagram&utm_medium=bio&utm_campaign=ig-test-dez#subscribe",
+           "/?utm_source=instagram&utm_medium=story&utm_campaign=ig-test-dez#subscribe"),
+       ziel("sub"), ziel("sub-story"))
     ok("nl fuehrt mit kampagne karussell auf den anmeldebereich",
        ziel("nl") == "/?utm_source=instagram&utm_medium=post&utm_campaign=karussell#subscribe", ziel("nl"))
     ok("jedes profil-ziel geht auf den anmeldebereich der startseite",

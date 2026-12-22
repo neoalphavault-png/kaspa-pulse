@@ -8,7 +8,9 @@ Variable KARUSSELL_LIVE=true (Ben, 25.10.2026). Karussells gehen ohne Musik raus
 Graph API kann keine anhaengen; bei Handposts darf Ben Pixabay-Musik dazulegen.
 
 ZWEI FORMATE
-  woche   Sa 13:00 "The week in numbers", 4 Seiten, Entwurf Sa 11:00
+  woche   Mo 19:00 "The week in numbers", 4 Seiten, Entwurf Mo 18:50, nach dem
+          Daten-Update der Weekly Numbers um 18:40 (seit 23.11.2026, Ben, vorher
+          Sa 13:00, Entwurf Sa 11:00)
           (bis 5.11.2026 Sa 11:00, Ben: nach den Instagram-Insights, 13:00
           statt 12:30, damit die Tagesgrafik um 12:30 immer zuerst kommt).
           Seite 1 ein Haken-Satz und die staerkste Zahl der Woche, die stolz
@@ -20,7 +22,10 @@ ZWEI FORMATE
   story   Mi 18:00 "The story of ...", 4 bis 5 Seiten, Entwurf Mi 16:00.
           Thema ist der Donnerstags-Erklaerer der Vorwoche. Die Routine
           "Donnerstags-Erklaerer vorbereiten" schreibt danach
-          data/karussell-story.json:
+          data/karussell-story.json, geschrieben ueber
+          "python3 scripts/karussell.py story-setzen <datei> [--force]". Eine
+          Datei mit gesetzter "vorlage" fuer einen Mittwoch ab heute wird
+          ohne --force nicht ersetzt (Ben, 20.11.2026):
             {"mittwoch": "JJJJ-MM-TT", "stand": "JJJJ-MM-TT", "titel": "the story of ...",
              "seiten": [{"kopf": "...", "satz": "ein gedanke",
                          "zahl": "optional", "datum": "16 oct 2026",
@@ -28,8 +33,10 @@ ZWEI FORMATE
              "frage": "die frage am ende der caption?"}
           3 oder 4 Inhaltsseiten, dazu der Abbinder. Eine Seite mit Zahl
           braucht Datum und Quelle, jede andere traegt "as of <stand>"
-          (Stand der Fakten im Erklaerer). Die Caption nennt "full explainer on
-          YouTube", ohne Link.
+          (Stand der Fakten im Erklaerer). "full explainer on YouTube" steht auf
+          der Titelseite und in der Caption nur, wenn die Datei ein Feld
+          "video" mit einer YouTube-Adresse traegt, sonst fehlt der Satz ganz
+          (Ben, 07.12.2026). Die Adresse selbst steht nie in der Caption.
 
 CAPTION (Ben, 25.10.2026), fuenf Bloecke: Haken mit Zahl, ein Satz mit
 Stichtag und Quelle, eine Frage, "Weekly Kaspa numbers in our newsletter,
@@ -84,7 +91,9 @@ BALKEN_UNTEN = 1100
 # #moderator-only, zum Termin postet scripts/karussell_post.py. Wochentag
 # 0 = montag.
 # schalter: einmalig Fr 6.11.2026 zum Reward Cut (Ben, 29.10.2026), look_motor.SCHALTER_TAG
-POSTZEIT = {"woche": (5, "13:00"), "story": (2, "18:00"), "meme": (5, "15:00"), "schalter": (4, "11:00")}
+# woche seit 23.11.2026 montags 19:00 nach dem daten-update der weekly numbers
+# (18:40), vorher sa 13:00; am 21.11. zeigte es noch die vorwoche (Ben)
+POSTZEIT = {"woche": (0, "19:00"), "story": (2, "18:00"), "meme": (5, "15:00"), "schalter": (4, "11:00")}
 UHRZEIT = {a: "%s %s" % (("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")[t], hm) for a, (t, hm) in POSTZEIT.items()}
 # Die Caption nach den Content-Regeln (Ben, 25.10.2026): fuenf Bloecke,
 # Haken mit Zahl, ein Satz, eine Frage, die Newsletter-Zeile, hoechstens
@@ -120,12 +129,22 @@ def stichtag(woche):
 
 
 def ausgaben_fuer(history, fuer):
-    """Die Montagsausgabe derselben Woche wie der Post-Samstag und die davor.
+    """Die Montagsausgabe derselben Woche wie der Posttag und die davor. Seit
+    23.11.2026 ist der Posttag der Montag selbst, bis dahin der Samstag.
     Ohne passende Ausgabe kein Entwurf, eine alte Woche waere ein falsches
     Datum im Bild."""
-    montag = (dt.date.fromisoformat(fuer) - dt.timedelta(days=5)).isoformat()
+    d = dt.date.fromisoformat(fuer)
+    montag = (d - dt.timedelta(days=d.weekday())).isoformat()
+    davor = (dt.date.fromisoformat(montag) - dt.timedelta(days=7)).isoformat()
     for i, e in enumerate(history):
         if e.get("week") == montag and i > 0:
+            # die texte sagen "than a week before" und "in a week". fehlt die
+            # ausgabe davor (9.11.2026: push der history gescheitert), waere der
+            # vergleich zwei wochen lang und die aussage falsch (Ben, 17.11.2026)
+            if history[i - 1].get("week") != davor:
+                raise Stopp("keine montagsausgabe %s vor der ausgabe %s in weekly-history.json (davor "
+                            "steht %s), ein wochenvergleich waere falsch"
+                            % (davor, montag, history[i - 1].get("week")))
             return e, history[i - 1]
     raise Stopp("keine montagsausgabe %s in weekly-history.json (letzte %s)"
                 % (montag, history[-1].get("week") if history else "-"))
@@ -209,6 +228,26 @@ def seiten_woche(jetzt, vorher, schwellen=None):
 
 # ------------------------------------------------------------ story
 
+ERKLAERER = "full explainer on YouTube"
+YOUTUBE = re.compile(r"^https://(www\.youtube\.com/(watch\?v=|shorts/|live/)|youtu\.be/)[\w-]{6,}")
+
+
+def video_url(st):
+    """Die YouTube-Adresse aus dem Feld "video" der Story-Datei, sonst "".
+    Ohne sie gibt es kein Erklaervideo, also auch keinen Satz dazu (Ben,
+    07.12.2026: zum Reward-Schritt am 5.12. gibt es keins)."""
+    v = str(st.get("video") or "").strip()
+    return v if YOUTUBE.match(v) else ""
+
+
+def zahl_im_satz(zahl, satz):
+    """True, wenn jede Ziffernfolge der grossen Zahl schon im Satz steht,
+    etwa "63 s" in "missed by 63 seconds". Dann haengt der Haken die Zahl
+    nicht noch einmal an (Ben, 07.12.2026)."""
+    teile = re.findall(r"\d+(?:[.,]\d+)*", zahl or "")
+    return bool(teile) and all(re.search(r"(?<![\d.,])%s(?![\d,]|\.\d)" % re.escape(t), satz) for t in teile)
+
+
 def seiten_story(st, fuer=None):
     """Seiten aus der Story-Datei. Prueft, dass sie fuer diesen Mittwoch ist
     und dass jede Zahl Datum und Quelle traegt."""
@@ -224,7 +263,7 @@ def seiten_story(st, fuer=None):
     except ValueError:
         raise Stopp("story-datei ohne gueltigen stand (JJJJ-MM-TT)")
     s = [{"art": "titel", "kopf": "THE STORY OF", "satz": st["titel"][len("the story of"):].strip(),
-          "datum": "%s \u00b7 full explainer on YouTube" % stand}]
+          "datum": stand + (" \u00b7 " + ERKLAERER if video_url(st) else "")}]
     for x in inhalt:
         if x.get("zahl") and not (x.get("datum") and x.get("quelle")):
             raise Stopp("story-seite %r hat eine zahl ohne datum oder quelle" % x.get("kopf"))
@@ -454,18 +493,31 @@ def bausteine_story(st, ss):
     b = {"frage": st.get("frage") or "what would you add to this story?",
          "pointe": st.get("pointe") or "the whole story in %d pages" % len(gedanken),
          "einordnung": ohne_zahl[0]["satz"] if ohne_zahl else ""}
+    yt = ", " + ERKLAERER if video_url(st) else ""
     if mit_zahl:
         x = mit_zahl[0]
         datum, _, quelle = x["datum"].partition(" \u00b7 ")
-        b["zahl_zuerst"] = "%s, %s" % (x["zahl"], x["satz"])
-        b["beobachtung"] = "%s, %s" % (x["satz"], x["zahl"])
-        b["satz"] = "the story of %s, %s, full explainer on YouTube" % (titel, x["datum"].replace(" \u00b7 ", ", "))
-        if quelle:
-            b["datum_voran"] = ("on %s, %s, %s" % (datum, x["zahl"], x["satz"]),
-                                "the story of %s, %s, full explainer on YouTube" % (titel, quelle))
+        # die grosse zahl nur anhaengen, wenn der satz sie nicht schon nennt
+        doppelt = zahl_im_satz(x["zahl"], x["satz"])
+        b["zahl_zuerst"] = x["satz"] if doppelt else "%s, %s" % (x["zahl"], x["satz"])
+        b["beobachtung"] = x["satz"] if doppelt else "%s, %s" % (x["satz"], x["zahl"])
+        # das datum nur einmal: steht tag und monat schon im titel, nennt
+        # der satz nur die quelle
+        tag_monat = " ".join(datum.split()[:2]).lower()
+        im_titel = bool(tag_monat) and re.search(r"\b%s\b" % re.escape(tag_monat), titel.lower())
+        if im_titel:
+            b["satz"] = "the story of %s%s%s" % (titel, ", " + quelle if quelle else "", yt)
+        else:
+            b["satz"] = "the story of %s, %s%s" % (titel, x["datum"].replace(" \u00b7 ", ", "), yt)
+        # auch der dritte satz nennt das datum nicht noch einmal
+        if tag_monat and re.search(r"\b%s\b" % re.escape(tag_monat), b["einordnung"].lower()):
+            b["einordnung"] = ""
+        if quelle and not im_titel:
+            b["datum_voran"] = ("on %s, %s" % (datum, b["zahl_zuerst"]),
+                                "the story of %s, %s%s" % (titel, quelle, yt))
     else:
         b["zahl_zuerst"] = st["titel"]
-        b["satz"] = "%s, full explainer on YouTube" % ss[0]["datum"].split(" \u00b7 ")[0]
+        b["satz"] = "%s%s" % (ss[0]["datum"].split(" \u00b7 ")[0], yt)
     return b
 
 
@@ -594,6 +646,17 @@ def vorbereiten(art, fuer, history=None, story=None, teiltag=False, stand=None):
         vorbereiten.bauplan, cap = caption_woche(ss, fuer=fuer, stand=stand, mit_plan=True)
     else:
         st = json.loads(Path(story or STORY).read_text(encoding="utf-8"))
+        if st.get("vorlage") == "kaspa-is":
+            # "kaspa is ___" (Ben, 19.11.2026), zahlen frisch, look v2, scripts/kaspa_ist.py
+            import kaspa_ist
+            try:
+                ss, cap, vorbereiten.bauplan = kaspa_ist.vorbereiten(st, fuer, stand=stand)
+            except kaspa_ist.Stopp as exc:
+                raise Stopp("kaspa is, %s" % exc)
+            fehler = text_pruefen(kaspa_ist.texte(ss)) + caption_pruefen(cap) + deckblatt_pruefen(ss)
+            if fehler:
+                raise Stopp("textpruefung, %s" % "; ".join(fehler))
+            return ss, cap
         ss = seiten_story(st, fuer)
         vorbereiten.bauplan, cap = caption_story(st, ss, fuer=fuer, stand=stand, mit_plan=True)
     fehler = text_pruefen(seiten_texte(ss)) + caption_pruefen(cap) + deckblatt_pruefen(ss)
@@ -608,7 +671,18 @@ LOOK_V2_AB = "2026-10-31"
 
 
 def v2(art, fuer):
-    return art == "schalter" or (art == "woche" and str(fuer) >= LOOK_V2_AB)
+    return art == "schalter" or (art == "woche" and str(fuer) >= LOOK_V2_AB) or story_vorlage(art, fuer) == "kaspa-is"
+
+
+def story_vorlage(art, fuer, pfad=None):
+    """Die Vorlage der Story-Datei fuer diesen Mittwoch, sonst None."""
+    if art != "story":
+        return None
+    try:
+        st = json.loads(Path(pfad or STORY).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return st.get("vorlage") if st.get("mittwoch") == str(fuer) else None
 
 
 def rendern(art, fuer, ss, looks, out, motiv=None, speicher=None, merken=False):
@@ -620,6 +694,12 @@ def rendern(art, fuer, ss, looks, out, motiv=None, speicher=None, merken=False):
         try:
             if art == "schalter":
                 bilder, info = look_motor.karussell_schalter(fuer, ss, out, speicher, merken=merken)
+            elif art == "story":
+                import kaspa_ist
+                try:
+                    bilder, info = kaspa_ist.bilder(fuer, ss, out, speicher, merken=merken)
+                except kaspa_ist.Stopp as exc:
+                    raise Stopp("kaspa is, %s" % exc)
             else:
                 bilder, info = look_motor.karussell_woche(fuer, ss, out, speicher, merken=merken)
         except look_motor.Stopp as exc:
@@ -711,7 +791,8 @@ PROBE_STORY = {
          "datum": "5 oct 2026", "quelle": "counted by kaspa pulse from the emission schedule"},
         {"kopf": "half in a year", "satz": "a year of steps leaves the reward at half of what it was"},
         {"kopf": "why it matters", "satz": "new supply shrinks on a fixed path that anyone can check"}],
-    "frage": "did you know the cut comes every month?"}
+    "frage": "did you know the cut comes every month?",
+    "video": "https://youtu.be/probe-nur-selbsttest"}
 
 
 def selbsttest():
@@ -750,6 +831,22 @@ def selbsttest():
         ok("ohne montagsausgabe der woche kein entwurf", False)
     except Stopp:
         ok("ohne montagsausgabe der woche kein entwurf", True)
+    # der fall vom 14.11.2026: am 9.11. ging der post raus, die history nicht
+    h14 = [{"week": "2026-10-26"}, {"week": "2026-11-02"}]
+    try:
+        ausgaben_fuer(h14, "2026-11-14")
+        ok("14.11., ausgabe 9.11. fehlt in der history, kein entwurf", False)
+    except Stopp as exc:
+        ok("14.11., ausgabe 9.11. fehlt in der history, kein entwurf",
+           "keine montagsausgabe 2026-11-09" in str(exc))
+    try:
+        ausgaben_fuer(h14 + [{"week": "2026-11-16"}], "2026-11-21")
+        ok("21.11. mit luecke davor, kein zwei-wochen-vergleich als wochenvergleich", False)
+    except Stopp as exc:
+        ok("21.11. mit luecke davor, kein zwei-wochen-vergleich als wochenvergleich",
+           "keine montagsausgabe 2026-11-09 vor der ausgabe 2026-11-16" in str(exc))
+    j, v = ausgaben_fuer(h14 + [{"week": "2026-11-09"}, {"week": "2026-11-16"}], "2026-11-21")
+    ok("21.11. mit beiden ausgaben, 16.11. gegen 9.11.", (j["week"], v["week"]) == ("2026-11-16", "2026-11-09"))
     ok("texte halten die wachen", not text_pruefen(seiten_texte(ss)))
     c = caption_woche(ss)
     ok("caption nach den content-regeln (%s)" % "; ".join(caption_pruefen(c)), not caption_pruefen(c))
@@ -782,8 +879,10 @@ def selbsttest():
     ok("sechs hashtags fallen auf", bool(caption_pruefen(c.replace(TAGS, TAGS + " #a #b #c"))))
     ok("caption ohne quelle faellt auf", bool(caption_pruefen(c.replace("source ", "from "))))
     ok("deckblatt ohne diagramm", not deckblatt_pruefen(ss) and bool(deckblatt_pruefen(ss[1:])))
-    ok("entwurf nennt postzeit und veto", veto_satz("woche", "2026-10-31")
-       .startswith("geht um 13:00 raus, Veto: karussell-stopp"))
+    ok("entwurf nennt postzeit und veto", veto_satz("woche", "2026-11-02")
+       .startswith("geht um 19:00 raus, Veto: karussell-stopp"))
+    ok("montags-karussell nimmt die ausgabe desselben montags", ausgaben_fuer(
+        [{"week": "2026-11-09"}, {"week": "2026-11-16"}, {"week": "2026-11-23"}], "2026-11-23")[0]["week"] == "2026-11-23")
     ok("caption mit link faellt auf", bool(caption_pruefen(c + " kaspapulse.com/ig")))
     ok("echtzeit faellt auf", bool(text_pruefen(["hashrate right now at 360 PH/s on 10 oct"])))
     ok("counted bei fremder quelle faellt auf", bool(text_pruefen(["week to 10 oct, counted · source defillama"])))
@@ -800,6 +899,41 @@ def selbsttest():
     cs = caption_story(PROBE_STORY, st)
     ok("story-caption nennt das video ohne link (%s)" % "; ".join(caption_pruefen(cs)),
        "full explainer on YouTube" in cs and not caption_pruefen(cs))
+    # ohne "video" kein erklaervideo, weder auf der titelseite noch in der
+    # caption (Ben, 07.12.2026)
+    for name, ohne in (("ohne video", {k: v for k, v in PROBE_STORY.items() if k != "video"}),
+                       ("video ohne youtube-adresse", dict(PROBE_STORY, video="https://example.com/v"))):
+        so = seiten_story(ohne, "2026-10-28")
+        co = caption_story(ohne, so)
+        ok("story %s nennt kein erklaervideo, titel %r %s" % (name, so[0]["datum"], caption_pruefen(co)),
+           "youtube" not in (so[0]["datum"] + co).lower() and "explainer" not in (so[0]["datum"] + co).lower()
+           and so[0]["datum"] == "as of 22 oct 2026" and not caption_pruefen(co))
+    ok("die video-adresse steht nie in der caption", "youtu" not in cs.replace("YouTube", ""))
+    # keine doppelten angaben im haken und im satz (Ben, 07.12.2026, story 9.12.)
+    doppel = dict({k: v for k, v in PROBE_STORY.items() if k != "video"},
+                  titel="the story of the reward step on 5 dec", stand="2026-12-05",
+                  seiten=[{"kopf": "the step", "satz": "the reward step landed on 5 dec at 00:32 UTC and 31 seconds",
+                           "datum": "5 dec 2026", "quelle": "counted on our own node"},
+                          {"kopf": "7 days out", "satz": "our forecast from 7 days out missed by 63 seconds",
+                           "zahl": "63 s", "datum": "5 dec 2026", "quelle": "counted by kaspa pulse"},
+                          {"kopf": "the band", "satz": "2 of 4 forecasts landed inside their band",
+                           "zahl": "2 of 4", "datum": "5 dec 2026", "quelle": "counted by kaspa pulse"}])
+    bd = bausteine_story(doppel, seiten_story(doppel))
+    ok("haken haengt die zahl nicht an, wenn der satz sie nennt (%r)" % bd["zahl_zuerst"],
+       bd["zahl_zuerst"] == bd["beobachtung"] == "our forecast from 7 days out missed by 63 seconds")
+    ok("datum nur einmal, wenn der titel es traegt (%r)" % bd["satz"],
+       bd["satz"] == "the story of the reward step on 5 dec, counted by kaspa pulse" and "datum_voran" not in bd)
+    ok("einordnung faellt weg, wenn sie das datum wiederholt", bd["einordnung"] == "")
+    cd = caption_story(doppel, seiten_story(doppel))
+    ok("caption ohne doppelte angaben haelt die regeln (%s)" % "; ".join(caption_pruefen(cd)),
+       not caption_pruefen(cd) and ", 63 s" not in cd and cd.lower().count("5 dec") == 1)
+    ok("zahl im satz erkennt 1.84 nicht in 1.849 und 63 nicht in 630",
+       zahl_im_satz("63 s", "missed by 63 seconds") and not zahl_im_satz("63 s", "missed by 630 seconds")
+       and not zahl_im_satz("1.84 KAS", "pays 1.849 KAS") and zahl_im_satz("2 of 4", "2 of 4 landed")
+       and not zahl_im_satz("2.06 KAS", "the reward per block fell to this on 5 oct"))
+    bp = bausteine_story(PROBE_STORY, st)
+    ok("ohne doppel bleibt die zahl am haken und das datum im satz",
+       bp["zahl_zuerst"].startswith("2.06 KAS, ") and "5 oct 2026" in bp["satz"] and "datum_voran" in bp)
     for name, kaputt in (("falscher mittwoch", dict(PROBE_STORY, mittwoch="2026-10-21")),
                          ("zahl ohne quelle", dict(PROBE_STORY, seiten=[dict(PROBE_STORY["seiten"][1], quelle="")]
                                                    + PROBE_STORY["seiten"][:3])),
@@ -812,12 +946,80 @@ def selbsttest():
             ok("story stoppt bei %s" % name, True)
     ok("naechster samstag nach freitag 23.10. ist der 24.10.",
        naechster(5, dt.date(2026, 10, 23)) == "2026-10-24")
+    # schutz der story-datei (Ben, 20.11.2026)
+    import tempfile as _tf
+    sp = Path(_tf.mkdtemp(prefix="story-")) / "karussell-story.json"
+    sp.write_text(json.dumps({"mittwoch": "2026-11-25", "vorlage": "kaspa-is"}), encoding="utf-8")
+    neu = {"mittwoch": "2026-11-25", "titel": "the story of something else"}
+    try:
+        story_schreiben(neu, sp, heute=dt.date(2026, 11, 20))
+        geschuetzt = False
+    except Stopp:
+        geschuetzt = True
+    ok("vorlage fuer einen kommenden mittwoch wird nicht ersetzt", geschuetzt
+       and json.loads(sp.read_text())["vorlage"] == "kaspa-is")
+    ok("am mittwoch selbst auch nicht", _wirft(lambda: story_schreiben(neu, sp, heute=dt.date(2026, 11, 25))))
+    story_schreiben(neu, sp, heute=dt.date(2026, 11, 26))
+    ok("nach dem mittwoch darf die naechste story kommen", json.loads(sp.read_text())["titel"].endswith("else"))
+    sp.write_text(json.dumps({"mittwoch": "2026-11-25", "vorlage": "kaspa-is"}), encoding="utf-8")
+    story_schreiben(neu, sp, force=True, heute=dt.date(2026, 11, 20))
+    ok("mit force geht es", "vorlage" not in json.loads(sp.read_text()))
+    sp.write_text(json.dumps({"mittwoch": "2026-11-25", "titel": "the story of x"}), encoding="utf-8")
+    story_schreiben(neu, sp, heute=dt.date(2026, 11, 20))
+    ok("eine story ohne vorlage darf ersetzt werden", json.loads(sp.read_text())["titel"].endswith("else"))
     print("%d fehler" % fehler)
     return 1 if fehler else 0
 
 
+def _wirft(fn):
+    try:
+        fn()
+        return False
+    except Stopp:
+        return True
+
+
+def story_schreiben(daten, pfad=None, force=False, heute=None):
+    """Schreibt data/karussell-story.json, aber nie ueber eine Datei mit
+    gesetzter "vorlage" fuer einen Mittwoch, der heute oder spaeter liegt,
+    ausser mit force (Ben, 20.11.2026). So ersetzt die Routine
+    "Donnerstags-Erklaerer vorbereiten" die Vorlage "kaspa is" fuer den
+    25.11. nicht. Gibt den Pfad zurueck."""
+    pfad = Path(pfad or STORY)
+    heute = heute or dt.datetime.now(dt.timezone.utc).date()
+    try:
+        alt = json.loads(pfad.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        alt = {}
+    if alt.get("vorlage") and not force:
+        try:
+            mi = dt.date.fromisoformat(str(alt.get("mittwoch", "")))
+        except ValueError:
+            mi = None
+        if mi and mi >= heute:
+            raise Stopp("story-datei traegt die vorlage %r fuer mittwoch %s, das ist heute oder spaeter. "
+                        "nicht ueberschrieben, mit --force geht es trotzdem" % (alt["vorlage"], mi))
+    pfad.write_text(json.dumps(daten, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return pfad
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["story-setzen"]:
+        # python3 scripts/karussell.py story-setzen neue-story.json [--force]
+        sp = argparse.ArgumentParser(prog="karussell.py story-setzen")
+        sp.add_argument("datei")
+        sp.add_argument("--force", action="store_true")
+        b = sp.parse_args(argv[1:])
+        try:
+            ziel = story_schreiben(json.loads(Path(b.datei).read_text(encoding="utf-8")), force=b.force)
+        except Stopp as exc:
+            print("ABBRUCH %s" % exc)
+            return 1
+        print("story-datei geschrieben, %s" % ziel)
+        return 0
     ap.add_argument("art", nargs="?", choices=["woche", "story"])
     ap.add_argument("--fuer", default="", help="post-datum JJJJ-MM-TT, ohne: der naechste sa bzw. mi")
     ap.add_argument("--out", default="graphics/karussell")

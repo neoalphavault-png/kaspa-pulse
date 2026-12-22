@@ -20,7 +20,7 @@ gepostet hat sie niemand. Ab jetzt laeuft jeder Termin in zwei Schritten:
   probe     beides in einem Lauf, nie veroeffentlicht, nichts gemerkt. Der
             Vorschau-Lauf, nach dem Ben KARUSSELL_LIVE setzt.
 
-TERMINE (karussell.POSTZEIT): woche Sa 13:00 (bis 5.11.2026 11:00), story Mi 18:00, meme Sa 15:00,
+TERMINE (karussell.POSTZEIT): woche Mo 19:00 (seit 23.11.2026, vorher Sa 13:00), story Mi 18:00, meme Sa 15:00,
 einmalig schalter Fr 6.11.2026 11:00 (Reward Cut), Entwurf jeweils 2 Stunden vorher. Der Takt kommt von c2.
 
 SCHARF nur, wenn alles zusammenkommt:
@@ -36,6 +36,11 @@ Trocken heisst: Container anlegen und pruefen, nicht veroeffentlichen.
 MEME. Ein Motiv geht nur einmal raus. Ist das Motiv aus meme_wahr.MOTIV schon
 gepostet, kommt kein Entwurf, nur eine Zeile nach #moderator-only, dass ein
 neues Motiv fehlt. Kein Meme ist besser als dasselbe Meme jede Woche.
+
+TOP 5 WALLETS (Ben, 08.12.2026). An einem Samstag in wallets_woche.FREIGABE
+(nur Sa 12.12.2026) baut der Meme-Takt statt des Memes das Karussell
+"largest balance changes of the week" aus scripts/wallets_woche.py. Art und
+Takt bleiben "meme", die Meme-Sperre gilt an dem Tag nicht.
 
 GEHEIMNISSE nur aus der Umgebung: INSTAGRAM_PAGE_TOKEN, MEDIA_REPO_TOKEN,
 DISCORD_WEBHOOK_LOG, GITHUB_TOKEN. Jede Ausgabe laeuft durch sauber().
@@ -211,7 +216,16 @@ def fuer_aufloesen(art, fuer, now=None):
 def bauen(art, fuer, out, look, motiv=None, speicher=None, merken=False):
     """(seiten-texte, caption, bilder, motiv) im Look aus dem Raster."""
     import karussell
-    if art == "meme":
+    if wallets(art, fuer):
+        # top 5 wallets statt meme, einmal freigegeben (Ben, 08.12.2026), scripts/wallets_woche.py
+        import wallets_woche
+        try:
+            ss, cap, bilder = wallets_woche.bauen(fuer, out, speicher, merken=merken)
+        except wallets_woche.Stopp as exc:
+            raise Stopp("wallets, %s" % exc)
+        fehler = karussell.caption_pruefen(cap) + karussell.deckblatt_pruefen(ss)
+        motiv = ""
+    elif art == "meme":
         import meme_wahr
         ss, cap, bilder = meme_wahr.bauen(fuer, out, "messung", (look,), motiv)
         fehler = meme_wahr.pruefen(ss, cap) + karussell.caption_pruefen(cap) + karussell.deckblatt_pruefen(ss)
@@ -235,6 +249,24 @@ def meme_wahr_bauen():
     return meme_wahr.bauen
 
 
+def wallets(art, fuer):
+    """Am freigegebenen Samstag laeuft im Meme-Takt das Karussell "largest
+    balance changes of the week" statt des Memes (Ben, 08.12.2026)."""
+    if art != "meme":
+        return False
+    import wallets_woche
+    return wallets_woche.dran(fuer)
+
+
+def bauer(art, fuer):
+    """Die Funktion, die bauplan und stimm_stand des Entwurfs traegt."""
+    import karussell
+    if wallets(art, fuer):
+        import wallets_woche
+        return wallets_woche.bauen
+    return meme_wahr_bauen() if art == "meme" else karussell.vorbereiten
+
+
 def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, senden=True, stimme_pfad=None):
     """Baut den Entwurf, legt das Manifest ab und schickt ihn nach ops.
     Gibt das Manifest zurueck, oder None, wenn nichts dran ist."""
@@ -242,7 +274,7 @@ def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, send
     import look_takt
     termin_pruefen(art, fuer)
     log = log_lesen(log_pfad)
-    if art == "meme":
+    if art == "meme" and not wallets(art, fuer):
         meme_sperre(log, fuer)
     sp = look_takt.lesen(speicher_pfad)
     serie = "meme" if art == "meme" else "karussell"
@@ -251,15 +283,16 @@ def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, send
     motiv = look_takt.raster_motiv(sp, serie, fuer) if hintergrund.aktiv(fuer) else None
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    if karussell.v2(art, fuer):
+    if karussell.v2(art, fuer) or wallets(art, fuer):
         motiv = None                      # look v2 traegt keine generativen hintergruende
     ss, cap, bilder, motiv_meme = bauen(art, fuer, out, look, motiv, speicher=sp, merken=not probe)
-    if karussell.v2(art, fuer):
-        info = getattr(karussell.rendern, "info", {}) or {}
+    if karussell.v2(art, fuer) or wallets(art, fuer):
+        import wallets_woche
+        info = (getattr(wallets_woche.bauen, "info", {}) if wallets(art, fuer)
+                else getattr(karussell.rendern, "info", {})) or {}
         look = "v2 " + "/".join(x["look"] for x in info.get("seiten", []))
     m = {"art": art, "fuer": fuer, "postzeit": postzeit(art, fuer).isoformat(), "look": look,
-         "caption": cap, "bauplan": getattr(meme_wahr_bauen() if art == "meme" else karussell.vorbereiten,
-                                             "bauplan", ""), "motiv": motiv_meme, "hintergrund": motiv, "probe": probe,
+         "caption": cap, "bauplan": getattr(bauer(art, fuer), "bauplan", ""), "motiv": motiv_meme, "hintergrund": motiv, "probe": probe,
          "bilder": [{"datei": Path(b).name, "sha256": sha(b)} for b in bilder],
          "zahlen": zahlen_aus(ss)}
     (out / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -272,17 +305,34 @@ def entwurf(art, fuer, out, probe=False, log_pfad=None, speicher_pfad=None, send
         if stopp_gesetzt(fuer):
             vor += "STOPP GESETZT (KARUSSELL_STOPP), geht nicht raus. "
         karussell.ops_senden(art, fuer, look, bilder, cap, vor=vor)
+        if probe and art == "story" and karussell.story_vorlage(art, fuer) == "kaspa-is":
+            zweite_variante(fuer, ss, cap, out, sp)
     if not probe:
         look_takt.raster_merken(sp, serie, fuer)
         look_takt.schreiben(sp, speicher_pfad)
         # stimm-regel (Ben, 07.11.2026): der bauplan der caption gilt ab jetzt
         # fuer den tag, die naechsten kanaele sehen ihn in data/stimme-stand.json
-        stimm_stand = getattr(meme_wahr_bauen(), "stimm_stand", None) if art == "meme" else \
-            getattr(karussell.vorbereiten, "stimm_stand", None)
+        stimm_stand = getattr(bauer(art, fuer), "stimm_stand", None)
         if stimm_stand is not None:
             import stimme
             stimme.schreiben(stimm_stand, stimme_pfad, heute=fuer)
     return m
+
+
+def zweite_variante(fuer, ss, cap, out, speicher, sender=None):
+    """Bei einer Probe von "kaspa is" auch die andere Variante bauen und nach
+    #ops-log schicken, damit Ben beide nebeneinander sieht (Ben, 25.11.2026).
+    Gepostet wird weiter nur die Variante aus der Story-Datei."""
+    import json as _json
+    import karussell
+    import kaspa_ist
+    jetzt = ss[0].get("variante") or "v2"
+    andere = "zweifarbig" if jetzt == "v2" else "v2"
+    ss2 = [dict(x, variante=andere) for x in ss]
+    bilder2, _ = kaspa_ist.bilder(fuer, ss2, Path(out) / andere, _json.loads(_json.dumps(speicher)), merken=False)
+    (sender or karussell.ops_senden)("story", fuer, andere, bilder2, cap,
+                                     vor="PROBE, VARIANTE %s ZUM VERGLEICH, geht nicht raus. " % andere.upper())
+    return bilder2
 
 
 # ------------------------------------------------------------ artefakt
@@ -570,7 +620,9 @@ def community_melden(fuer, eintrag=None, manifest=None, grund_kein="", probe=Fal
         return None
     gepostet = bool(eintrag and eintrag.get("modus") == "scharf" and eintrag.get("permalink"))
     ab = ig().berlin(postzeit("woche", fuer) + COMMUNITY_AB)
-    kopf = "%s Sa ab %s, Instagram-App, Kanal Kaspa Community." % (ops_melden.VON_HAND, ab.strftime("%H:%M"))
+    # der wochentag aus der postzeit, seit 23.11.2026 montag statt samstag
+    kopf = "%s %s ab %s, Instagram-App, Kanal Kaspa Community." % (
+        ops_melden.VON_HAND, ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")[ab.weekday()], ab.strftime("%H:%M"))
     if not gepostet:
         if community_eintrag(log, fuer, "log"):
             return None
@@ -610,15 +662,17 @@ def posten(art, fuer, quelle=None, start="hand", probe=False, log_pfad=None, now
     grund = faellig(art, fuer, start, log, now)
     if grund:
         raise NichtFaellig(grund)
-    if art == "meme":
+    if art == "meme" and not wallets(art, fuer):
         meme_sperre(log, fuer)
     if quelle is None:
         quelle = artefakt_holen(art, fuer, tempfile.mkdtemp(prefix="karussell-"))
     m, bilder = manifest_lesen(quelle, art, fuer)
+    posten.stand = {"manifest": m, "bilder": list(bilder)}
     import look_takt
     scharf = start == "takt" and live() and not probe and not look_takt.trockenlauf()
     sag("%s fuer %s, %d seiten, %s" % (art, fuer, len(bilder), "SCHARF" if scharf else "trocken"))
     jpegs = [ig().jpeg(b, Path(quelle) / "jpg") for b in bilder]
+    posten.stand["bilder"] = list(jpegs)
     ids, urls = [], []
     eintrag = {"art": art, "fuer": fuer, "modus": "scharf" if scharf else "trocken", "start": start,
                "seiten": len(bilder), "look": m["look"], "motiv": m.get("motiv", ""),
@@ -653,7 +707,50 @@ def posten(art, fuer, quelle=None, start="hand", probe=False, log_pfad=None, now
     return eintrag
 
 
+# ------------------------------------------------------------ von hand
+
+def von_hand_text(art, fuer, grund, caption=None):
+    """Die Meldung nach #moderator-only, wenn posten rot endet (Ben,
+    19.11.2026): Uhrzeit, Plattform, was zu tun ist, die Caption als
+    Codeblock zum Kopieren. Die Seiten haengen als Bilder an."""
+    import karussell
+    import ops_melden
+    zeit = "%s %s Berlin" % (fuer, karussell.POSTZEIT[art][1] if art in karussell.POSTZEIT else "")
+    was = ("karussell %s fuer %s ging nicht raus (%s). bitte die seiten in dieser reihenfolge von hand "
+           "posten" % (art, fuer, ops_melden.sauber(grund)[:300]))
+    rest = ("CAPTION\n```\n%s\n```" % caption) if caption else "kein entwurf lesbar, die seiten fehlen"
+    return ops_melden.hand_text(zeit.strip(), "instagram", was, rest=rest)
+
+
+def von_hand_melden(art, fuer, grund, stand=None, sender=None):
+    """Schickt die Meldung mit den Seiten als Bilder. Passt die Caption nicht
+    in die Nachricht, haengt sie zusaetzlich als caption.txt an. Gibt den
+    Text zurueck."""
+    import ops_melden
+    stand = stand or {}
+    m = stand.get("manifest") or {}
+    bilder = [Path(b) for b in stand.get("bilder") or [] if Path(b).exists()]
+    text = von_hand_text(art, fuer, grund, m.get("caption"))
+    dateien = [(b, "image/jpeg" if b.suffix.lower() in (".jpg", ".jpeg") else "image/png") for b in bilder]
+    if m.get("caption") and len(text) > ops_melden.GRENZE - len(ops_melden.VON_HAND) - 2:
+        cap = Path(tempfile.mkdtemp(prefix="karussell-cap-")) / "caption.txt"
+        cap.write_text(m["caption"] + "\n", encoding="utf-8")
+        text = von_hand_text(art, fuer, grund).replace("kein entwurf lesbar, die seiten fehlen",
+                                                        "die caption haengt als caption.txt an")
+        dateien = dateien[:ops_melden.MAX_DATEIEN - 1] + [(cap, "text/plain")]
+    (sender or ops_melden.hand)(text, dateien[:ops_melden.MAX_DATEIEN], was="karussell von hand")
+    return text
+
+
 # ------------------------------------------------------------ selbsttest
+
+def _stoppt(fn):
+    try:
+        fn()
+        return False
+    except Stopp:
+        return True
+
 
 def selbsttest():
     import karussell
@@ -669,9 +766,10 @@ def selbsttest():
     os.environ.pop("KARUSSELL_STOPP", None)
     os.environ.pop("KARUSSELL_LIVE", None)
     utc = dt.timezone.utc
-    sa_1300 = dt.datetime(2026, 10, 31, 12, 0, tzinfo=utc)       # 13:00 berlin, winterzeit
-    ok("postzeiten woche sa 13:00, story mi 18:00, meme sa 15:00, schalter fr 11:00",
-       karussell.POSTZEIT == {"woche": (5, "13:00"), "story": (2, "18:00"), "meme": (5, "15:00"),
+    # das wochen-karussell montags 19:00 berlin (seit 23.11.2026, Ben)
+    sa_1300 = dt.datetime(2026, 11, 2, 18, 0, tzinfo=utc)        # mo 19:00 berlin, winterzeit
+    ok("postzeiten woche mo 19:00, story mi 18:00, meme sa 15:00, schalter fr 11:00",
+       karussell.POSTZEIT == {"woche": (0, "19:00"), "story": (2, "18:00"), "meme": (5, "15:00"),
                               "schalter": (4, "11:00")})
     ok("schalter fr 6.11. 11:00 berlin ist 10:00 utc",
        postzeit("schalter", "2026-11-06").astimezone(utc) == dt.datetime(2026, 11, 6, 10, 0, tzinfo=utc))
@@ -682,35 +780,34 @@ def selbsttest():
         ok("schalter nur am 6.11.", True)
     ok("schalter ohne datum ist der naechste freitag",
        fuer_aufloesen("schalter", "", dt.datetime(2026, 11, 5, 17, 0, tzinfo=utc)) == "2026-11-06")
-    ok("woche sa 31.10. 13:00 berlin ist 12:00 utc", postzeit("woche", "2026-10-31").astimezone(utc) == sa_1300)
-    ok("woche: 11:00 berlin, der alte termin, ist nicht mehr im fenster",
-       "fenster" in (faellig("woche", "2026-10-31", "takt", {"posts": []},
-                             dt.datetime(2026, 10, 31, 10, 0, tzinfo=utc)) or ""))
-    ok("woche: 12:30 berlin, die zeit der tagesgrafik, ist nicht im fenster",
-       "fenster" in (faellig("woche", "2026-10-31", "takt", {"posts": []},
-                             dt.datetime(2026, 10, 31, 11, 30, tzinfo=utc)) or ""))
+    ok("woche mo 2.11. 19:00 berlin ist 18:00 utc", postzeit("woche", "2026-11-02").astimezone(utc) == sa_1300)
+    ok("woche: 18:40 berlin, das daten-update der weekly numbers, ist nicht im fenster",
+       "fenster" in (faellig("woche", "2026-11-02", "takt", {"posts": []},
+                             dt.datetime(2026, 11, 2, 17, 40, tzinfo=utc)) or ""))
+    ok("woche: der alte samstag ist nicht mehr der posttag",
+       _stoppt(lambda: termin_pruefen("woche", "2026-10-31")))
     ok("entwurf 2 stunden vorher", VORLAUF == dt.timedelta(hours=2))
     leer = {"posts": []}
-    ok("im fenster faellig", faellig("woche", "2026-10-31", "takt", leer, sa_1300) is None)
-    ok("zu frueh nicht faellig", "fenster" in (faellig("woche", "2026-10-31", "takt", leer,
+    ok("im fenster faellig", faellig("woche", "2026-11-02", "takt", leer, sa_1300) is None)
+    ok("zu frueh nicht faellig", "fenster" in (faellig("woche", "2026-11-02", "takt", leer,
                                                      sa_1300 - dt.timedelta(minutes=30)) or ""))
-    ok("zwei stunden zu spaet nicht faellig", "fenster" in (faellig("woche", "2026-10-31", "takt", leer,
+    ok("zwei stunden zu spaet nicht faellig", "fenster" in (faellig("woche", "2026-11-02", "takt", leer,
                                                                   sa_1300 + dt.timedelta(hours=2)) or ""))
-    ok("anderer tag nicht faellig", "nicht heute" in (faellig("woche", "2026-10-31", "takt", leer,
+    ok("anderer tag nicht faellig", "nicht heute" in (faellig("woche", "2026-11-02", "takt", leer,
                                                             sa_1300 - dt.timedelta(days=1)) or ""))
-    ok("von hand ohne fenster", faellig("woche", "2026-10-31", "hand", leer, sa_1300 - dt.timedelta(days=3)) is None)
-    os.environ["KARUSSELL_STOPP"] = "2026-10-31"
-    ok("stopp mit datum greift", "STOPP" in (faellig("woche", "2026-10-31", "takt", leer, sa_1300) or ""))
+    ok("von hand ohne fenster", faellig("woche", "2026-11-02", "hand", leer, sa_1300 - dt.timedelta(days=3)) is None)
+    os.environ["KARUSSELL_STOPP"] = "2026-11-02"
+    ok("stopp mit datum greift", "STOPP" in (faellig("woche", "2026-11-02", "takt", leer, sa_1300) or ""))
     os.environ["KARUSSELL_STOPP"] = "immer"
-    ok("stopp immer greift, auch von hand", bool(faellig("woche", "2026-10-31", "hand", leer, sa_1300)))
+    ok("stopp immer greift, auch von hand", bool(faellig("woche", "2026-11-02", "hand", leer, sa_1300)))
     os.environ["KARUSSELL_STOPP"] = "2026-10-24"
-    ok("stopp fuer einen anderen tag greift nicht", faellig("woche", "2026-10-31", "takt", leer, sa_1300) is None)
+    ok("stopp fuer einen anderen tag greift nicht", faellig("woche", "2026-11-02", "takt", leer, sa_1300) is None)
     os.environ.pop("KARUSSELL_STOPP")
-    gepostet = {"posts": [{"art": "woche", "fuer": "2026-10-31", "modus": "scharf", "media": "1", "permalink": "p"},
+    gepostet = {"posts": [{"art": "woche", "fuer": "2026-11-02", "modus": "scharf", "media": "1", "permalink": "p"},
                           {"art": "meme", "fuer": "2026-10-31", "modus": "scharf", "media": "2",
                            "motiv": "kaspa-chemie"},
                           {"art": "story", "fuer": "2026-11-04", "modus": "trocken"}]}
-    ok("schon gepostet nicht noch einmal", "schon gepostet" in (faellig("woche", "2026-10-31", "takt",
+    ok("schon gepostet nicht noch einmal", "schon gepostet" in (faellig("woche", "2026-11-02", "takt",
                                                                        gepostet, sa_1300) or ""))
     ok("ein trockener eintrag sperrt nicht", schon_gepostet(gepostet, "story", fuer="2026-11-04") is None)
     ok("ein meme-motiv nur einmal", schon_gepostet(gepostet, "meme", motiv="kaspa-chemie") is not None)
@@ -725,7 +822,7 @@ def selbsttest():
         ok("woche an einem freitag stoppt", True)
     ok("ohne datum der naechste samstag", fuer_aufloesen("meme", "", dt.datetime(2026, 10, 25, 12, tzinfo=utc))
        == "2026-10-31")
-    ok("am posttag selbst heute", fuer_aufloesen("woche", "", sa_1300) == "2026-10-31")
+    ok("am posttag selbst heute", fuer_aufloesen("woche", "", sa_1300) == "2026-11-02")
     os.environ["MEDIA_REPO_TOKEN"] = "ghp_" + "x" * 30
     ok("sauber verbirgt den media-token", "ghp_" not in sauber("fehler bei " + os.environ["MEDIA_REPO_TOKEN"]))
 
@@ -737,14 +834,14 @@ def selbsttest():
     quelle.mkdir()
     bilder = []
     for i in range(3):
-        p = quelle / ("karussell-woche-2026-10-31-%d-hell.png" % (i + 1))
+        p = quelle / ("karussell-woche-2026-11-02-%d-hell.png" % (i + 1))
         Image.new("RGB", (1080, 1350), (238, 243, 241)).save(p)
         bilder.append(p)
     ss = karussell.seiten_woche(*reversed(json.loads((REPO / "data" / "weekly-history.json")
                                                      .read_text(encoding="utf-8"))[-2:]))
     cap = karussell.caption_woche(ss)
     (quelle / "manifest.json").write_text(json.dumps({
-        "art": "woche", "fuer": "2026-10-31", "look": "hell", "caption": cap, "motiv": "",
+        "art": "woche", "fuer": "2026-11-02", "look": "hell", "caption": cap, "motiv": "",
         "bilder": [{"datei": b.name, "sha256": sha(b)} for b in bilder]}), encoding="utf-8")
     aufrufe = []
     zustand = {"asset": 0, "geloescht": [], "graph_kaputt": False}
@@ -779,7 +876,7 @@ def selbsttest():
     os.environ["IG_USER_ID"] = "17841400000000000"
     try:
         logp = tmp / "log.json"
-        e = posten("woche", "2026-10-31", quelle=quelle, start="hand", log_pfad=logp, takt=0)
+        e = posten("woche", "2026-11-02", quelle=quelle, start="hand", log_pfad=logp, takt=0)
         g = [a for a in aufrufe if a[0] == "graph"]
         kinder = [a for a in g if a[3].get("is_carousel_item") == "true"]
         haupt = [a for a in g if a[3].get("media_type") == "CAROUSEL"]
@@ -794,17 +891,17 @@ def selbsttest():
         # vom takt, live, im fenster: veroeffentlicht
         os.environ["KARUSSELL_LIVE"] = "true"
         aufrufe.clear()
-        e = posten("woche", "2026-10-31", quelle=quelle, start="takt", log_pfad=logp, now=sa_1300, takt=0)
+        e = posten("woche", "2026-11-02", quelle=quelle, start="takt", log_pfad=logp, now=sa_1300, takt=0)
         ok("takt plus KARUSSELL_LIVE veroeffentlicht", e["modus"] == "scharf" and e["media"] == "999"
            and any(a[0] == "graph" and a[2].endswith("media_publish") for a in aufrufe))
         try:
-            posten("woche", "2026-10-31", quelle=quelle, start="takt", log_pfad=logp, now=sa_1300, takt=0)
+            posten("woche", "2026-11-02", quelle=quelle, start="takt", log_pfad=logp, now=sa_1300, takt=0)
             ok("zweiter lauf am selben termin postet nicht", False)
         except NichtFaellig:
             ok("zweiter lauf am selben termin postet nicht", True)
         # probe: nie scharf, nichts im log
         logp2 = tmp / "log2.json"
-        e = posten("woche", "2026-10-31", quelle=quelle, start="takt", probe=True, log_pfad=logp2,
+        e = posten("woche", "2026-11-02", quelle=quelle, start="takt", probe=True, log_pfad=logp2,
                    now=sa_1300, takt=0)
         ok("probe ist nie scharf und schreibt kein log", e["modus"] == "trocken" and not logp2.exists())
         os.environ.pop("KARUSSELL_LIVE")
@@ -827,7 +924,7 @@ def selbsttest():
         zustand["geloescht"].clear()
         zustand["graph_kaputt"] = True
         try:
-            posten("woche", "2026-10-31", quelle=quelle, start="hand", log_pfad=tmp / "log4.json", takt=0)
+            posten("woche", "2026-11-02", quelle=quelle, start="hand", log_pfad=tmp / "log4.json", takt=0)
             ok("graph-fehler stoppt", False)
         except Stopp:
             ok("graph-fehler stoppt, anhaenge trotzdem entfernt", len(zustand["geloescht"]) == 3)
@@ -835,12 +932,12 @@ def selbsttest():
         # ein veraendertes bild wird nicht gepostet
         Image.new("RGB", (1080, 1350), (0, 0, 0)).save(bilder[1])
         try:
-            manifest_lesen(quelle, "woche", "2026-10-31")
+            manifest_lesen(quelle, "woche", "2026-11-02")
             ok("ein bild, das vom entwurf abweicht, stoppt", False)
         except Stopp:
             ok("ein bild, das vom entwurf abweicht, stoppt", True)
         try:
-            manifest_lesen(einzel, "woche", "2026-10-31")
+            manifest_lesen(einzel, "woche", "2026-11-02")
             ok("ein entwurf fuer eine andere art stoppt", False)
         except Stopp:
             ok("ein entwurf fuer eine andere art stoppt", True)
@@ -865,10 +962,10 @@ def selbsttest():
     try:
         Image.new("RGB", (1080, 1350), (238, 243, 241)).save(bilder[1])
         (quelle / "manifest.json").write_text(json.dumps({
-            "art": "woche", "fuer": "2026-10-31", "look": "hell", "caption": cap, "motiv": "",
+            "art": "woche", "fuer": "2026-11-02", "look": "hell", "caption": cap, "motiv": "",
             "bilder": [{"datei": b.name, "sha256": sha(b)} for b in bilder]}), encoding="utf-8")
         aufrufe.clear()
-        e = posten("woche", "2026-10-31", quelle=quelle, start="hand", probe=True, log_pfad=tmp / "log5.json",
+        e = posten("woche", "2026-11-02", quelle=quelle, start="hand", probe=True, log_pfad=tmp / "log5.json",
                    takt=0)
         bilder_urls = [a[3].get("image_url") for a in aufrufe if a[0] == "graph" and a[3].get("image_url")]
         ok("ohne media-token drei bilder unter ig/karussell auf main", len(gesetzt) == 3
@@ -889,7 +986,7 @@ def selbsttest():
         instagram.url_warten = lambda url, laenge, frist=600, takt=15: (gewartet.append((url, laenge))
                                                                         or fristen.append(frist) or True)
         aufrufe.clear()
-        e = posten("woche", "2026-10-31", quelle=quelle, start="hand", probe=True, log_pfad=tmp / "log7.json",
+        e = posten("woche", "2026-11-02", quelle=quelle, start="hand", probe=True, log_pfad=tmp / "log7.json",
                    takt=0)
         bilder_urls = [a[3].get("image_url") for a in aufrufe if a[0] == "graph" and a[3].get("image_url")]
         ok("instagram holt die seiten ueber die raw-adresse des ablage-commits, 120 s",
@@ -900,7 +997,7 @@ def selbsttest():
         globals()["_roh"] = roh_falsch
         os.environ["GITHUB_REF_NAME"] = "fix/x"
         try:
-            posten("woche", "2026-10-31", quelle=quelle, start="hand", probe=True, log_pfad=tmp / "log6.json",
+            posten("woche", "2026-11-02", quelle=quelle, start="hand", probe=True, log_pfad=tmp / "log6.json",
                    takt=0)
             ok("ablage unter ig nur von main", False)
         except Stopp as exc:
@@ -944,6 +1041,39 @@ def selbsttest():
     ok("nicht dran ist gruen (exit 0) mit meldung, nicht rot", rc == 0 and len(gemeldet) == 1
        and "nicht dran" in gemeldet[0] and "neues fehlt" in gemeldet[0])
 
+    # top 5 wallets im meme-takt, nur am freigegebenen samstag (Ben, 08.12.2026)
+    ok("wallets nur meme am 12.12., nicht am 19.12., nicht woche",
+       wallets("meme", "2026-12-12") and not wallets("meme", "2026-12-19") and not wallets("woche", "2026-12-12"))
+    alt_bauen = globals()["bauen"]
+    gebaut = []
+
+    def bauen_attrappe(art, fuer, out, look, motiv=None, speicher=None, merken=False):
+        gebaut.append((art, fuer, motiv))
+        png = Path(out) / "w.png"
+        png.write_bytes(b"x")
+        return [], "cap", [png], ""
+    globals()["bauen"] = bauen_attrappe
+    try:
+        try:
+            mw = entwurf("meme", "2026-12-12", tmp / "w", probe=True, log_pfad=logm, senden=False)
+        except NichtFaellig as exc:
+            mw = str(exc)
+        ok("am 12.12. haelt die meme-sperre die wallets nicht auf, ohne hintergrundmotiv",
+           isinstance(mw, dict) and mw["art"] == "meme" and gebaut == [("meme", "2026-12-12", None)])
+        try:
+            entwurf("meme", "2026-12-19", tmp / "w2", probe=True, log_pfad=logm, senden=False)
+            ok("am 19.12. gilt wieder die meme-sperre", False)
+        except NichtFaellig as exc:
+            ok("am 19.12. gilt wieder die meme-sperre", "neues fehlt" in str(exc))
+    finally:
+        globals()["bauen"] = alt_bauen
+    import contextlib
+    import io
+    import wallets_woche
+    with contextlib.redirect_stdout(io.StringIO()) as wo:
+        rc_w = wallets_woche.selbsttest()
+    ok("selbsttest wallets_woche (%s)" % wo.getvalue().strip().splitlines()[-1], rc_w == 0)
+
     # kaspa community (Ben, 28.10.2026), ohne netz, _post ist eine attrappe
     import io
     import contextlib
@@ -964,7 +1094,7 @@ def selbsttest():
 
     def lauf(**kw):
         with contextlib.redirect_stdout(io.StringIO()):
-            return community_melden("2026-10-31", log_pfad=tmp / "logc.json", **kw)
+            return community_melden("2026-11-02", log_pfad=tmp / "logc.json", **kw)
     try:
         satz = community_satz(mk)
         ok("satz klein, mit zahl, datum und source", satz ==
@@ -981,7 +1111,7 @@ def selbsttest():
            and [g[0] for g in gesendet] == ["hand"])
         t = gesendet[-1][1]
         ok("nennt zeit, plattform, permalink und satz",
-           t.startswith("📤 VON HAND Sa ab 13:15, Instagram-App, Kanal Kaspa Community.")
+           t.startswith("📤 VON HAND Mo ab 19:15, Instagram-App, Kanal Kaspa Community.")
            and "https://www.instagram.com/p/abc/" in t and satz in t)
         ok("hoechstens eine aufforderung je woche", lauf(eintrag=ep, manifest=mk) is None and len(gesendet) == 1)
         (tmp / "logc.json").unlink()
@@ -1009,6 +1139,69 @@ def selbsttest():
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+    # rot im schritt posten: VON-HAND-meldung mit den seiten und der caption
+    # als codeblock (Ben, 19.11.2026). ein roter fall wie am 14.11.
+    from PIL import Image
+    seiten = []
+    for i in range(3):
+        b = tmp / ("vh-%d.jpg" % i)
+        Image.new("RGB", (108, 135), (240, 240, 230)).save(b)
+        seiten.append(b)
+    cap = "295,043 addresses hold at least 100 KAS.\n\nSource kaspalytics, 15 Nov 2026.\n\n#kaspa"
+    gemeldet = []
+    import ops_melden as _om
+    # nichts davon darf in das echte log schreiben (20.11.2026: der test schrieb
+    # einen community-eintrag fuer sa 21.11. in data/karussell-log.json). LOG
+    # zeigt auf tmp, community_melden ist ersetzt, und das datum ist ein samstag,
+    # den es im betrieb nie gibt
+    alt_hand, alt_posten, alt_ausgabe = _om.hand, globals()["posten"], globals()["ausgabe_datei"]
+    alt_log, alt_community = globals()["LOG"], globals()["community_melden"]
+    globals()["LOG"] = tmp / "karussell-log-test.json"
+    community = []
+    globals()["community_melden"] = lambda *a, **k: community.append((a, k))
+    SA_TEST = "1999-01-02"
+
+    def rot(*a, **k):
+        rot.stand = {"manifest": {"caption": cap}, "bilder": seiten}
+        raise Stopp("bild nicht oeffentlich, http 404")
+    _om.hand = lambda text, dateien=None, was="meldung": gemeldet.append((text, list(dateien or [])))
+    globals()["posten"], globals()["ausgabe_datei"] = rot, (lambda **k: None)
+    try:
+        r = main(["posten", "--art", "woche", "--fuer", SA_TEST, "--start", "takt"])
+        t, d = gemeldet[-1] if gemeldet else ("", [])
+        ok("posten rot, exit 1 und eine meldung", r == 1 and len(gemeldet) == 1)
+        ok("meldung beginnt mit VON HAND und nennt den grund", t.startswith(_om.VON_HAND)
+           and "bild nicht oeffentlich, http 404" in t and "instagram" in t and "19:00 Berlin" in t)
+        ok("caption als codeblock", "```\n%s\n```" % cap in t)
+        ok("die seiten als bilder, in der reihenfolge", [x[0] for x in d] == seiten
+           and all(x[1] == "image/jpeg" for x in d))
+        gemeldet.clear()
+        rot2 = lambda *a, **k: (_ for _ in ()).throw(Stopp("kein entwurf"))
+        rot2.stand = None
+        globals()["posten"] = rot2
+        main(["posten", "--art", "woche", "--fuer", SA_TEST, "--start", "takt"])
+        ok("ohne entwurf trotzdem eine meldung, ohne bilder",
+           len(gemeldet) == 1 and gemeldet[0][1] == [] and "die seiten fehlen" in gemeldet[0][0])
+        gemeldet.clear()
+        main(["posten", "--art", "woche", "--fuer", SA_TEST, "--start", "takt", "--probe"])
+        ok("eine probe meldet nichts", gemeldet == [])
+        lang = von_hand_melden("woche", SA_TEST, "x", {"manifest": {"caption": "y" * 2100},
+                                                          "bilder": seiten}, sender=lambda t, d, was: gemeldet.append((t, d)))
+        ok("lange caption als caption.txt dazu", len(lang) <= _om.GRENZE and gemeldet[-1][1][-1][0].name == "caption.txt")
+        ok("community_melden lief nur ersetzt, nie gegen das echte log", len(community) >= 1)
+        spur = tmp / "spur.json"
+        spur.write_text("{}")
+
+        def schreibt():
+            spur.write_text('{"x": 1}')
+            return 0
+        with contextlib.redirect_stdout(io.StringIO()):     # die absichtliche FEHL-zeile nicht ins log
+            neg = selbsttest_ohne_spuren([spur], schreibt)
+        ok("ein test, der ins log schreibt, ist rot und wird zurueckgesetzt", neg == 1 and spur.read_text() == "{}")
+    finally:
+        _om.hand = alt_hand
+        globals()["posten"], globals()["ausgabe_datei"] = alt_posten, alt_ausgabe
+        globals()["LOG"], globals()["community_melden"] = alt_log, alt_community
     print("%d fehler" % fehler)
     return 1 if fehler else 0
 
@@ -1035,7 +1228,7 @@ def main(argv=None):
     ap.add_argument("--selbsttest", "--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selbsttest:
-        return selbsttest()
+        return selbsttest_ohne_spuren()
     if not a.schritt or not a.art:
         ap.error("schritt und --art fehlen")
     fuer = fuer_aufloesen(a.art, a.fuer)
@@ -1060,6 +1253,8 @@ def main(argv=None):
                                  else "", probe=a.probe)
     except Stopp as exc:
         sag("STOPP %s" % exc)
+        if a.schritt == "posten" and not a.probe:
+            _von_hand_sicher(a.art, fuer, "stopp, %s" % sauber(exc))
         if a.schritt == "posten" and a.art == "woche" and a.start == "takt" and not a.probe:
             community_melden(fuer, grund_kein="der posten-lauf stoppte, %s" % sauber(exc))
         return 1
@@ -1071,6 +1266,8 @@ def main(argv=None):
         ausgabe_datei(gebaut="0")
         return 0
     except Exception as exc:                               # noqa: BLE001
+        if a.schritt == "posten" and not a.probe:
+            _von_hand_sicher(a.art, fuer, "%s, %s" % (type(exc).__name__, sauber(exc)))
         if a.schritt == "posten" and a.art == "woche" and a.start == "takt" and not a.probe:
             try:
                 community_melden(fuer, grund_kein="der posten-lauf brach ab, %s" % type(exc).__name__)
@@ -1079,6 +1276,35 @@ def main(argv=None):
         raise
     ausgabe_datei(gebaut="1")
     return 0
+
+
+def selbsttest_ohne_spuren(pfade=None, test=None):
+    """Der Selbsttest, danach die Pruefung: data/karussell-log.json ist
+    byte-gleich wie vorher (Ben, 20.11.2026). Sonst wird die Datei
+    zurueckgesetzt und der Test ist rot."""
+    pfade = [Path(p) for p in (pfade or [LOG])]
+    vorher = {p: (p.read_bytes() if p.exists() else None) for p in pfade}
+    r = (test or selbsttest)()
+    geaendert = [p for p in pfade if (p.read_bytes() if p.exists() else None) != vorher[p]]
+    for p in geaendert:
+        if vorher[p] is None:
+            p.unlink()
+        else:
+            p.write_bytes(vorher[p])
+    print("%-4s selbsttest laesst %s byte-gleich" % ("ok" if not geaendert else "FEHL",
+                                                     ", ".join(p.name for p in pfade)))
+    if geaendert:
+        print("     geaendert und zurueckgesetzt: %s" % ", ".join(str(p) for p in geaendert))
+        return 1
+    return r
+
+
+def _von_hand_sicher(art, fuer, grund):
+    """Die VON-HAND-Meldung, ohne dass ihr Scheitern den roten Lauf verdeckt."""
+    try:
+        von_hand_melden(art, fuer, grund, getattr(posten, "stand", None))
+    except Exception as exc:                               # noqa: BLE001
+        sag("von-hand-meldung gescheitert, %s" % type(exc).__name__)
 
 
 if __name__ == "__main__":

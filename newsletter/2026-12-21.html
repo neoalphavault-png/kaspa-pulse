@@ -1,0 +1,238 @@
+<!doctype html>
+<!--
+  KASPA PULSE, Newsletter Ausgabe {{ISSUE}}, Montag 21.12.2026, geplant 18:00 Berlin. Woche bis Sa 19.12.2026.
+  Vorlage: Ausgabe 23 (2026-12-14.html). Befund: pulse-studio docs/weekly/2026-12-21.md, alle Zahlen selbst nachgerechnet.
+  Heldenzahl wie Folge 17: Gebuehren 30 Tage 20.11.-19.12.2026 = 8,143,695.58 KAS (data/tagesgrafik-log.json, Lauf 20.12. 06:30:47 UTC, source kaspalytics).
+  Vorfenster 13.11.-12.12. = 96,123.43 (Lauf 13.12.), 8,143,695.58 / 96,123.43 = 84.72.
+  16.12.: 5,940,756.91 - 494,873.91 = 5,445,883.00. 15.-18.12.: 390,988.69 + 5,445,883.00 + 1,363,359.75 + 838,643.03 = 8,038,874.47; gedruckte Endpunkte 8,142,760 - 103,885 = 8,038,875 (so im Text), / 8,143,695.58 = 98.71 %.
+  Kein Gebuehrenanteil und kein Verhaeltnis neue Coins zu Gebuehren (data/pruefung/mining-ertrag-monate-*.csv fehlt).
+  Kurs data/kas-candles.json, 108 Wochen ab Marke 24.11.2024: Schluss 0.02242, Vorwoche 0.02227, +0.67, SMA50 0.0322182, EMA21 0.0297806,
+  Abstaende -30.41 / -24.72 (Vorwoche -31.86 / -27.02). Volumen 13.-19.12. 5,175,108 / 5,656,920 = 0.91. BTC 47,040.6 / 47,602.1 - 1 = -1.18.
+  Hashrate 13.-19.12. 225.44 gegen 236.72, -4.76 (pulse-studio kp/shorts/hashrate-lesungen.json). Bloecke 623,273,764 - 617,224,327 = 6,049,437.
+  Covenant 13.-19.12. 4,226 gegen 5,002 (data/covenants-log.json), -15.51. tps 0.73 (data/weekly.json 2026-12-21) gegen 0.88.
+  Wallet 0 - 0 = 0. Emission 1,585,790 - 1,496,786 = 89,004, x 7 = 623,028.
+  VIDEO_URL ist ab jetzt https://youtu.be/DqkTl8Wov8s (Ben, 21.12., Folge 17, oeffentlich ab
+  16:00 Berlin, vorher nicht abspielbar und das ist in Ordnung). Der Knopf "watch episode 17"
+  zeigt darauf, die Mail geht um 18:00 raus. Vorher trug der Knopf den Platzhalter, und
+  brevo_send.py haette jede Kampagne damit abgewiesen.
+  Ausgabennummer: scripts/newsletter_issue.py. Wochengrafik: graphics/weekly-2026-12-21.png, 1800x1200.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-subject" content="8.14 million kas paid in kaspa fees in 30 days">
+<style>@media only screen and (max-width:480px){.kb{width:50% !important;}}</style>
+<title>Kaspa Pulse Weekly, issue 24</title>
+</head>
+<body style="margin:0; padding:0; background:#050608;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#050608;">
+<tr><td align="center" style="padding:24px 12px 40px 12px;">
+
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:100%; background:#0B0E12; border:1px solid #1A1D21; border-radius:14px; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+
+  <tr><td style="padding:26px 28px 6px 28px; border-bottom:1px solid #1A1D21;">
+    <div style="font-size:12px; letter-spacing:5px; font-weight:700; color:#FFFFFF;">KASPA PULSE</div>
+    <div style="font-size:12px; color:#7A828C; padding:8px 0 18px 0;">weekly numbers &middot; issue 24 &middot; monday 21 december 2026</div>
+  </td></tr>
+
+  <tr><td style="padding:14px 28px 0 28px; text-align:center;">
+    <div style="font-size:12px; line-height:18px; color:#9BA3AB;">got this forwarded? <a href="https://kaspapulse.com/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=forward#subscribe" style="color:#49EACB; text-decoration:none;">get the free kaspa cheat sheet and these numbers every monday</a></div>
+  </td></tr>
+
+  <tr><td style="padding:30px 28px 6px 28px; text-align:center;">
+    <div style="font-size:64px; line-height:64px; color:#49EACB; font-weight:700;">8.14M</div>
+    <div style="font-size:13px; letter-spacing:1px; color:#9BA3AB; text-transform:uppercase; padding-top:10px;">kas paid in fees on kaspa in the 30 days from 20 november to 19 december 2026, against 96,123 kas in the 30 days to 12 december, source kaspalytics</div>
+  </td></tr>
+
+  <tr><td style="padding:18px 28px 4px 28px;">
+    <img src="https://kaspapulse.com/graphics/weekly-2026-12-21.png" width="544" alt="8.14 million kas paid in kaspa fees in the 30 days to 19 december 2026, above kaspa's weekly close against the 21 and 50 week averages, 108 weeks from 24 november 2024" style="display:block; width:100%; max-width:544px; border-radius:8px;">
+  </td></tr>
+
+  <tr><td style="padding:18px 28px 4px 28px;">
+    <div style="font-size:11px; letter-spacing:2px; color:#49EACB; text-transform:uppercase;">the numbers</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px; color:#FFFFFF; margin-top:10px;">
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">kaspa fees, 30 days 20 nov to 19 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right; color:#49EACB;">8,143,695.58 kas, source kaspalytics</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">kaspa fees, 30 days 13 nov to 12 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">96,123.43 kas, the later total is 84.72 times this one, source kaspalytics</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">fees on 16 dec, lower bound</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right; color:#49EACB;">at least 5,445,883 kas, the growth of the 30 day total that day, source kaspalytics</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">fees 15 to 18 dec, lower bound</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">at least 8,038,875 kas, 98.71% of the 30 day total to 19 dec, source kaspalytics</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">hashrate, average 13 to 19 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right; color:#FF7A7A;">225.44 PH/s, 4.76% below the 236.72 PH/s of 6 to 12 dec, source kaspa rest api, one reading a day</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">blocks, 13 dec 06:31 to 20 dec 06:30 utc</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">6,049,437, about 10.0 a second, source kaspa rest api</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">standard transactions, 7 day average 14 to 20 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right; color:#FF7A7A;">0.73 a second, against 0.88 from 7 to 13 dec, source kaspalytics</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">smart contract (covenant) transactions, 13 to 19 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">4,226, against 5,002 from 6 to 12 dec, 15.51% fewer, source kaspalytics</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">largest known wallet, readings of 12 dec and 18 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">0 kas at both readings, no change, our own chain reading</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">weekly close, saturday 19 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right; color:#49EACB;">$0.02242, up 0.67% against saturday 12 dec, source kraken</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">close against the 50 week line</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right; color:#FF7A7A;">30.41% below, after 31.86% below a week earlier</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">close against the 21 week line</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right; color:#FF7A7A;">24.72% below, after 27.02% below a week earlier</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; color:#9BA3AB;">weekly volume on kraken, 13 to 19 dec</td>
+        <td style="padding:9px 0; text-align:right;">5.18M kas, 0.91 times the week before</td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 4px 28px;">
+    <div style="font-size:11px; letter-spacing:2px; color:#49EACB; text-transform:uppercase;">the take</div>
+    <div style="font-size:15px; line-height:24px; color:#9BA3AB; padding-top:10px;">
+      in the 30 days from 20 november to 19 december 2026, 8,143,695.58 kas were paid in fees on kaspa, source kaspalytics.
+      for the 30 days from 13 november to 12 december the same total was 96,123.43 kas, source kaspalytics, so two windows one week apart differ by a factor of 84.72.
+      most of it came in four days. the 30 day total grew by at least 5,445,883 kas on 16 december alone, two thirds of the whole window, and by at least 8,038,875 kas from 15 to 18 december, 98.71% of it, source kaspalytics.
+      on kaspa every fee goes to the miner of the block. who paid these fees, and why, is in none of our series, so we print the amounts and the days, not a payer.
+      kaspa's hashrate averaged 225.44 PH/s from 13 to 19 december, 4.76% below the 236.72 PH/s of 6 to 12 december, source kaspa rest api,
+      the lowest weekly average of the 16 full weeks in our daily log, which starts on 13 august 2026.
+      the chain made 6,049,437 blocks from 13 december 06:31 utc to 20 december 06:30 utc, about ten a second, source kaspa rest api.
+      standard transactions averaged 0.73 a second over the 7 days from 14 to 20 december, against 0.88 the 7 days before, source kaspalytics,
+      and smart contract transactions came to 4,226 from 13 to 19 december against 5,002 the 7 days before, 15.51% fewer, source kaspalytics.
+      the largest known wallet held 0 kas at our readings of 12 and 18 december, our own chain reading.
+      kaspa closed saturday 19 december at $0.02242, 0.67% higher than the $0.02227 close of 12 december, 30.41% below the 50 week average
+      and 24.72% below the 21 week average, in our kraken series of 108 weeks from 24 november 2024.
+      bitcoin fell 1.18% over the same two saturdays, source kraken, so one kas was worth 47.66 satoshis on 19 december against 46.78 on 12 december.
+    </div>
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 4px 28px;">
+    <div style="font-size:11px; letter-spacing:2px; color:#49EACB; text-transform:uppercase;">worth watching</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px; color:#FFFFFF; margin-top:10px;">
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">50 and 21 week lines, week to 19 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">the 50 week line sits at $0.032218 and the 21 week line at $0.029781, source kraken</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">kaspa fees, 30 day totals by run, source kaspalytics</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">96,123 (to 12 dec) &middot; 103,885 (to 14 dec) &middot; 494,874 (to 15 dec) &middot; 5,940,757 (to 16 dec) &middot; 7,304,117 (to 17 dec) &middot; 8,142,760 (to 18 dec) &middot; 8,143,696 kas (to 19 dec)</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">block reward, since the monthly step of saturday 5 dec</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">1.8354 kas, 5.61% lower in that one monthly step; daily emission 1,585,790 kas</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; color:#9BA3AB;">next cut</td>
+        <td style="padding:9px 0; border-bottom:1px solid #1A1D21; text-align:right;">around 4 jan, an estimate, the step is set by DAA score; reward to 1.7324 kas, 5.61% lower in that one monthly step; daily emission to 1,496,786 kas, 89,004 fewer new coins a day, 623,028 fewer a week</td>
+      </tr>
+      <tr>
+        <td style="padding:9px 0; color:#9BA3AB;">hashrate, weekly averages, weeks to 21 nov to 19 dec</td>
+        <td style="padding:9px 0; text-align:right;">312.23 &middot; 309.33 &middot; 294.87 &middot; 236.72 &middot; 225.44 PH/s, source kaspa rest api</td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 4px 28px;">
+    <div style="font-size:11px; letter-spacing:2px; color:#49EACB; text-transform:uppercase;">how we count</div>
+    <div style="font-size:13px; line-height:21px; color:#7A828C; padding-top:10px;">
+      fees are kaspalytics' daily fee totals, summed over 30 days, read once a day at 06:30 utc into our own log, source kaspalytics.
+      a fee on one day is not published on its own, so the day figures are lower bounds: the growth of the 30 day total from one reading
+      to the next is the new day's fees minus the fees of the day that drops out of the window. the reading of 14 december is missing, so 13 and 14 december count together.
+      hashrate is one kaspa rest api reading a day, averaged over seven days per window. blocks are the growth of the DAA score between two kaspa rest api readings.
+      transactions a second are kaspalytics' daily counts of standard transactions, without coinbase transactions, averaged over the seven full days before our monday reading, source kaspalytics.
+      smart contract transactions are kaspalytics' daily covenant counts, summed over seven days. the wallet figures are two readings of our own chain reader.
+      block reward and emission come from kaspa's fixed anchor and monthly step, and for the next cut we print
+      the date only, because the step lands on a block score and not on a clock. price, the close and the two moving averages come from
+      kraken's daily candles, weekly marks every sunday 00:00 utc, 108 full weeks from 24 november 2024. the 21 week average is the exponential
+      average of the last 21 weekly closes, seeded with the plain average of the first 21; the 50 week average is the plain average of the
+      last 50 weekly closes.
+    </div>
+  </td></tr>
+
+  <tr><td style="padding:26px 28px 6px 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0F1319; border:1px solid #1A1D21; border-radius:10px;">
+      <tr><td style="padding:18px 20px;">
+        <div style="font-size:11px; letter-spacing:2px; color:#49EACB; text-transform:uppercase;">new on youtube</div>
+        <div style="font-size:15px; color:#FFFFFF; font-weight:700; padding-top:10px;">kaspa crypto: 8.14 million kas paid in fees. who got it?</div>
+        <div style="font-size:13px; line-height:21px; color:#9BA3AB; padding:8px 0 14px 0;">
+          kaspa weekly, episode 17. who got the giant kaspa fees, the day that carried two thirds of them, and the week in numbers. new chart breakdown every monday, subscribe so you don't miss it.
+        </div>
+        <a href="https://youtu.be/DqkTl8Wov8s" style="display:inline-block; background:#49EACB; color:#050608; font-size:14px; font-weight:700; text-decoration:none; padding:11px 20px; border-radius:8px;">watch episode 17</a>
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 4px 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0F1319; border:1px solid #1A1D21; border-radius:10px;">
+      <tr><td style="padding:18px 20px;">
+        <div style="font-size:11px; letter-spacing:2px; color:#49EACB; text-transform:uppercase;">wallet alerts</div>
+        <div style="font-size:13px; line-height:21px; color:#9BA3AB; padding-top:10px;">
+          reward cuts and the chain's largest wallet moving get checked several times a day, not once a week, and posted when a check finds one.
+          join <a href="https://discord.gg/h33JBhrPP7" style="color:#49EACB; text-decoration:none;">discord.gg/h33JBhrPP7</a>
+          or <a href="https://t.me/kaspapulse" style="color:#49EACB; text-decoration:none;">t.me/kaspapulse</a>.
+        </div>
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:18px 28px 0 28px;">
+    <div style="font-size:13px; line-height:21px; color:#9BA3AB;">
+      price and volume come from kraken's daily candles (source kraken), the two averages are computed by us from them. fees, transactions
+      a second and smart contract transactions come from kaspalytics (source kaspalytics). hashrate and blocks come from the kaspa rest api
+      (source kaspa rest api). the wallet readings, reward and emission come from our own chain reader. the definitions and the daily updates are at
+      <a href="https://kaspapulse.com/?utm_source=newsletter&amp;utm_medium=mail&amp;utm_campaign=weekly24#subscribe" style="color:#49EACB; text-decoration:none;">kaspapulse.com</a>,
+      the weekly page with the same chart is at
+      <a href="https://kaspapulse.com/kaspa-weekly.html" style="color:#49EACB; text-decoration:none;">kaspapulse.com/kaspa-weekly.html</a>.
+    </div>
+    <div style="font-size:15px; line-height:24px; color:#FFFFFF; font-weight:700; padding-top:16px;">8,143,695.58 kas in fees in the 30 days to 19 december. another million coin day this week, yes or no? hit reply with your answer.</div>
+    <div style="font-size:11px; line-height:18px; color:#7A828C; padding-top:12px;">not financial advice.</div>
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 4px 28px;">
+    <div style="font-size:13px; line-height:21px; color:#FFFFFF; font-weight:700; padding-bottom:8px;">follow the numbers where you are</div>
+    <div style="font-size:0; line-height:0; margin:0 -4px;">
+      <div class="kb" style="display:inline-block; width:33.33%; box-sizing:border-box; padding:4px; vertical-align:top;"><a href="https://www.youtube.com/channel/UCLheLoijZUZOE79vRtJtJ9Q" style="display:block; background:#0F1319; border:1px solid #1A1D21; border-radius:8px; color:#49EACB; font-size:13px; font-weight:700; line-height:18px; text-decoration:none; text-align:center; padding:12px 4px;">YouTube</a></div>
+      <div class="kb" style="display:inline-block; width:33.33%; box-sizing:border-box; padding:4px; vertical-align:top;"><a href="https://x.com/gokugalax" style="display:block; background:#0F1319; border:1px solid #1A1D21; border-radius:8px; color:#49EACB; font-size:13px; font-weight:700; line-height:18px; text-decoration:none; text-align:center; padding:12px 4px;">X</a></div>
+      <div class="kb" style="display:inline-block; width:33.33%; box-sizing:border-box; padding:4px; vertical-align:top;"><a href="https://www.instagram.com/kaspapulse/" style="display:block; background:#0F1319; border:1px solid #1A1D21; border-radius:8px; color:#49EACB; font-size:13px; font-weight:700; line-height:18px; text-decoration:none; text-align:center; padding:12px 4px;">Instagram</a></div>
+      <div class="kb" style="display:inline-block; width:33.33%; box-sizing:border-box; padding:4px; vertical-align:top;"><a href="https://www.threads.net/@kaspapulse" style="display:block; background:#0F1319; border:1px solid #1A1D21; border-radius:8px; color:#49EACB; font-size:13px; font-weight:700; line-height:18px; text-decoration:none; text-align:center; padding:12px 4px;">Threads</a></div>
+      <div class="kb" style="display:inline-block; width:33.33%; box-sizing:border-box; padding:4px; vertical-align:top;"><a href="https://discord.gg/h33JBhrPP7" style="display:block; background:#0F1319; border:1px solid #1A1D21; border-radius:8px; color:#49EACB; font-size:13px; font-weight:700; line-height:18px; text-decoration:none; text-align:center; padding:12px 4px;">Discord</a></div>
+      <div class="kb" style="display:inline-block; width:33.33%; box-sizing:border-box; padding:4px; vertical-align:top;"><a href="https://t.me/kaspapulse" style="display:block; background:#0F1319; border:1px solid #1A1D21; border-radius:8px; color:#49EACB; font-size:13px; font-weight:700; line-height:18px; text-decoration:none; text-align:center; padding:12px 4px;">Telegram</a></div>
+    </div>
+  </td></tr>
+
+  <tr><td style="padding:22px 28px 26px 28px; border-top:1px solid #1A1D21; margin-top:20px;">
+    <div style="font-size:11px; line-height:18px; color:#7A828C;">
+      you are getting this because you asked for the kaspa on chain cheat sheet at kaspapulse.com and confirmed your address.<br>
+      Vizora Digital UG (haftungsbeschr&auml;nkt), Marc-Chagall-Stra&szlig;e 54, 40477 D&uuml;sseldorf, Germany<br>
+      <a href="{{ unsubscribe }}" style="color:#9BA3AB;">unsubscribe</a> &middot;
+      <a href="https://kaspapulse.com/datenschutz.html" style="color:#9BA3AB;">privacy</a> &middot;
+      <a href="https://kaspapulse.com/impressum.html" style="color:#9BA3AB;">legal notice</a>
+    </div>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

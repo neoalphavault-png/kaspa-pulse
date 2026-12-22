@@ -28,8 +28,9 @@ die Zuordnung zur Kampagne laeuft ueber die versteckten UTM-Felder fuer Brevo.
 
 AB EDITION 2 (Ben, 29.10.2026)
 54 Besucher aus der Anzeige, 0 Anmeldungen: die ganze Edition stand offen da.
-Ab Edition 2 zeigt die Seite oben die Ueberschrift und genau 2 der 8 Zahlen
-(OFFEN) mit Datum und Quelle. Die anderen 6 sind gesperrte Karten: nur die
+Ab Edition 2 zeigt die Seite oben die Ueberschrift und die Zahlen in OFFEN
+mit Datum und Quelle, bis 11.12.2026 waren das 1 und 5, seitdem 1, 2, 4 und 7
+(Ben, Abmachung mit Muse). Die anderen sind gesperrte Karten: nur die
 Frage, statt der Zahl ein unscharfer Block ohne Ziffern, darunter "in the
 cheat sheet, free by email". Im HTML der gesperrten Karten steht keine echte
 Zahl, der Selbsttest prueft das. Darunter das eine Formular. Kein Countdown,
@@ -67,7 +68,9 @@ PROBE = REPO / "scripts" / "cheat-sheet-probe.json"
 STAND = REPO / "data" / "whales-stand.json"
 # die 2 offenen zahlen ab edition 2: die groesste wallet (die frage der anzeige)
 # und der reward cut, eine regel des protokolls, die jeder pruefen kann
-OFFEN = (1, 5)
+# offen 1, 2, 4 und 7, gesperrt 3, 5, 6 und 8 (Ben, 11.12.2026, Abmachung
+# mit Muse fuer den Instagram-Test). Bis dahin waren 1 und 5 offen.
+OFFEN = (1, 2, 4, 7)
 GESPERRT_TEXT = "in the cheat sheet, free by email"
 FORM_TITEL = "get all 8 numbers of the %s edition, plus the weekly numbers every monday"
 FORM_TEXT = ("free, one mail every monday, unsubscribe anytime. after you confirm, "
@@ -87,14 +90,17 @@ def herkunft(p):
     """Herkunft je Zahl. counted nur fuer eigene Zaehlung, sonst source oder computed."""
     ex = p["zahlen"]["entityx"]
     return {
-        1: "counted by kaspa pulse from the public address, supply as of %s" % cheat_sheet.tag_lang(
+        # ab dezember 2026 rang 1 der rangliste statt einer festen adresse (Ben, 12.12.2026)
+        1: ("counted by kaspa pulse from the ranking of the 10,000 largest addresses, balance and supply "
+            "as of %s" if "rangliste_stand" in ex else
+            "counted by kaspa pulse from the public address, supply as of %s") % cheat_sheet.tag_lang(
             ex["umlauf_stichtag"]),
         2: "source kaspalytics",
         3: "source kaspalytics",
         4: "source kaspalytics",
         5: "computed from the emission schedule",
         6: "fees source kaspalytics, new coins computed from the emission schedule",
-        7: "source kaspa rest api, 7 day mean computed by kaspa pulse",
+        7: "source kaspa rest api, 7 day mean by kaspa pulse",
         8: "source kaspalytics",
     }
 
@@ -115,15 +121,30 @@ def ziffern(t):
 
 
 def einheit(k):
-    """Beim Reward Cut nur das Datum, ohne Uhrzeit, wie im Newsletter (Ben, 26.10.2026)."""
+    """Beim Reward Cut nur das Datum, ohne Uhrzeit, wie im Newsletter (Ben, 26.10.2026),
+    und nur als Schaetzung (Ben, 12.11.2026), "around 4 nov" gross, darunter
+    "next block reward cut, estimate"."""
     if k["n"] == 5:
-        return re.sub(r",\s*\d{1,2}:\d{2} utc$", "", k["unit"])
+        # seit 17.11.2026 liefert cheat_sheet.karten() die form selbst
+        # ("next block reward cut, estimate"), aeltere staende tragen noch die uhrzeit
+        u = re.sub(r",\s*\d{1,2}:\d{2} utc$", "", k["unit"])
+        return u if u.endswith("estimate") else u + ", estimate"
     return ziffern(k["unit"])
+
+
+def gross(k):
+    if k["n"] == 5 and not k["big"].startswith("around"):
+        return "around " + k["big"]
+    return k["big"]
 
 
 def karten(p):
     h = herkunft(p)
-    return [dict(n=k["n"], q=k["q"], big=k["big"], unit=einheit(k), date=k["date"], src=h[k["n"]])
+    # der bruch vom 12.12.2026 steht auch hier, sonst liest sich der wert gegen
+    # die vorausgabe wie eine bewegung derselben wallet (Ben, 12.12.2026)
+    bruch = p["zahlen"]["entityx"].get("bruch")
+    return [dict(n=k["n"], q=k["q"], big=gross(k), unit=einheit(k), date=k["date"], src=h[k["n"]],
+                 note=k["nerd"] if k["n"] == 1 and bruch else "")
             for k in cheat_sheet.karten(p)]
 
 
@@ -243,13 +264,41 @@ def seite(p, edition=1):
 
 
 def karte_offen(k):
-    return ('  <li>\n'
+    return ('  <li%s>\n'
             '    <h2 class="q">%s</h2>\n'
             '    <p class="big">%s</p>\n'
             '    <p class="unit">%s</p>\n'
             '    <p class="date">%s</p>\n'
+            '%s'
             '    <p class="src">%s</p>\n'
-            '  </li>' % (esc(k["q"]), esc(k["big"]), esc(k["unit"]), esc(k["date"]), esc(k["src"])))
+            '  </li>' % (Z5_ATTR if k["n"] == 5 else "", esc(k["q"]), esc(k["big"]), esc(k["unit"]),
+                         esc(k["date"]),
+                         '    <p class="date">%s</p>\n' % esc(ziffern(k["note"])) if k.get("note") else "",
+                         esc(k["src"])))
+
+
+# Zahl 5 rechnet der Browser aus dem Emissionsplan (Ben, 20.11.2026, Weg 3).
+# Die Ausgabe vom 1. eines Monats nennt den Schritt um den 5., danach waere
+# er vorbei. Im HTML steht der Stand der Ausgabe, beim Laden setzt das Skript
+# den naechsten Schritt als Schaetzung. Das PDF bleibt, wie es ist.
+Z5_ATTR = ' data-zahl="5"'
+
+
+def zahl5_skript():
+    import number_of_day_data as nod
+    return ("<script>\n(function(){\n"
+            "  // zahl 5 aus dem emissionsplan, dieselben konstanten wie scripts/number_of_day_data.py\n"
+            "  var A = %d * 1000, R0 = %r, S = (365.25 / 12) * 86400000, R = Math.pow(0.5, 1 / 12);\n"
+            "  var M = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];\n"
+            "  var li = document.querySelector('[data-zahl=\"5\"]'); if (!li) return;\n"
+            "  var jetzt = Date.now(), n = Math.floor((jetzt - A) / S), cur = R0 * Math.pow(R, n), nxt = cur * R;\n"
+            "  var t = new Date(A + (n + 1) * S), tage = Math.max(1, Math.round((t - jetzt) / 86400000));\n"
+            "  li.querySelector('.big').textContent = 'around ' + t.getUTCDate() + ' ' + M[t.getUTCMonth()];\n"
+            "  li.querySelector('.unit').textContent = 'next block reward cut, estimate';\n"
+            "  li.querySelector('.date').textContent = cur.toFixed(2) + ' to ' + nxt.toFixed(2) +\n"
+            "    ' KAS per block, about ' + tage + ' days, estimate';\n"
+            "  li.querySelector('.src').textContent = 'computed in your browser from the emission schedule';\n"
+            "})();\n</script>" % (nod.ANCHOR_TS, nod.ANCHOR_REWARD))
 
 
 def karte_zu(k):
@@ -271,19 +320,20 @@ def seite_teaser(p):
     form = formular(FORM_TITEL % monat, FORM_TEXT)
     return SEITE_KOPF % dict(titel=esc(TITEL), beschr=esc(BESCHREIBUNG), url=URL, stil=STIL) + """<section class="kopf v2">
   <h1>%(versprechen)s</h1>
-  <p class="lead">the %(monat)s edition, numbers as of %(stand)s. 2 of the 8 are open here, each with its date and where it comes from.</p>
+  <p class="lead">the %(monat)s edition, numbers as of %(stand)s. %(n_offen)d of the 8 are open here, each with its date and where it comes from.</p>
 </section>
-<ul class="zahlen offen" aria-label="2 of the 8 numbers">
+<ul class="zahlen offen" aria-label="%(n_offen)d of the 8 numbers">
 %(offen)s
 </ul>
-<ul class="zahlen zu" aria-label="6 more numbers in the cheat sheet">
+<ul class="zahlen zu" aria-label="%(n_zu)d more numbers in the cheat sheet">
 %(zu)s
 </ul>
 <section class="unten">
 %(form)s
 </section>
 """ % dict(versprechen=VERSPRECHEN, monat=monat, stand=startseite.d_kurz(stand), offen=offen, zu=zu,
-           form=form) + SEITE_FUSS % dict(skript=SKRIPT, analytics=web_analytics.BLOCK)
+           form=form, n_offen=len(OFFEN), n_zu=8 - len(OFFEN)) + SEITE_FUSS % dict(
+        skript=SKRIPT + ("\n" + zahl5_skript() if 5 in OFFEN else ""), analytics=web_analytics.BLOCK)
 
 
 SEITE_KOPF = """<!DOCTYPE html>
@@ -322,14 +372,7 @@ def seite_voll(p):
     stand = dt.date.fromisoformat(p["stand"])
     ks = karten(p)
     lis = "\n".join(
-        '  <li>\n'
-        '    <h2 class="q">%s</h2>\n'
-        '    <p class="big">%s</p>\n'
-        '    <p class="unit">%s</p>\n'
-        '    <p class="date">%s</p>\n'
-        '    <p class="src">%s</p>\n'
-        '  </li>' % (esc(k["q"]), esc(k["big"]), esc(k["unit"]), esc(k["date"]), esc(k["src"]))
-        for k in ks)
+        karte_offen(k) for k in ks)
     return """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -366,7 +409,7 @@ def seite_voll(p):
 </body>
 </html>
 """ % dict(versprechen=VERSPRECHEN, titel=esc(TITEL), beschr=esc(BESCHREIBUNG), url=URL, stil=STIL, analytics=web_analytics.BLOCK,
-           stand=startseite.d_kurz(stand), form=formular(), lis=lis, skript=SKRIPT)
+           stand=startseite.d_kurz(stand), form=formular(), lis=lis, skript=SKRIPT + "\n" + zahl5_skript())
 
 
 def texte(s):
@@ -535,7 +578,14 @@ def selbsttest():
     ok("e-mail-feld nach den guidelines", 'autocomplete="email" spellcheck="false"' in s)
     ok("noindex", 'content="noindex, follow"' in s)
     ok("kein falke", "falke" not in s.lower() and "falcon" not in s.lower() and "hawk" not in s.lower())
-    ok("reward cut ohne uhrzeit", ks[4]["big"] == "4 nov" and ks[4]["unit"] == "next block reward cut"
+    import number_of_day_data as _nod
+    z5 = zahl5_skript()
+    ok("zahl 5 rechnet der browser aus dem emissionsplan, mit estimate (Ben, 20.11.2026)",
+       ("%d * 1000" % _nod.ANCHOR_TS) in z5 and repr(_nod.ANCHOR_REWARD) in z5 and "estimate" in z5
+       and "computed in your browser from the emission schedule" in z5 and karte_offen(ks[4]).startswith('  <li data-zahl="5">')
+       and 'data-zahl="5"' not in karte_offen(ks[0]))
+    ok("reward cut ohne uhrzeit, als schaetzung", ks[4]["big"] == "around 4 nov"
+       and ks[4]["unit"] == "next block reward cut, estimate"
        and "13:45" not in s, ks[4]["unit"])
     ok("1 in 7 in ziffern", ks[1]["unit"] == "of all KAS, about 1 in 7", ks[1]["unit"])
     ok("whales nur im versprechen erlaubt",
@@ -550,9 +600,13 @@ def selbsttest():
     # ab edition 2 (Ben, 29.10.2026)
     t = seite(p, 2)
     ok("edition 2, wachen gruen", pruefen_inhalt(t, ks, 2) == [], pruefen_inhalt(t, ks, 2))
-    ok("edition 2, genau 2 zahlen offen", t.count('<p class="big">') == 2
-       and all(esc(ks[n - 1]["big"]) in t for n in OFFEN))
-    ok("edition 2, 6 gesperrte karten mit frage", t.count('<li class="gesperrt">') == 6
+    ok("offen 1, 2, 4 und 7, gesperrt 3, 5, 6 und 8 (Ben, 11.12.2026)", OFFEN == (1, 2, 4, 7))
+    ok("edition 2, genau 4 zahlen offen", t.count('<p class="big">') == 4
+       and all(esc(ks[n - 1]["big"]) in t for n in OFFEN) and "4 of the 8 are open here" in t
+       and 'aria-label="4 more numbers in the cheat sheet"' in t)
+    ok("zahl 5 gesperrt, kein browser-skript fuer zahl 5 und kein reward-datum im html",
+       'data-zahl="5"' not in t and "emissionsplan" not in t and esc(ks[4]["big"]) not in t)
+    ok("edition 2, 4 gesperrte karten mit frage", t.count('<li class="gesperrt">') == 4
        and all(esc(k["q"]) in t for k in ks))
     ok("edition 2, keine echte zahl im html der gesperrten",
        all(esc(k[f]) not in t for k in ks if k["n"] not in OFFEN for f in ("big", "unit", "date")),
@@ -613,7 +667,12 @@ def main(argv=None):
     alt = ZIEL.read_text(encoding="utf-8") if ZIEL.exists() else ""
     if a.pruefen:
         print("whales/index.html passt" if s == alt else "whales/index.html weicht ab, whales_seite.py laufen lassen")
-        return 0 if s == alt else 1
+        # kein vergangener reward-schritt als "next" (Ben, 13.11.2026)
+        vorbei = cheat_sheet.stufe_vorbei(stand_lesen()[0], dt.datetime.now(dt.timezone.utc).date())
+        if vorbei:
+            print("zahl 5 nennt %s als naechsten schritt, der ist vorbei. neue ausgabe oder "
+                  "cheat_sheet.py --korrektur-senkung" % vorbei.isoformat())
+        return 0 if s == alt and not vorbei else 1
     if s != alt:
         ZIEL.parent.mkdir(exist_ok=True)
         ZIEL.write_text(s, encoding="utf-8")

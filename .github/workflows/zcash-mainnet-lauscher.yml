@@ -12,7 +12,8 @@
 # Kette von Laeufen: ein Job darf hoechstens 6 h laufen. Jeder Lauf hoert bis
 # zu dauer_min Minuten zu und startet 8 Minuten vor seinem Ende den naechsten
 # (workflow_dispatch mit segment+1), damit keine Luecke entsteht. Schluss ist
-# allein die feste Endzeit ende_utc (scripts/zcash/lauscher_weiter.py, Ben
+# allein die feste Endzeit ende_utc, fuer Messreihen in
+# scripts/zcash/lauscher_ketten.json die Zeit dort (scripts/zcash/lauscher_weiter.py, Ben
 # 10.11.2026): der letzte Lauf wird bis dahin gekuerzt, danach startet keiner
 # mehr. Frueher hing das Ende an einem kurzen Kopfabruf ("48 h nach NU7"); die
 # NU7-Kette endete deshalb nach Lauf 13 am 8.11. 15:30 UTC statt zu einer
@@ -31,6 +32,8 @@ on:
       - "scripts/zcash/zcash_lauscher.py"
       - "scripts/zcash/lauscher_auswertung.py"
       - "scripts/zcash/lauscher_weiter.py"
+      - "scripts/zcash/lauscher_woche.py"
+      - "scripts/zcash/lauscher_ketten.json"
       - ".github/workflows/zcash-mainnet-lauscher.yml"
   workflow_dispatch:
     inputs:
@@ -44,8 +47,9 @@ on:
         description: "Minuten zuhoeren je Lauf, hoechstens 330"
         default: "330"
       ende_utc:
-        description: "Feste Endzeit der Kette (UTC, JJJJ-MM-TTTHH:MM:SSZ), der letzte Lauf endet dort"
-        required: true
+        description: "Feste Endzeit der Kette (UTC, JJJJ-MM-TTTHH:MM:SSZ); steht die Messreihe in scripts/zcash/lauscher_ketten.json, gilt die Zeit dort"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -85,6 +89,13 @@ jobs:
             NAME=test; SEGMENT=1; DAUER=8; ENDE=2000-01-01T00:00:00Z
           fi
           case "$NAME" in ''|*[!a-z0-9-]*) echo "name unklar"; exit 1;; esac
+          # Endzeit aus der Konfiguration, wenn die Messreihe dort steht (Ben 12.11.2026:
+          # "dauer" bis mindestens 31.1.2027, verlaengerbar ohne Neustart der Kette)
+          KONF=$(python3 -c 'import json,sys;print(json.load(open("scripts/zcash/lauscher_ketten.json")).get(sys.argv[1],{}).get("ende_utc",""))' "$NAME")
+          if [ -n "$KONF" ]; then
+            [ "$KONF" = "$ENDE" ] || echo "endzeit aus scripts/zcash/lauscher_ketten.json: $KONF (eingabe war ${ENDE:-leer})"
+            ENDE="$KONF"
+          fi
           case "$SEGMENT$DAUER" in *[!0-9]*) echo "zahl unklar"; exit 1;; esac
           [ "$DAUER" -le 330 ] || { echo "dauer_min ueber 330"; exit 1; }
           case "$ENDE" in [0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z) ;; *) echo "ende_utc unklar"; exit 1;; esac
@@ -112,15 +123,44 @@ jobs:
           python3 scripts/zcash/zcash_lauscher.py --netz mainnet --dauer "$DAUER" \
             --ereignisse "$T/ereignisse.jsonl" --koepfe "$T/koepfe.jsonl" --meta "$T/lauscher-meta.json" &
           PID=$!
+          # Ben 27.11.2026: Aufrufe der GitHub-API fuer den naechsten Lauf bei 5xx
+          # oder Zeitueberschreitung (30 s je Versuch) bis zu fuenfmal, mit 15, 30,
+          # 60 und 120 s Abstand, zusammen hoechstens 375 s der 8 min vor Laufende.
+          # Je Versuch eine Zeile im Log, nur Versuch, Ziel und Fehlerart (keine
+          # Ausgabe von gh, die enthaelt die URL der API). Scheitern alle Versuche,
+          # schreibt der Schritt eine Marke; der Lauf wird trotzdem zu Ende gehoert
+          # und committet, und der letzte Schritt endet rot.
+          api() {  # $1 = was, Rest = gh-Befehl; Ausgabe von gh nach $RUNNER_TEMP/api-aus
+            WAS=$1; shift
+            for V in 1 2 3 4 5; do
+              if timeout 30 "$@" > "$RUNNER_TEMP/api-aus" 2> "$RUNNER_TEMP/api-fehler"; then
+                echo "naechster lauf: $WAS, versuch $V von 5, ok"; return 0
+              else
+                RC=$?
+              fi
+              if [ "$RC" -eq 124 ]; then ART="zeitueberschreitung"
+              else ART=$(grep -oE 'HTTP [0-9]{3}' "$RUNNER_TEMP/api-fehler" | head -n 1 || true); ART=${ART:-"fehler ohne http-code"}; fi
+              echo "naechster lauf: $WAS, versuch $V von 5, $ART"
+              case "$ART" in
+                zeitueberschreitung|"HTTP 5"*) [ "$V" -lt 5 ] && sleep $(( 15 * (1 << (V - 1)) )) ;;
+                *) return 2 ;;   # 4xx und andere: nicht wiederholen
+              esac
+            done
+            return 1
+          }
           if [ "$EREIGNIS" = "workflow_dispatch" ] && [ "$DAUER" -gt 15 ]; then
             sleep $(( (DAUER - 8) * 60 ))
             # Nur die feste Endzeit entscheidet, kein Abruf aus dem Netz
             WEITER=$(python3 scripts/zcash/lauscher_weiter.py --ende-utc "$ENDE" --dauer-min "$EINGABE_DAUER") || WEITER="nein, entscheidung fehlgeschlagen"
             echo "naechster lauf: $WEITER"
             case "$WEITER" in
-              "ja "*) gh workflow run zcash-mainnet-lauscher.yml --ref "$GITHUB_REF_NAME" \
-                       -f name="$NAME" -f segment=$((NUMMER + 1)) -f dauer_min="${WEITER#ja }" \
-                       -f ende_utc="$ENDE" ;;
+              "ja "*) if api "start auf $GITHUB_REF_NAME" gh workflow run zcash-mainnet-lauscher.yml --ref "$GITHUB_REF_NAME" \
+                         -f name="$NAME" -f segment=$((NUMMER + 1)) -f dauer_min="${WEITER#ja }" \
+                         -f ende_utc="$ENDE"; then
+                        echo "naechster lauf: gestartet auf $GITHUB_REF_NAME"
+                      else
+                        touch "$RUNNER_TEMP/folgelauf-fehlgeschlagen"
+                      fi ;;
             esac
           fi
           wait $PID
@@ -178,6 +218,9 @@ jobs:
           done
           python3 scripts/zcash/lauscher_auswertung.py --ereignisse "${E[@]}" --koepfe "${K[@]}" --meta "${M[@]}" \
             --kette "$RUNNER_TEMP/kette.csv.gz" --nu7 "$NU7" --aus "$O/zusammenfassung.json"
+          # je Kalenderwoche Mo 00:00 bis Mo 00:00 UTC (Ben 12.11.2026, Dauerlauf)
+          python3 scripts/zcash/lauscher_woche.py --ereignisse "${E[@]}" --koepfe "${K[@]}" --meta "${M[@]}" \
+            --kette "$RUNNER_TEMP/kette.csv.gz" --csv "$O/wochen.csv" --aus "$O/wochen.json" > /dev/null
           {
             echo "## Zcash Mainnet Zuhoerer, $NAME, ${#M[@]} laeufe"
             echo '```'
@@ -185,3 +228,12 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           scripts/zcash/daten_committen.sh "zcash mainnet: zuhoerer $NAME auswertung [bot]"
+
+      - name: naechster lauf gestartet
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/folgelauf-fehlgeschlagen" ]; then
+            echo "::error::Der naechste Lauf liess sich nicht starten, auch nicht mit Wiederholung (Zeilen naechster lauf im Schritt zuhoeren). Die Kette endet mit diesem Lauf, neu starten per workflow_dispatch."
+            exit 1
+          fi
+          echo "naechster lauf: in ordnung"

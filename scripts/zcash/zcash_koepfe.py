@@ -46,15 +46,20 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from peer_kennung import kennung  # noqa: E402
+
 CP_BASIS = "https://raw.githubusercontent.com/ZcashFoundation/zebra/main/zebra-chain/src/parameters/checkpoint/"
 NETZE = {
     # protokoll: die Version, die die Knoten des Netzes selbst melden. Testnet
     # Zebra 7.0.0-rc.0 170180 (15.10.2026), Mainnet Zebra 7.0.0 und Zakura 1.7.0
     # 170190 (23.10.2026). Nach NU7 trennen Knoten aeltere Versionen.
+    # Mainnet ab NU8 (Hoehe 3.685.000, 17.12.2026): Zebra 8.0.0 und Zakura 1.10.0
+    # melden 170210 (Lauf vom 16.12.2026), 170190 wird seitdem abgelehnt.
     "testnet": {"magic": "fa1af9bf", "port": 18233, "nu7": 4_465_026, "protokoll": 170180,
                 "seeds": ["testnet.seeder.zfnd.org", "dnsseed.testnet.z.cash", "testnet.is.yolo.money"],
                 "checkpoints": CP_BASIS + "test-checkpoints.txt"},
-    "mainnet": {"magic": "24e92764", "port": 8233, "nu7": 3_543_405, "protokoll": 170190,
+    "mainnet": {"magic": "24e92764", "port": 8233, "nu7": 3_543_405, "protokoll": 170210,
                 "seeds": ["mainnet.seeder.zfnd.org", "dnsseed.z.cash", "dnsseed.str4d.xyz",
                           "mainnet.is.yolo.money"],
                 "checkpoints": CP_BASIS + "main-checkpoints.txt"},
@@ -169,7 +174,7 @@ class Peer:
                 self.version = struct.unpack_from("<i", p, 0)[0]
                 i = 4 + 8 + 8 + 26 + 26 + 8
                 n, i = lies_varint(p, i)
-                self.agent = p[i:i + n].decode(errors="replace")
+                self.agent = kennung(p[i:i + n].decode(errors="replace"))
                 i += n
                 self.hoehe = struct.unpack_from("<i", p, i)[0]
                 self.senden("verack")

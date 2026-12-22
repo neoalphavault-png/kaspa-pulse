@@ -6,7 +6,8 @@ kaspa pulse - weekly numbers bot
 Baut den Montags-Post fuer #weekly-numbers.
 
 Was der Bot SELBST holt (8 Zeilen):
-  hashrate, block reward + naechster Cut, emission, tvl gesamt,
+  hashrate (Wochenmittel aus data/number-of-day-log.json, seit 15.12.2026),
+  block reward + naechster Cut, emission, tvl gesamt,
   kasplex/igra split, dex volume, chain fees, prozent gemined
 
 Was von Hand kommt (eine Sache):
@@ -76,6 +77,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # und eine simulierte Uhrzeit in Berlin. Im Workflow ist keins davon gesetzt.
 INPUT_PATH = os.environ.get("WN_INPUT") or os.path.join(ROOT, "data", "week-input.json")
 HISTORY_PATH = os.path.join(ROOT, "data", "weekly-history.json")
+# Die Tageslesungen der Hashrate, eine am Tag, dieselbe Datei wie im
+# Newsletter (Ben, 15.12.2026). WN_NOD_LOG nur fuer Probelaeufe.
+NOD_LOG_PATH = os.environ.get("WN_NOD_LOG") or os.path.join(ROOT, "data", "number-of-day-log.json")
 
 # --- Reward-Anker, identisch zu reward_cut_alert v3 -------------------------
 ANCHOR_TS = 1783280744
@@ -202,6 +206,40 @@ WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday",
             "saturday", "sunday"]
 
 # Schreibregel. Gilt fuer alles was nach aussen geht, also auch fuer den Bot.
+# LAENGE DES POSTS (Ben, 15.12.2026). Am 14.12.2026 brach der Lauf
+# 49350532034 mit "nachricht zu lang, 2114 zeichen" ab, der Post ging erst nach
+# einer Handkorrektur raus. Jetzt kuerzt das Skript ueber LAENGE_MAX den
+# Lesetext satzweise von hinten (kuerzen()) und meldet das im Ops-Kanal.
+# Abgebrochen wird nur noch, wenn der Post auch ohne Lesetext zu lang ist.
+# 1950 laesst Discord (2000) etwas Luft.
+LAENGE_MAX = 1950
+
+# DIE HASHRATE-ZEILE IST EIN WOCHENMITTEL, seit dem 15.12.2026 (Ben).
+# Bis dahin stand dort eine einzelne Lesung vom Montag gegen die einzelne
+# Lesung der Vorwoche. Am 14.12. sagte die Zeile "231.2 PH/s up 2.6% this
+# week" und der Lesetext darunter "236.72 PH/s, 19.72% below the week
+# before", beide richtig gelesen, fuer Leser ein Widerspruch. Jetzt rechnet
+# die Zeile wie der Newsletter, das Mittel der sieben Tageslesungen bis
+# Samstag aus data/number-of-day-log.json gegen die sieben Tage davor.
+HASHRATE_DEF = "mittel7_bis_samstag"
+HASHRATE_QUELLE = " · source kaspa rest api, one reading a day"
+
+# KEIN KURS, KEIN DOLLAR (Ben, 21.12.2026). Die Entscheidung zu #154 vom
+# 15.12.2026 gilt ab der Ausgabe vom 28.12.2026 auch fuer den Montagspost:
+# keine Kurs- oder Dollarangabe in automatisch gesendeten Texten. Ab dann
+#   - faellt der Block "layer 2" weg (tvl, kasplex und igra, dex volume,
+#     chain fees, alles Dollarbetraege), und der Bot holt diese Werte nicht
+#     mehr, vier Quellen weniger, die den Post anhalten koennen;
+#   - gilt SHOW_USD nicht mehr, und es wird kein Kurs abgerufen;
+#   - fallen Saetze mit Kurs oder Dollar aus dem Lesetext, gemeldet in
+#     #ops-log wie die Kuerzung. Ein Satz mit "source kraken" ist bei uns
+#     immer ein Kurssatz, Kraken ist nur unsere Kursquelle;
+#   - prueft kursregel_pruefen() den fertigen Text vor dem Senden.
+# KURSREGEL ist dieselbe wie in entity_x_alert.py und entity_x_heartbeat.py.
+KURS_154_AB = dt.date(2026, 12, 28)
+KURSREGEL = re.compile(r"\$|usd", re.I)
+READ_KURS = re.compile(r"\$|usd|\bkraken\b", re.I)
+
 FORBIDDEN = ["—", "–", " - ", ":", "→"]
 
 
@@ -226,9 +264,52 @@ def http_json(url, tries=RETRIES):
     raise Stop("abruf fehlgeschlagen %s (%s)" % (url, last))
 
 
-def fetch_hashrate():
-    d = http_json("https://api.kaspa.org/info/hashrate?stringOnly=false")
-    return float(d["hashrate"]) / 1000.0  # TH/s in PH/s
+def hashrate_fenster(week_date):
+    """Die sieben Tage bis zum letzten Samstag VOR dem Postdatum. Fuer den
+    Post vom Montag 14.12.2026 ist das 6. bis 12.12.2026."""
+    zurueck = (week_date.weekday() - 5) % 7 or 7
+    bis = week_date - dt.timedelta(days=zurueck)
+    return bis - dt.timedelta(days=6), bis
+
+
+def hashrate_mittel(log, von, bis):
+    """(mittel, fehlende tage). Ein Mittel gibt es nur aus allen sieben
+    Tageslesungen, wie im Newsletter, sonst None und die fehlenden Tage."""
+    lesung = {}
+    for e in log or []:
+        try:
+            lesung[str(e.get("date"))[:10]] = float(e["hashrate"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+    tage = [von + dt.timedelta(days=i) for i in range((bis - von).days + 1)]
+    fehlt = [t.isoformat() for t in tage if t.isoformat() not in lesung]
+    if fehlt or len(tage) != 7:
+        return None, fehlt
+    return sum(lesung[t.isoformat()] for t in tage) / 7.0, []
+
+
+def hashrate_woche(week_date, log=None):
+    """Wochenmittel der Hashrate und das der Woche davor, beide aus
+    data/number-of-day-log.json. Fehlt in der Postwoche ein Tag, stoppt der
+    Lauf (von Hand ueber override hashrate). Fehlt in der Woche davor ein
+    Tag, steht die Zeile ohne Vergleich da."""
+    if log is None:
+        log = load_json(NOD_LOG_PATH, default=[])
+    von, bis = hashrate_fenster(week_date)
+    mittel, fehlt = hashrate_mittel(log, von, bis)
+    if mittel is None:
+        raise Stop("im log data/number-of-day-log.json fehlen tageslesungen "
+                   "vom %s bis %s (%s). das wochenmittel gibt es nur aus "
+                   "sieben lesungen. von hand, override hashrate in "
+                   "week-input.json ist dann das wochenmittel"
+                   % (von, bis, ", ".join(fehlt)))
+    vor_von, vor_bis = von - dt.timedelta(days=7), bis - dt.timedelta(days=7)
+    vor, fehlt_vor = hashrate_mittel(log, vor_von, vor_bis)
+    if vor is None:
+        print("WARN hashrate, in der woche %s bis %s fehlen lesungen (%s), "
+              "die zeile steht ohne vergleich" % (vor_von, vor_bis, ", ".join(fehlt_vor)))
+    return {"hashrate": mittel, "hashrate_von": von.isoformat(),
+            "hashrate_bis": bis.isoformat(), "hashrate_vor": vor}
 
 
 def fetch_supply():
@@ -359,7 +440,7 @@ def tag_kurz(d):
     return "%d %s %d" % (d.day, MONTHS[d.month - 1][:3], d.year)
 
 
-def delta(key, now, prev):
+def delta(key, now, prev, nd=1):
     """gibt (kreis, text) zurueck, oder (None, None) ohne vergleichswoche"""
     if now is None or prev is None:
         return None, None
@@ -380,7 +461,7 @@ def delta(key, now, prev):
         good = (pct > 0 and d > 0) or (pct < 0 and d < 0)
         circle = "\U0001f7e2" if good else "\U0001f534"
     return circle, "%s %s%%" % ("up" if pct > 0 else "down",
-                                fmt_num(abs(pct)))
+                                fmt_num(abs(pct), nd))
 
 
 def tail(key, now, prev, extra=""):
@@ -394,10 +475,22 @@ def tail(key, now, prev, extra=""):
 
 
 def cut_phrase(nxt, nxt_ts, now_ts):
-    d = utc(nxt_ts)
-    days_out = (nxt_ts - now_ts) / DAY
-    when = WEEKDAYS[d.weekday()] if days_out <= 8 else month_day(d)
-    return "cut to %.3f on %s, %02d.%02d utc" % (nxt, when, d.hour, d.minute)
+    """Die naechste Stufe nur als Schaetzung, ohne Uhrzeit und ohne Wochentag
+    (Ben, 12.11. und 19.11.2026): "cut to 1.835 around 5 dec, estimate". Der
+    Termin haengt am DAA score, die Form kommt aus stufe_schaetzung.py, wie im
+    Cheat Sheet und auf /whales. now_ts bleibt fuer die Aufrufer."""
+    import stufe_schaetzung
+    return "cut to %.3f %s" % (nxt, stufe_schaetzung.kurz(utc(nxt_ts)))
+
+
+def stufe_pruefen(*texte, now=None):
+    """Der fertige Post nennt die naechste Stufe nur als Schaetzung (Ben,
+    19.11.2026). Ein Fund haelt den Post an, wie assert_punctuation."""
+    import stufe_schaetzung
+    fund = [v for t in texte for v in stufe_schaetzung.verstoesse(t, now)]
+    if fund:
+        raise Stop("der post nennt die naechste stufe nicht als schaetzung: %s" % fund[0])
+    return True
 
 
 def vergleich_seit(prev, week_date):
@@ -440,9 +533,63 @@ def read_mit_quelle(read):
     return read + " %s figures source kaspalytics." % liste
 
 
+def spanne(von, bis):
+    """"6 to 12 dec", ueber den monat "29 nov to 5 dec"."""
+    von = dt.date.fromisoformat(str(von)[:10])
+    bis = dt.date.fromisoformat(str(bis)[:10])
+    if (von.year, von.month) == (bis.year, bis.month):
+        return "%d to %d %s" % (von.day, bis.day, MONTHS[bis.month - 1][:3])
+    return "%d %s to %d %s" % (von.day, MONTHS[von.month - 1][:3],
+                               bis.day, MONTHS[bis.month - 1][:3])
+
+
+def hashrate_zeile(v):
+    """Das Wochenmittel mit Zeitraum, der Vergleich gegen die sieben Tage
+    davor, zwei Stellen wie im Newsletter. Kein Tageswert."""
+    zeile = "hashrate **%s PH/s** average %s" % (
+        fmt_num(v["hashrate"], 2), spanne(v["hashrate_von"], v["hashrate_bis"]))
+    if SHOW_DELTA.get("hashrate"):
+        c, t = delta("hashrate", v["hashrate"], v.get("hashrate_vor"), nd=2)
+        if c is not None:
+            zeile += " %s %s on the week before" % (c, t)
+    return zeile + HASHRATE_QUELLE
+
+
+def ohne_dollar(week_date):
+    """True ab der Ausgabe vom 28.12.2026, siehe KURS_154_AB."""
+    return dt.date.fromisoformat(str(week_date)[:10]) >= KURS_154_AB
+
+
+def layer2_zeilen(v, prev, extra):
+    """Der Block "layer 2", nur bis zur Ausgabe vom 21.12.2026 (#154)."""
+    out = ["\U0001f9f1 **layer 2**"]
+    out.append("total tvl **%s**%s" % (
+        fmt_money(v["tvl_total"]),
+        tail("tvl_total", v["tvl_total"], prev.get("tvl_total"), extra)))
+    out.append("kasplex **%s** and igra **%s**" % (
+        fmt_money(v["tvl_kasplex"]), fmt_money(v["tvl_igra"])))
+    # SIEBEN TAGE, und die Prozentzahl gegen die sieben davor - aus
+    # derselben Antwort, nicht aus der History. "7 days" steht in der Zeile,
+    # damit niemand sie fuer einen Tageswert haelt (wie die Gebuehrenzeile
+    # "for the day" sagt).
+    out.append("dex volume, 7 days **%s**%s" % (
+        fmt_money(v["dex_vol"]),
+        tail("dex_vol", v["dex_vol"], v.get("dex_vol_vor"), extra)))
+    # ohne frischen wert keine zeile, siehe gebuehren_pruefen()
+    if v.get("chain_fees") is not None:
+        out.append("chain fees **%s** for the day%s" % (
+            fmt_money(v["chain_fees"]),
+            tail("chain_fees", v["chain_fees"], prev.get("chain_fees"), extra)))
+    out.append("")
+    return out
+
+
 def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
                   quelle="discord", tps_def=TPS_DEF):
     prev = prev or {}
+    kein_dollar = ohne_dollar(week_date)
+    if kein_dollar:
+        show_usd = False
     seit = vergleich_seit(prev, week_date)
     extra = seit or ""
     # tps nur gegen eine vorwoche derselben definition, siehe TPS_DEF
@@ -453,9 +600,7 @@ def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
     out.append("")
 
     out.append("⛏️ **mining**")
-    out.append("hashrate **%s PH/s**%s" % (
-        fmt_num(v["hashrate"]),
-        tail("hashrate", v["hashrate"], prev.get("hashrate"), seit or " this week")))
+    out.append(hashrate_zeile(v))
     out.append("block reward **%.2f KAS** \U0001f53b %s" % (
         v["block_reward"], v["cut_phrase"]))
     line = "emission **%s KAS** per day" % fmt_int(v["emission"])
@@ -479,25 +624,9 @@ def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
             fmt_int(v["holders_100kas"]), tag_kurz(v["holders_100kas_tag"])))
     out.append("")
 
-    out.append("\U0001f9f1 **layer 2**")
-    out.append("total tvl **%s**%s" % (
-        fmt_money(v["tvl_total"]),
-        tail("tvl_total", v["tvl_total"], prev.get("tvl_total"), extra)))
-    out.append("kasplex **%s** and igra **%s**" % (
-        fmt_money(v["tvl_kasplex"]), fmt_money(v["tvl_igra"])))
-    # SIEBEN TAGE, und die Prozentzahl gegen die sieben davor - aus
-    # derselben Antwort, nicht aus der History. "7 days" steht in der Zeile,
-    # damit niemand sie fuer einen Tageswert haelt (wie die Gebuehrenzeile
-    # "for the day" sagt).
-    out.append("dex volume, 7 days **%s**%s" % (
-        fmt_money(v["dex_vol"]),
-        tail("dex_vol", v["dex_vol"], v.get("dex_vol_vor"), extra)))
-    # ohne frischen wert keine zeile, siehe gebuehren_pruefen()
-    if v.get("chain_fees") is not None:
-        out.append("chain fees **%s** for the day%s" % (
-            fmt_money(v["chain_fees"]),
-            tail("chain_fees", v["chain_fees"], prev.get("chain_fees"), extra)))
-    out.append("")
+    # ab 28.12.2026 kein layer-2-block, alle vier zeilen sind dollar (#154)
+    if not kein_dollar:
+        out.extend(layer2_zeilen(v, prev, extra))
 
     out.append("\U0001fa99 **supply**")
     out.append("**%s%%** of all KAS already mined"
@@ -515,9 +644,11 @@ def build_message(v, prev, issue, week_date, read, price=None, show_usd=False,
     out.append(line + QUELLE_KL)
     out.append("")
 
-    out.append("\U0001f4a1 **the read**")
-    out.append(read_mit_quelle(read))
-    out.append("")
+    # ohne lesetext (kuerzen() hat jeden satz gebraucht) faellt der block weg
+    if str(read or "").strip():
+        out.append("\U0001f4a1 **the read**")
+        out.append(read_mit_quelle(read))
+        out.append("")
     out.append("\U0001f517 full dashboard kaspapulse.com")
     out.append(newsletter_zeile(quelle))
     return "\n".join(out)
@@ -744,11 +875,99 @@ def previous_entry(history, week):
 
 # ------------------------------------------------------------------ posten --
 
+def saetze(text):
+    """Teilt den Lesetext in Saetze, an derselben Stelle wie read_input().
+    Zahlen wie 236.72 oder $0.02227 bleiben ganz, dort folgt kein Leerzeichen."""
+    return [t for t in re.split(r"(?<=[.?!])\s+", str(text or "").strip()) if t]
+
+
+def kuerzen(baue, read, grenze=LAENGE_MAX):
+    """baue(read) liefert den fertigen Post. Ist er laenger als grenze, faellt
+    der Lesetext satzweise von hinten weg, bis er passt. Gibt (post, read,
+    weggefallene saetze) zurueck. Passt er auch ohne Lesetext nicht, stoppt
+    der Lauf wie bisher."""
+    bleibt = saetze(read)
+    weg = []
+    msg = baue(" ".join(bleibt))
+    while len(msg) > grenze and bleibt:
+        weg.insert(0, bleibt.pop())
+        msg = baue(" ".join(bleibt))
+    if len(msg) > grenze:
+        raise Stop("nachricht zu lang, %d zeichen auch ohne lesetext. grenze %d, "
+                   "discord kann 2000" % (len(msg), grenze))
+    return msg, " ".join(bleibt), weg
+
+
+def kuerzung_text(weg, vorher, nachher, grenze=LAENGE_MAX, ohne_read=False):
+    """Die Meldung an #ops-log, wenn kuerzen() Saetze weggenommen hat."""
+    n = len(weg)
+    text = ("weekly numbers, the read gekuerzt. der post hatte %d zeichen, "
+            "grenze %d, jetzt %d. %d %s von hinten weg%s\n%s"
+            % (vorher, grenze, nachher, n, "satz" if n == 1 else "saetze",
+               ", der lesetext steht nicht im post" if ohne_read else "",
+               "\n".join("- " + t for t in weg)))
+    return text[:1900]
+
+
+def kuerzung_melden(weg, vorher, nachher, dry=False, hook=None, ohne_read=False):
+    """Meldet die Kuerzung im Ops-Kanal. Im Trockenlauf nur im Job-Log,
+    ausser mit WN_OPS_VORSCHAU=1."""
+    if not weg:
+        return False
+    text = kuerzung_text(weg, vorher, nachher, ohne_read=ohne_read)
+    print(text)
+    if dry and os.environ.get("WN_OPS_VORSCHAU", "").strip() != "1":
+        print("trockenlauf, die kuerzung geht nicht an ops")
+        return False
+    return _log_senden(text, "weekly kuerzung", hook)
+
+
+def read_ohne_kurs(read):
+    """Nimmt die Saetze mit Kurs oder Dollar aus dem Lesetext (#154, ab
+    28.12.2026). Gibt (rest, weggenommene saetze) zurueck."""
+    bleibt, weg = [], []
+    for t in saetze(read):
+        (weg if READ_KURS.search(t) else bleibt).append(t)
+    return " ".join(bleibt), weg
+
+
+def kurs_text(weg, ohne_read=False):
+    """Die Meldung an #ops-log, wenn read_ohne_kurs() Saetze genommen hat."""
+    n = len(weg)
+    return ("weekly numbers, kein kurs und kein dollar (#154). %d %s mit kurs "
+            "oder dollar aus dem read genommen%s\n%s"
+            % (n, "satz" if n == 1 else "saetze",
+               ", der lesetext steht nicht im post" if ohne_read else "",
+               "\n".join("- " + t for t in weg)))[:1900]
+
+
+def kurs_melden(weg, dry=False, hook=None, ohne_read=False):
+    """Wie kuerzung_melden: im Trockenlauf nur im Job-Log."""
+    if not weg:
+        return False
+    text = kurs_text(weg, ohne_read=ohne_read)
+    print(text)
+    if dry and os.environ.get("WN_OPS_VORSCHAU", "").strip() != "1":
+        print("trockenlauf, die kursmeldung geht nicht an ops")
+        return False
+    return _log_senden(text, "weekly kursregel", hook)
+
+
+def kursregel_pruefen(*texte):
+    """Der fertige Post traegt ab 28.12.2026 kein "$" und kein "usd" (#154).
+    Ein Fund haelt den Post an, wie assert_punctuation."""
+    fund = [f for t in texte for f in KURSREGEL.findall(t)]
+    if fund:
+        raise Stop("kursregel verletzt, %r im post. kein kurs, kein dollar (#154)" % fund[:3])
+    return True
+
+
 def post_discord(msg, dry=False, msg_tg=None):
     hook = (os.environ.get("DISCORD_WEBHOOK_WEEKLY")
             or os.environ.get("DISCORD_WEBHOOK"))
-    if len(msg) > 1990:
-        raise Stop("nachricht zu lang, %d zeichen. discord kann 2000" % len(msg))
+    if len(msg) > LAENGE_MAX:
+        raise Stop("nachricht zu lang, %d zeichen. grenze %d, discord kann 2000"
+                   % (len(msg), LAENGE_MAX))
     if dry:
         print("DRY_RUN, nichts gepostet")
         return
@@ -918,7 +1137,7 @@ def fetch_ab_100(heute=None, holer=None):
     return tage[t], t.isoformat()
 
 
-def collect_auto(now_ts, override):
+def collect_auto(now_ts, override, week_date=None, kein_dollar=False):
     """holt was zu holen ist. jedes feld laesst sich per override setzen."""
     v = {}
     errors = []
@@ -933,7 +1152,22 @@ def collect_auto(now_ts, override):
         except Exception as exc:  # noqa: BLE001
             errors.append("%s (%s)" % (key, exc))
 
-    take("hashrate", fetch_hashrate)
+    # das wochenmittel bis samstag, siehe HASHRATE_DEF. von hand ist
+    # override hashrate das wochenmittel, hashrate_vor das der woche davor
+    # (ohne hashrate_vor steht die zeile ohne vergleich).
+    woche = week_date or utc(now_ts).date()
+    if override.get("hashrate") is not None:
+        von, bis = hashrate_fenster(woche)
+        v["hashrate"] = float(override["hashrate"])
+        v["hashrate_von"], v["hashrate_bis"] = von.isoformat(), bis.isoformat()
+        hv = override.get("hashrate_vor")
+        v["hashrate_vor"] = float(hv) if hv is not None else None
+        print("override hashrate = %s (wochenmittel %s bis %s)" % (v["hashrate"], von, bis))
+    else:
+        try:
+            v.update(hashrate_woche(woche))
+        except Exception as exc:  # noqa: BLE001
+            errors.append("hashrate (%s)" % exc)
     take("mined_pct", lambda: fetch_supply()["mined_pct"])
     take("holders", fetch_holders)
     if override.get("holders_100kas") is not None:
@@ -952,24 +1186,30 @@ def collect_auto(now_ts, override):
     take("exchange_kas", lambda: kl_feld("exchange_kas"))
     take("tps", lambda: kl_feld("tps"))
 
-    tvl = {}
-    if override.get("tvl_kasplex") is None or override.get("tvl_igra") is None:
-        try:
-            tvl = fetch_llama_tvl()
-        except Exception as exc:  # noqa: BLE001
-            errors.append("defillama chains (%s)" % exc)
-    take("tvl_kasplex", lambda: _need(tvl, "kasplex"))
-    take("tvl_igra", lambda: _need(tvl, "igra"))
-    take("dex_vol", lambda: dex_fenster()[0])
-    # Das Fenster davor ist KEINE Postzahl: es steht in keiner Zeile, nur in
-    # der Prozentangabe, und sein Fehlen darf den Post nicht anhalten.
-    if override.get("dex_vol") is None:
-        try:
-            v["dex_vol_vor"] = dex_fenster()[1]
-        except Stop as exc:
-            print("WARN das vorige dex-fenster kam nicht (%s), die zeile "
-                  "bleibt ohne prozentzahl" % exc)
-    take("chain_fees", lambda: _sum_overview("fees"))
+    # ab 28.12.2026 stehen tvl, dex und gebuehren nicht mehr im post (#154),
+    # dann werden sie auch nicht geholt
+    if kein_dollar:
+        print("kein kurs, kein dollar (#154). tvl, dex volume und chain fees "
+              "werden nicht geholt")
+    else:
+        tvl = {}
+        if override.get("tvl_kasplex") is None or override.get("tvl_igra") is None:
+            try:
+                tvl = fetch_llama_tvl()
+            except Exception as exc:  # noqa: BLE001
+                errors.append("defillama chains (%s)" % exc)
+        take("tvl_kasplex", lambda: _need(tvl, "kasplex"))
+        take("tvl_igra", lambda: _need(tvl, "igra"))
+        take("dex_vol", lambda: dex_fenster()[0])
+        # Das Fenster davor ist KEINE Postzahl: es steht in keiner Zeile, nur in
+        # der Prozentangabe, und sein Fehlen darf den Post nicht anhalten.
+        if override.get("dex_vol") is None:
+            try:
+                v["dex_vol_vor"] = dex_fenster()[1]
+            except Stop as exc:
+                print("WARN das vorige dex-fenster kam nicht (%s), die zeile "
+                      "bleibt ohne prozentzahl" % exc)
+        take("chain_fees", lambda: _sum_overview("fees"))
 
     cur, nxt, nxt_ts = reward_state(now_ts)
     if override.get("block_reward") is not None:
@@ -981,7 +1221,7 @@ def collect_auto(now_ts, override):
 
     if "tvl_kasplex" in v and "tvl_igra" in v:
         v["tvl_total"] = v["tvl_kasplex"] + v["tvl_igra"]
-    if override.get("tvl_total") is not None:
+    if override.get("tvl_total") is not None and not kein_dollar:
         v["tvl_total"] = float(override["tvl_total"])
 
     if errors:
@@ -1157,6 +1397,8 @@ def history_eintrag(week, issue, v, price=None):
             entry[k] = round(float(v[k]), 6)
     if "tps" in entry:
         entry["tps_def"] = TPS_DEF
+    if "hashrate" in entry:
+        entry["hashrate_def"] = HASHRATE_DEF
     if "dex_vol" in entry:
         entry["dex_def"] = DEX_DEF
     if price:
@@ -1205,7 +1447,13 @@ def main():
 
     inp = read_input()
     now_ts = time.time()
-    v = collect_auto(now_ts, inp["override"])
+    kein_dollar = ohne_dollar(inp["date"])
+    if kein_dollar and show_usd:
+        print("SHOW_USD gilt ab der ausgabe vom 28.12.2026 nicht mehr (#154), "
+              "kein kurs, kein dollar")
+        show_usd = False
+    v = collect_auto(now_ts, inp["override"], week_date=inp["date"],
+                     kein_dollar=kein_dollar)
     grund = gebuehren_pruefen(v, inp["override"], inp["week"])
     if grund:
         print(grund)
@@ -1217,18 +1465,29 @@ def main():
 
     price = fetch_price() if show_usd else None  # Regel 8, nur bei bedarf
     issue = issue_number(inp["date"], inp["issue"])
-    msg = build_message(v, prev, issue, inp["date"], inp["read"],
-                        price=price, show_usd=show_usd, quelle="discord")
-    msg_tg = build_message(v, prev, issue, inp["date"], inp["read"],
-                           price=price, show_usd=show_usd, quelle="tg")
+    def baue(read, quelle="discord"):
+        return build_message(v, prev, issue, inp["date"], read,
+                             price=price, show_usd=show_usd, quelle=quelle)
+    read_roh, weg_kurs = inp["read"], []
+    if kein_dollar:
+        read_roh, weg_kurs = read_ohne_kurs(read_roh)
+    vorher = len(baue(read_roh))
+    msg, read, weg = kuerzen(baue, read_roh)
+    # telegram bekommt denselben, gegebenenfalls gekuerzten lesetext
+    msg_tg = baue(read, quelle="tg")
     assert_punctuation(msg)
     assert_punctuation(msg_tg)
+    if kein_dollar:
+        kursregel_pruefen(msg, msg_tg)
+    stufe_pruefen(msg, msg_tg, now=dt.datetime.now(dt.timezone.utc).date())
     print(msg)
     print("---- %d zeichen ----" % len(msg))
 
     if dry and os.environ.get("WN_OPS_VORSCHAU", "").strip() == "1":
         ops_vorschau(msg)
     post_discord(msg, dry=dry, msg_tg=msg_tg)
+    kurs_melden(weg_kurs, dry=dry, ohne_read=not read)
+    kuerzung_melden(weg, vorher, len(msg), dry=dry, ohne_read=not read)
 
     if not dry:
         entry = history_eintrag(inp["week"], issue, v, price)
@@ -1239,7 +1498,198 @@ def main():
             json.dump(history, fh, indent=2)
             fh.write("\n")
         print("history fortgeschrieben, %d wochen" % len(history))
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            history_sichern(inp["week"])
     return 0
+
+
+# HISTORY SOFORT SICHERN (Ben, 17.11.2026). Am 9.11. und am 16.11. ging der
+# Wochenpost raus, aber der Push der history scheiterte: takt-uhrwerk pusht
+# taeglich um 18:40 Berlin, in derselben Minute wie takt-weeklynumbers am
+# Montag, und der Schritt im Workflow hat nur einen Versuch (lauf 42666853629
+# "cannot lock ref", lauf 43920758686 "fetch first"). Ohne die Woche in der
+# history fehlt dem Karussell am Samstag die Montagsausgabe (14.11.), und die
+# Dublettenbremse kennt die Woche nicht. Deshalb committet und pusht das
+# Skript die history selbst, mit Wiederholung. Der Schritt "history
+# zurueckschreiben" im Workflow findet danach nichts mehr und endet gruen.
+PUSH_WARTEN = (5, 10, 20, 40)          # sekunden vor dem 2. bis 5. versuch
+
+# BOT-IDENTITAET FUER JEDEN GIT-AUFRUF (Ben, 03.12.2026). Am 23.11. und 30.11.
+# trug nur der commit die Identitaet (-c user.name/-c user.email). Rueckte
+# main zwischen Commit und Push weiter, schrieb git pull --rebase den Commit
+# neu und brauchte einen Committer, den der Runner nicht hat ("empty ident
+# name"). Das Rebase blieb halb stehen, jeder weitere Versuch endete mit
+# "Please commit or stash them", die Woche fehlte in der history und das
+# Karussell am Montag 19:00 hatte keine Montagsausgabe (Bericht 03.12.2026).
+# Jetzt laeuft jeder git-Aufruf mit GIT_AUTHOR_* und GIT_COMMITTER_* im
+# Prozess, der Pull mit --autostash, und ein gescheiterter Pull raeumt mit
+# git rebase --abort auf, bevor der naechste Versuch kommt.
+BOT_NAME = "kaspa pulse bot"
+BOT_EMAIL = "actions@github.com"
+
+
+def _git(*args, root=None):
+    import subprocess
+    env = dict(os.environ, GIT_AUTHOR_NAME=BOT_NAME, GIT_AUTHOR_EMAIL=BOT_EMAIL,
+               GIT_COMMITTER_NAME=BOT_NAME, GIT_COMMITTER_EMAIL=BOT_EMAIL)
+    r = subprocess.run(["git", "-C", root or ROOT] + list(args),
+                       capture_output=True, text=True, env=env)
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def _letzte(out):
+    return out.strip().splitlines()[-1] if out.strip() else "ohne ausgabe"
+
+
+def history_sichern(week, warten=None, root=None, pfad=None, nach_commit=None):
+    """Commit und Push von data/weekly-history.json, bis zu fuenf Versuche.
+    Gibt die Zahl der Versuche zurueck, sonst Stop mit klarer Meldung: der
+    Post ist dann schon draussen, nur die history fehlt. root, pfad und
+    nach_commit sind fuer den Selbsttest mit einem Wegwerf-Repo."""
+    warten = warten if warten is not None else time.sleep
+    root = root or ROOT
+    rel = os.path.relpath(pfad or HISTORY_PATH, root)
+    rc, _ = _git("diff", "--quiet", "--", rel, root=root)
+    if rc == 0:
+        print("history ohne aenderung, nichts zu pushen")
+        return 0
+    _git("add", rel, root=root)
+    rc, out = _git("commit", "-m", "weekly numbers, woche %s fortgeschrieben" % week, "--", rel,
+                   root=root)
+    if rc != 0:
+        raise Stop("history nicht committet, der post ist raus. %s" % out.strip()[-200:])
+    if nach_commit:
+        nach_commit()
+    letzter = ""
+    for n in range(len(PUSH_WARTEN) + 1):
+        if n:
+            warten(PUSH_WARTEN[n - 1])
+        rc, out = _git("pull", "--rebase", "--autostash", "origin", "main", root=root)
+        if rc != 0:
+            # ein halbes Rebase blockiert sonst jeden weiteren Versuch
+            _git("rebase", "--abort", root=root)
+        else:
+            rc, out = _git("push", "origin", "HEAD:main", root=root)
+            if rc == 0:
+                print("history gepusht, versuch %d" % (n + 1))
+                return n + 1
+        letzter = _letzte(out)
+        print("history push versuch %d abgelehnt, %s" % (n + 1, letzter))
+    raise Stop("history nach %d versuchen nicht gepusht, der post ist raus. woche %s fehlt in "
+               "data/weekly-history.json, das karussell am montag hat dann keine montagsausgabe. "
+               "zuletzt %s" % (len(PUSH_WARTEN) + 1, week, letzter))
+
+
+def history_repo_tests(tmp):
+    """Selbsttest von history_sichern gegen echte git-Repos in tmp. Gibt
+    (name, ok, meldung) zurueck. Die Umgebung wird danach wiederhergestellt."""
+    import contextlib
+    import io
+    import subprocess
+    erg = []
+    alt = dict(os.environ)
+    basis = os.path.join(tmp, "gitprobe")
+    os.makedirs(basis, exist_ok=True)
+    os.environ.update(HOME=basis, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    for k in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME",
+              "GIT_COMMITTER_EMAIL", "EMAIL", "GIT_DIR", "GIT_WORK_TREE"):
+        os.environ.pop(k, None)
+    fremd = ["-c", "user.name=anderer bot", "-c", "user.email=bot@example.invalid"]
+
+    def g(cwd, *args):
+        return subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True)
+
+    def schreibe(pfad, text):
+        with open(pfad, "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    def aufbau(fall):
+        d = os.path.join(basis, fall)
+        origin, a, b = (os.path.join(d, x) for x in ("origin.git", "a", "b"))
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", origin], capture_output=True)
+        subprocess.run(["git", "clone", "-q", origin, a], capture_output=True)
+        os.makedirs(os.path.join(a, "data"))
+        schreibe(os.path.join(a, "data", "weekly-history.json"), "[]\n")
+        schreibe(os.path.join(a, "index.html"), "alt\n")
+        g(a, "add", ".")
+        g(a, *fremd, "commit", "-qm", "start")
+        g(a, "push", "-q", "origin", "HEAD:main")
+        subprocess.run(["git", "clone", "-q", origin, b], capture_output=True)
+        g(a, "config", "user.useConfigOnly", "true")
+        return origin, a, b
+
+    def anderer_bot(b, datei, text):
+        def schieben():
+            schreibe(os.path.join(b, datei), text)
+            g(b, "add", ".")
+            g(b, *fremd, "commit", "-qm", "anderer bot")
+            g(b, "push", "-q", "origin", "HEAD:main")
+        return schieben
+
+    def halbes_rebase(a):
+        gd = os.path.join(a, ".git")
+        return os.path.isdir(os.path.join(gd, "rebase-merge")) or os.path.isdir(os.path.join(gd, "rebase-apply"))
+
+    try:
+        # a) main rueckt weiter, dazu eine andere geaenderte Datei im Baum
+        origin, a, b = aufbau("weiter")
+        hp = os.path.join(a, "data", "weekly-history.json")
+        schreibe(hp, '[{"week": "2026-12-07"}]\n')
+        schreibe(os.path.join(a, "index.html"), "neu, nicht committet\n")
+        pausen = []
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                n = history_sichern("2026-12-07", warten=pausen.append, root=a, pfad=hp,
+                                    nach_commit=anderer_bot(b, "uhrwerk.txt", "x\n"))
+        except Stop as exc:
+            n = "Stop: %s" % str(exc)[-90:]
+        log = g(origin, "log", "--format=%s|%cn", "main").stdout.splitlines()
+        stand = g(origin, "show", "main:data/weekly-history.json").stdout
+        erg.append(("main rueckt zwischen commit und push weiter, push klappt im 1. versuch",
+                    n == 1 and pausen == [], (n, pausen)))
+        erg.append(("auf main liegen der fremde commit und die history, committer ist der bot",
+                    len(log) == 3 and log[0] == "weekly numbers, woche 2026-12-07 fortgeschrieben|"
+                    + BOT_NAME and log[1].startswith("anderer bot") and "2026-12-07" in stand, log))
+        erg.append(("autostash laesst die andere aenderung im baum stehen",
+                    open(os.path.join(a, "index.html"), encoding="utf-8").read() == "neu, nicht committet\n"
+                    and g(a, "status", "--porcelain").stdout.strip() == "M index.html"
+                    and not halbes_rebase(a), g(a, "status", "--porcelain").stdout))
+
+        # b) konflikt in der history selbst: fuenf versuche, kein halbes rebase
+        origin, a, b = aufbau("konflikt")
+        hp = os.path.join(a, "data", "weekly-history.json")
+        schreibe(hp, '[{"week": "a"}]\n')
+        pausen = []
+        puffer = io.StringIO()
+        meldung = ""
+        try:
+            with contextlib.redirect_stdout(puffer):
+                history_sichern("2026-12-07", warten=pausen.append, root=a, pfad=hp,
+                                nach_commit=anderer_bot(b, "data/weekly-history.json", '[{"week": "b"}]\n'))
+        except Stop as exc:
+            meldung = str(exc)
+        versuche = [z for z in puffer.getvalue().splitlines() if z.startswith("history push versuch")]
+        erg.append(("konflikt in der history meldet klar, post ist raus, history fehlt",
+                    "nicht gepusht" in meldung and "post ist raus" in meldung
+                    and pausen == list(PUSH_WARTEN) and len(versuche) == 5, meldung[:120]))
+        erg.append(("nach rebase --abort kein halbes rebase, kein \"commit or stash\"",
+                    not halbes_rebase(a) and not any("commit or stash" in z for z in versuche)
+                    and g(a, "status", "--porcelain").stdout.strip() == "", versuche[-1:]))
+
+        # c) nichts geaendert, nichts gepusht
+        origin, a, b = aufbau("leer")
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                n = history_sichern("2026-12-07", warten=pausen.append, root=a,
+                                    pfad=os.path.join(a, "data", "weekly-history.json"))
+        except Stop as exc:
+            n = "Stop: %s" % str(exc)[-90:]
+        erg.append(("ohne aenderung kein commit und kein push",
+                    n == 0 and len(g(origin, "log", "--format=%s", "main").stdout.splitlines()) == 1, n))
+    finally:
+        os.environ.clear()
+        os.environ.update(alt)
+    return erg
 
 
 # ---------------------------------------------------------------- selftest --
@@ -1260,7 +1710,12 @@ GOLD_PREV = {
 }
 
 GOLD_NOW = {
+    # seit 15.12.2026 ist die hashrate das wochenmittel bis samstag, der
+    # vergleich das mittel der woche davor (am 03.08. die lesung 262.3)
     "hashrate": 342.5,
+    "hashrate_von": "2026-07-26",
+    "hashrate_bis": "2026-08-01",
+    "hashrate_vor": 262.3,
     "block_reward": 2.44997148,
     "emission": 2.44997148 * BPS * DAY,
     "mined_pct": 96.21,
@@ -1287,8 +1742,15 @@ GOLD_MSG = "\n".join([
     "august 3",
     "",
     "⛏️ **mining**",
-    "hashrate **342.5 PH/s** \U0001f7e2 up 30.6% this week",
-    "block reward **2.45 KAS** \U0001f53b cut to 2.312 on wednesday, 06.15 utc",
+    # REIHENBRUCH 15.12.2026 (Ben). Im Post vom 03.08. stand hier
+    #   "hashrate **342.5 PH/s** \U0001f7e2 up 30.6% this week"
+    # eine einzelne Lesung gegen die einzelne Lesung der Vorwoche. Seit dem
+    # 15.12. steht das Wochenmittel bis Samstag in der Zeile, mit Zeitraum,
+    # Vergleich gegen die sieben Tage davor und Quelle, wie im Newsletter.
+    "hashrate **342.50 PH/s** average 26 jul to 1 aug \U0001f7e2 up 30.58% on the week before"
+    " · source kaspa rest api, one reading a day",
+    # seit 19.11.2026 die stufe als schaetzung, sonst zeichengleich wie am 03.08.
+    "block reward **2.45 KAS** \U0001f53b cut to 2.312 around 5 aug, estimate",
     "emission **2,116,775 KAS** per day",
     "",
     "\U0001f310 **network** · source kaspalytics",
@@ -1325,6 +1787,52 @@ GOLD_MSG = "\n".join([
     "\U0001f4ec [free cheat sheet plus these numbers by email every monday]"
     "(<https://kaspapulse.com/discord>)",
 ])
+
+
+# DIE WOCHE VOM 14.12.2026, fuer die Selbsttests zur Laenge und zur
+# Hashrate (Ben, 15.12.2026). Die Tageslesungen aus
+# data/number-of-day-log.json vom 29.11. bis 14.12.2026, gerundet auf vier
+# Stellen, der Lesetext so, wie er im Lauf 49350532034 stand (1,263
+# Zeichen, der Post kam auf 2,114).
+LOG_1412 = [{"date": "2026-11-%02d" % (29 + i), "hashrate": w}
+            for i, w in enumerate((323.2439, 300.9238))] + \
+           [{"date": "2026-12-%02d" % (1 + i), "hashrate": w}
+            for i, w in enumerate((303.12, 299.0998, 285.9146, 271.4144, 280.3473,
+                                   274.3233, 259.2328, 220.1477, 222.0388, 231.3751,
+                                   227.3921, 222.5317, 212.2631, 229.0021))]
+READ_1412 = ('on saturday 12 december 2026 the largest known wallet sent out all 1,5'
+             '85,601,887 kas within one second, and 18 minutes later 1,591,075,403 k'
+             'as reached one address in one transfer, counted by us from the kaspa r'
+             'est api. that address held 1,591,076,403 kas on 12 december, 5.71% of '
+             "the 27,856,017,599 kas in circulation, source kaspa rest api. kaspa's "
+             'hashrate averaged 236.72 PH/s from 6 to 12 december, 19.72% below the '
+             '294.87 PH/s of 29 november to 5 december, source kaspa rest api. the c'
+             'hain carried 0.88 standard transactions per second in the 7 day averag'
+             'e from 7 to 13 december, about 76,032 a day, source kaspalytics. 2,599'
+             ' addresses held a KCC-20 token on saturday 12 december at noon utc, 92'
+             ' more than the 2,507 of 5 december, in our own node count. kaspa close'
+             'd saturday 12 december at $0.02227, 0.49% lower than the $0.02238 clos'
+             'e of 5 december, 31.86% below the 50 week average and 27.02% below the'
+             ' 21 week average on 12 december, the lowest weekly close of the 107 we'
+             'eks in our kraken series since 24 november 2024. the 50 week line sits'
+             ' at $0.032684 and the 21 week line at $0.030517, source kraken, week t'
+             'o 12 december. the block reward stepped down 5.61% on saturday 5 decem'
+             'ber to 1.8354 kas, and the next step comes around 4 january, an estima'
+             'te.')
+
+
+# Der Lesetext vom 21.12.2026 (letzte Ausgabe vor #154), fuer die Selbsttests
+# zur Kursregel. Sein letzter Satz nennt den Schluss bei Kraken in Dollar.
+READ_2112 = ('8,143,695.58 kas were paid in fees on kaspa in the 30 days from 20 nov'
+             'ember to 19 december 2026, source kaspalytics, against 96,123.43 kas i'
+             'n the 30 days to 12 december 2026. the 30 day total grew by at least 5'
+             ',445,883 kas on 16 december 2026 alone, source kaspalytics, and on kas'
+             "pa every fee goes to the miners. kaspa's hashrate averaged 225.44 PH/s"
+             ' from 13 to 19 december, 4.76% below the 236.72 PH/s of 6 to 12 decemb'
+             'er, source kaspa rest api, the lowest weekly average of the 16 full we'
+             'eks in our daily log, which starts on 13 august 2026. kaspa closed sat'
+             'urday 19 december at $0.02242, 30.41% below the 50 week average and 24'
+             '.72% below the 21 week average, source kraken.')
 
 
 def run_selftest():
@@ -1369,14 +1877,34 @@ def run_selftest():
     ok("cut am 5.8.2026 06.15 utc",
        utc(nxt_ts).strftime("%Y-%m-%d %H.%M") == "2026-08-05 06.15",
        utc(nxt_ts))
-    ok("cut satz", cut_phrase(nxt, nxt_ts, ts) ==
-       "cut to 2.312 on wednesday, 06.15 utc", cut_phrase(nxt, nxt_ts, ts))
+    ok("cut satz als schaetzung", cut_phrase(nxt, nxt_ts, ts) ==
+       "cut to 2.312 around 5 aug, estimate", cut_phrase(nxt, nxt_ts, ts))
 
-    # 4 weit entfernter cut nennt datum statt wochentag
+    # 4 weit entfernter cut, dieselbe form
     far = calendar.timegm((2026, 7, 6, 12, 0, 0))
     c2, n2, t2 = reward_state(far)
-    ok("ferner cut nennt datum", "august 5" in cut_phrase(n2, t2, far),
+    ok("ferner cut, dieselbe form", cut_phrase(n2, t2, far) == "cut to 2.312 around 5 aug, estimate",
        cut_phrase(n2, t2, far))
+
+    # 4b der fall vom 16.11.2026 (Ben, 19.11.): "cut to 1.835 on december 5, 00.15 utc"
+    import stufe_schaetzung
+    nov = calendar.timegm((2026, 11, 16, 17, 40, 0))
+    c3, n3, t3 = reward_state(nov)
+    cp = cut_phrase(n3, t3, nov)
+    ok("cut 16.11. around 5 dec, estimate, ohne uhrzeit", cp == "cut to 1.835 around 5 dec, estimate", cp)
+    zeile = "block reward **%.2f KAS** \U0001f53b %s" % (c3, cp)
+    ok("stufe_schaetzung findet nichts in der reward-zeile",
+       stufe_schaetzung.verstoesse(zeile, dt.date(2026, 11, 16)) == []
+       and bool(stufe_schaetzung.verstoesse("block reward **1.94 KAS** cut to 1.835 on december 5, 00.15 utc",
+                                            dt.date(2026, 11, 16))),
+       stufe_schaetzung.verstoesse(zeile, dt.date(2026, 11, 16)))
+    try:
+        stufe_pruefen("block reward **1.94 KAS** cut to 1.835 on december 5, 00.15 utc",
+                      now=dt.date(2026, 11, 16))
+        halt = False
+    except Stop:
+        halt = True
+    ok("der alte satz haelt den post an", halt)
 
     # 5 richtung der farbe
     ok("boersenbestand runter ist gruen",
@@ -1429,7 +1957,7 @@ def run_selftest():
     ok("prozent als %, nie percent (regel 19.10.2026)",
        "percent" not in msg and "**50.6%** has not moved" in msg
        and "up 21.3%" in msg, msg)
-    ok("laenge unter dem discord limit", len(msg) < 1990, len(msg))
+    ok("laenge unter dem discord limit", len(msg) <= LAENGE_MAX, len(msg))
 
     # 6b quellen (Ben 16.10.2026): kaspalytics-reihen nennen ihre quelle
     ok("netzwerk-kopf nennt kaspalytics", "**network** · source kaspalytics" in msg)
@@ -1736,7 +2264,7 @@ def run_selftest():
     ok("usd version nennt den boersenwert", "worth $101.73M" in usd,
        [l for l in usd.split("\n") if "exchange" in l])
     assert_punctuation(usd)
-    ok("usd version bleibt unter dem limit", len(usd) < 1990, len(usd))
+    ok("usd version bleibt unter dem limit", len(usd) <= LAENGE_MAX, len(usd))
 
     # 14 telegram-spiegel ist verdrahtet und faellt weich aus
     ok("telegram modul ist eingebunden", hasattr(telegram_post, "send_text"))
@@ -1762,17 +2290,22 @@ def run_selftest():
     sep7 = dict(GOLD_PREV, week="2026-09-07", tps_def=TPS_DEF)
     lang = build_message(v, sep7, 12, dt.date(2026, 9, 28), GOLD_READ)
     ok("drei wochen abstand, kein this week", "this week" not in lang)
-    ok("hashrate sagt since september 7",
-       "up 30.6% since september 7" in lang,
+    # seit 15.12.2026 vergleicht die hashrate ihr wochenmittel mit den sieben
+    # tagen davor aus dem tageslog, nicht mit der history. eine ausgefallene
+    # woche aendert daran nichts, "on the week before" bleibt richtig.
+    ok("hashrate vergleicht auch nach drei wochen mit der woche davor",
+       "up 30.58% on the week before" in lang and "hashrate" not in
+       " ".join(l for l in lang.split("\n") if "since" in l),
        [l for l in lang.split("\n") if l.startswith("hashrate")])
-    ok("alle vergleiche sagen since",
+    ok("alle anderen vergleiche sagen since",
        all("since september 7" in l for l in lang.split("\n")
-           if "%" in l and ("up " in l or "down " in l)),
+           if "%" in l and ("up " in l or "down " in l)
+           and not l.startswith("hashrate")),
        [l for l in lang.split("\n") if "%" in l])
     ok("unchanged sagt ebenfalls since",
        "unchanged since september 7" in lang)
     assert_punctuation(lang)
-    ok("drei wochen bleibt unter dem limit", len(lang) < 1990, len(lang))
+    ok("drei wochen bleibt unter dem limit", len(lang) <= LAENGE_MAX, len(lang))
     ok("sieben tage bleibt this week",
        vergleich_seit({"week": "2026-09-21"}, dt.date(2026, 9, 28)) is None)
     ok("ohne vorwoche kein since", vergleich_seit(None, dt.date(2026, 9, 28)) is None)
@@ -1884,11 +2417,192 @@ def run_selftest():
     lp = os.path.join(tmp, "wn.log")
     with open(lp, "w", encoding="utf-8") as fh:
         fh.write("ABBRUCH sprungbremse. tvl_total springt\n")
-    ok("ops ohne secret springt sauber ueber",
-       ops_melden(lp, hook="", lauf="https://x/run/1", anlass="schedule") == 0)
-    ok("ops ohne logdatei stuerzt nicht ab",
-       ops_melden(os.path.join(tmp, "fehlt.log"), hook="") == 0)
+    # die ausgabe dieser beiden faelle bleibt im puffer: der selbsttest
+    # schreibt ins selbe weekly.log wie der echte lauf, und ihre zeile
+    # "ABBRUCH sprungbremse" stand am 9.11. und 16.11. als grund in #ops-log,
+    # obwohl der push gescheitert war (Ben, 17.11.2026)
+    import contextlib
+    import io
+    puffer = io.StringIO()
+    with contextlib.redirect_stdout(puffer):
+        r1 = ops_melden(lp, hook="", lauf="https://x/run/1", anlass="schedule")
+        r2 = ops_melden(os.path.join(tmp, "fehlt.log"), hook="")
+    ok("ops ohne secret springt sauber ueber", r1 == 0)
+    ok("ops ohne logdatei stuerzt nicht ab", r2 == 0)
+    ok("die ABBRUCH-zeile des ops-tests bleibt im puffer, nicht im log", "ABBRUCH" in puffer.getvalue())
 
+    # 19 history sofort sichern, mit einem echten Wegwerf-Repo, ohne
+    # git-Attrappe (Ben, 03.12.2026). Nachgestellt wird der Runner: keine
+    # globale git-Identitaet, keine geratene (user.useConfigOnly), und main
+    # rueckt zwischen Commit und Push weiter, wie am 23.11. und 30.11.
+    for name, ok_, msg in history_repo_tests(tmp):
+        ok(name, ok_, msg)
+    ok("die abbruchzeile des pushs geht an ops", ops_zeile(
+        "selbsttest ok\ngepostet\nhistory fortgeschrieben, 13 wochen\nABBRUCH history nach 5 versuchen "
+        "nicht gepusht, der post ist raus\n").startswith("ABBRUCH history nach 5 versuchen"))
+
+    # 20 HASHRATE ALS WOCHENMITTEL (Ben, 15.12.2026)
+    ok("fenster fuer den post vom 14.12. ist 6. bis 12.12.",
+       hashrate_fenster(dt.date(2026, 12, 14)) == (dt.date(2026, 12, 6), dt.date(2026, 12, 12)))
+    ok("am samstag selbst zaehlt die woche davor",
+       hashrate_fenster(dt.date(2026, 12, 12)) == (dt.date(2026, 11, 29), dt.date(2026, 12, 5)))
+    hw = hashrate_woche(dt.date(2026, 12, 14), LOG_1412)
+    ok("wochenmittel 6. bis 12.12. wie im newsletter, 236.72",
+       fmt_num(hw["hashrate"], 2) == "236.72", hw)
+    ok("woche davor 29.11. bis 5.12., 294.87",
+       fmt_num(hw["hashrate_vor"], 2) == "294.87", hw)
+    z = hashrate_zeile(hw)
+    ok("die zeile vom 14.12. sagt dasselbe wie der lesetext",
+       z == "hashrate **236.72 PH/s** average 6 to 12 dec \U0001f534 down 19.72% "
+            "on the week before · source kaspa rest api, one reading a day", z)
+    ok("kein tageswert in der zeile, weder sonntag noch montag",
+       "229.0" not in z and "212.2" not in z and "this week" not in z, z)
+    anders = [dict(e, hashrate=999.0) if e["date"] >= "2026-12-13" else e for e in LOG_1412]
+    ok("lesungen nach samstag aendern die zeile nicht",
+       hashrate_zeile(hashrate_woche(dt.date(2026, 12, 14), anders)) == z)
+    raises("fehlt ein tag in der postwoche, stoppt der lauf",
+           lambda: hashrate_woche(dt.date(2026, 12, 14),
+                                  [e for e in LOG_1412 if e["date"] != "2026-12-09"]))
+    ohne_vor = hashrate_woche(dt.date(2026, 12, 14),
+                              [e for e in LOG_1412 if e["date"] != "2026-12-02"])
+    z2 = hashrate_zeile(ohne_vor)
+    ok("fehlt ein tag in der woche davor, steht die zeile ohne vergleich",
+       ohne_vor["hashrate_vor"] is None and "%" not in z2
+       and z2.endswith(HASHRATE_QUELLE), z2)
+    ok("ueber den monat", spanne("2026-11-29", "2026-12-05") == "29 nov to 5 dec")
+    echte_hole = kaspalytics.hole
+    try:
+        kaspalytics.hole = lambda pfad: (_ for _ in ()).throw(RuntimeError("503"))
+        kaspalytics_reset()
+        v_hr = collect_auto(time.time(), {
+            "holders": 1, "active_addr": 1, "dormant_pct": 1, "exchange_kas": 1e9,
+            "tps": 1, "hashrate": 236.72, "hashrate_vor": 294.87, "mined_pct": 97.0,
+            "tvl_kasplex": 1.0, "tvl_igra": 1.0, "dex_vol": 1.0, "chain_fees": 1.0,
+            "holders_100kas": 1, "holders_100kas_tag": "2026-12-13"},
+            week_date=dt.date(2026, 12, 14))
+        ok("von hand ist override hashrate das wochenmittel, mit woche davor",
+           hashrate_zeile(v_hr) == z, hashrate_zeile(v_hr))
+    finally:
+        kaspalytics.hole = echte_hole
+        kaspalytics_reset()
+    ok("die history-zeile traegt die hashrate-definition",
+       history_eintrag("2026-12-21", 24, {"hashrate": 236.72}).get("hashrate_def") == HASHRATE_DEF)
+    assert_punctuation(z)
+
+    # 21 LAENGE, der lesetext wird satzweise von hinten gekuerzt (Ben, 15.12.2026)
+    v1412 = dict(GOLD_NOW, **hw)
+    v1412["cut_phrase"] = "cut to 1.732 around 4 jan, estimate"
+
+    def baue1412(read, quelle="discord"):
+        return build_message(v1412, GOLD_PREV, 23, dt.date(2026, 12, 14), read, quelle=quelle)
+    voll = baue1412(READ_1412)
+    ok("der post vom 14.12. ist ungekuerzt zu lang", len(voll) > 2000, len(voll))
+    kurz, read_kurz, weg = kuerzen(baue1412, READ_1412)
+    ok("gekuerzt passt er unter %d" % LAENGE_MAX, len(kurz) <= LAENGE_MAX, len(kurz))
+    ok("es faellt nur so viel weg wie noetig",
+       len(baue1412(" ".join(saetze(READ_1412)[:len(saetze(read_kurz)) + 1]))) > LAENGE_MAX)
+    ok("weg sind die letzten saetze, vorne bleibt alles",
+       bool(weg) and saetze(read_kurz) + weg == saetze(READ_1412)
+       and read_kurz.startswith("on saturday 12 december 2026"), (len(weg), read_kurz[-80:]))
+    ok("jeder satz bleibt ganz, zahlen mit punkt werden nicht zerschnitten",
+       all(t.endswith(".") for t in saetze(READ_1412)) and "$0.02227" in READ_1412
+       and len(saetze(READ_1412)) == 8, len(saetze(READ_1412)))
+    ok("der rest des posts bleibt",
+       "\U0001f517 full dashboard kaspapulse.com" in kurz and kurz.endswith(")")
+       and z in kurz)
+    assert_punctuation(kurz)
+    kurz_ok, read_ok, weg_ok = kuerzen(baue1412, GOLD_READ)
+    ok("ein kurzer post bleibt unberuehrt",
+       weg_ok == [] and read_ok == GOLD_READ and kurz_ok == baue1412(GOLD_READ))
+    raises("zu lang auch ohne lesetext, dann abbruch wie bisher",
+           lambda: kuerzen(lambda r: "x" * 1960 + r, READ_1412))
+    leer, read_leer, weg_alle = kuerzen(lambda r: "x" * 1940 + r, READ_1412)
+    ok("passt er nur ohne lesetext, faellt der ganze lesetext weg",
+       read_leer == "" and len(weg_alle) == 8 and leer == "x" * 1940)
+    ohne = baue1412("")
+    ok("ohne lesetext steht kein leerer read-block im post",
+       "the read" not in ohne and "\n\n\n" not in ohne)
+    tg_kurz = baue1412(read_kurz, quelle="tg")
+    ok("telegram bekommt denselben gekuerzten lesetext",
+       read_kurz in tg_kurz and weg[0] not in tg_kurz)
+    t = kuerzung_text(weg, len(voll), len(kurz))
+    ok("die ops-meldung nennt zeichen und weggefallene saetze",
+       ("hatte %d zeichen" % len(voll)) in t and ("jetzt %d" % len(kurz)) in t
+       and weg[-1][:40] in t, t[:160])
+    ok("ohne webhook geht die kuerzung nur ins job-log",
+       kuerzung_melden(weg, len(voll), len(kurz), hook="") is False)
+    ok("im trockenlauf geht die kuerzung nicht an ops",
+       kuerzung_melden(weg, len(voll), len(kurz), dry=True) is False)
+    ok("ohne kuerzung keine meldung", kuerzung_melden([], 100, 100) is False)
+    raises("post_discord haelt die grenze selbst",
+           lambda: post_discord("x" * (LAENGE_MAX + 1), dry=True))
+    # 22 KEIN KURS, KEIN DOLLAR ab der ausgabe vom 28.12.2026 (Ben, 21.12.2026, #154)
+    ok("die ausgabe vom 21.12. ist noch die alte", not ohne_dollar(dt.date(2026, 12, 21)))
+    ok("ab der ausgabe vom 28.12. gilt #154", ohne_dollar(dt.date(2026, 12, 28))
+       and ohne_dollar("2027-01-04"))
+    v2812 = dict(GOLD_NOW, **hw)
+    v2812["cut_phrase"] = "cut to 1.732 around 4 jan, estimate"
+    for k in ("tvl_kasplex", "tvl_igra", "tvl_total", "dex_vol", "chain_fees"):
+        v2812.pop(k, None)
+    m2812 = build_message(v2812, GOLD_PREV, 25, dt.date(2026, 12, 28), GOLD_READ)
+    ok("kein $ und kein usd im post vom 28.12.", not KURSREGEL.search(m2812), KURSREGEL.findall(m2812))
+    ok("der block layer 2 faellt weg, mit tvl, dex volume und chain fees",
+       all(x not in m2812 for x in ("layer 2", "tvl", "dex volume", "chain fees", "kasplex")), m2812)
+    ok("hashrate, netzwerk und supply bleiben",
+       all(x in m2812 for x in ("hashrate **236.72 PH/s**", "**network** · source kaspalytics",
+                                "**supply**", "exchange balances **3.85B KAS**", "the read")))
+    ok("zwischen den bloecken genau eine leerzeile", "\n\n\n" not in m2812)
+    assert_punctuation(m2812)
+    usd = build_message(v2812, GOLD_PREV, 25, dt.date(2026, 12, 28), GOLD_READ,
+                        price=0.02242, show_usd=True)
+    ok("show_usd haengt ab 28.12. keinen dollarwert mehr an", usd == m2812)
+    m2112 = build_message(dict(v1412, tvl_total=330000.0, tvl_kasplex=83200.0, tvl_igra=247000.0,
+                               dex_vol=202000.0, chain_fees=32.0),
+                          GOLD_PREV, 24, dt.date(2026, 12, 21), GOLD_READ)
+    ok("die ausgabe vom 21.12. behaelt den block layer 2", "**layer 2**" in m2112 and "$" in m2112)
+    rest, weg_k = read_ohne_kurs(READ_2112)
+    ok("aus dem read vom 21.12. faellt genau der kurssatz",
+       len(weg_k) == 1 and "$0.02242" in weg_k[0] and "source kraken" in weg_k[0]
+       and saetze(rest) == saetze(READ_2112)[:-1], weg_k)
+    ok("ein read ohne kurs bleibt", read_ohne_kurs(GOLD_READ) == (GOLD_READ, []))
+    ok("usd, usdt und kraken zaehlen als kurssatz", len(read_ohne_kurs(
+        "fees were 5 USD a day. volume was 3 usdt. the 50 week line sits at 0.03, source kraken. "
+        "hashrate rose.")[1]) == 3)
+    leer_k, alle_k = read_ohne_kurs("kaspa closed at $0.02. the 21 week line, source kraken.")
+    ok("besteht der read nur aus kurssaetzen, steht kein read im post",
+       leer_k == "" and len(alle_k) == 2
+       and "the read" not in build_message(v2812, GOLD_PREV, 25, dt.date(2026, 12, 28), leer_k))
+    ok("kursregel_pruefen laesst einen sauberen post durch", kursregel_pruefen(m2812))
+    raises("kursregel_pruefen haelt $ an", lambda: kursregel_pruefen(m2812, "tvl **$330K**"))
+    raises("kursregel_pruefen haelt usdt an", lambda: kursregel_pruefen("0.02 USDT per kas"))
+    tk = kurs_text(weg_k)
+    ok("die ops-meldung nennt #154 und den satz", "#154" in tk and "$0.02242" in tk, tk[:120])
+    ok("ohne webhook geht die kursmeldung nur ins job-log", kurs_melden(weg_k, hook="") is False)
+    ok("im trockenlauf geht die kursmeldung nicht an ops", kurs_melden(weg_k, dry=True) is False)
+    ok("ohne kurssatz keine kursmeldung", kurs_melden([]) is False)
+    echte = (fetch_llama_tvl, dex_fenster, _sum_overview, kaspalytics.hole)
+    try:
+        def nie(*a, **k):
+            raise RuntimeError("darf ab 28.12. nicht gerufen werden")
+        g = globals()
+        g["fetch_llama_tvl"], g["dex_fenster"], g["_sum_overview"] = nie, nie, nie
+        kaspalytics.hole = nie
+        kaspalytics_reset()
+        v_kd = collect_auto(time.time(), {
+            "holders": 1, "active_addr": 1, "dormant_pct": 1, "exchange_kas": 1e9,
+            "tps": 1, "hashrate": 236.72, "mined_pct": 97.0,
+            "holders_100kas": 1, "holders_100kas_tag": "2026-12-27"},
+            week_date=dt.date(2026, 12, 28), kein_dollar=True)
+        ok("ab 28.12. holt der bot tvl, dex und gebuehren nicht mehr",
+           all(k not in v_kd for k in ("tvl_kasplex", "tvl_igra", "tvl_total", "dex_vol", "chain_fees")))
+        ok("und die history-zeile traegt sie nicht",
+           all(k not in history_eintrag("2026-12-28", 25, v_kd) for k in ("tvl_total", "dex_vol", "chain_fees")))
+    except Stop as exc:
+        ok("ab 28.12. holt der bot tvl, dex und gebuehren nicht mehr", False, exc)
+    finally:
+        g = globals()
+        g["fetch_llama_tvl"], g["dex_fenster"], g["_sum_overview"], kaspalytics.hole = echte
+        kaspalytics_reset()
     print("")
     if fails:
         print("%d von %d fehlgeschlagen: %s" % (len(fails), len(fails), fails))

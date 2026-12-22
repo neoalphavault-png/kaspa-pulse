@@ -72,6 +72,11 @@ FORBIDDEN = ["—", "–", " - ", ":", "→"]
 # steht sie nur im Kopf desjenigen, der den naechsten Satz schreibt.
 PROZENTREGEL = re.compile(r"\bpercent(?:s|age)?\b", re.I)
 
+# Keine Kurs- oder Dollarangabe in automatisch gesendeten Texten (Ben,
+# 15.12.2026, Entscheidung zu #154). Der Alert nennt schon heute keinen
+# Kurs, die Regel haelt das fest. Faengt "$" und "usd", auch in USDT.
+KURSREGEL = re.compile(r"\$|usd", re.I)
+
 # Woerter, die dem Bot eine Absicht unterstellen, die er nicht messen kann.
 # Der Bot sieht einen Kontostand, sonst nichts. Er weiss nicht, wohin die
 # Coins gehen, von wem sie kommen oder warum sie sich bewegen.
@@ -117,6 +122,9 @@ def assert_text(msg):
     prozent = PROZENTREGEL.findall(probe)
     if prozent:
         raise ValueError("schreibregel verletzt, %r statt %% im text" % prozent)
+    kurs = KURSREGEL.findall(probe)
+    if kurs:
+        raise ValueError("kursregel verletzt, %r im text. kein kurs, kein dollar (#154)" % kurs)
     return msg
 
 
@@ -163,7 +171,9 @@ def send_all(message):
 
 
 def fmt(n):
-    return f"{n:,.0f}"
+    # Unter 1 KAS zwei Stellen (15.12.2026): seit dem 13.12. liegen auf der
+    # Adresse 0.95 bis 0.97 KAS, gerundet stuende dort "1 KAS".
+    return f"{n:,.2f}" if abs(n) < 1 else f"{n:,.0f}"
 
 
 # ---------------------------------------------------------------- texte
@@ -182,18 +192,18 @@ def build_outflow(balance, last, diff):
     return (
         f"{ping(diff)}**ENTITY X OUTFLOW DETECTED**\n"
         f"balance dropped by **{fmt(-diff)} KAS**\n"
-        f"now {fmt(balance)} KAS, was {fmt(last)} KAS\n"
+        f"balance at this check {fmt(balance)} KAS, before {fmt(last)} KAS\n"
         "we see the movement and not the destination. coins leaving a wallet "
         "are not proof of anything else.\n"
         "check it yourself at <https://kaspapulse.com/entity-x.html>"
     )
 
 
-def build_inflow(balance, diff):
+def build_inflow(balance, last, diff):
     return (
         f"{ping(diff)}**ENTITY X INFLOW DETECTED**\n"
         f"balance up **{fmt(diff)} KAS** since the last checkpoint\n"
-        f"now {fmt(balance)} KAS\n"
+        f"balance at this check {fmt(balance)} KAS, before {fmt(last)} KAS\n"
         "an inflow is a transfer, the chain shows the movement only.\n"
         "check it yourself at <https://kaspapulse.com/entity-x.html>"
     )
@@ -218,9 +228,9 @@ def testlauf():
         ("abfluss 2.396.922 KAS, der median",
          build_outflow(1_442_000_000, 1_444_396_922, -2_396_922)),
         ("zufluss 13.999.995 KAS, groesster gemessener (15.06.2026)",
-         build_inflow(1_458_396_917, 13_999_995)),
+         build_inflow(1_458_396_917, 1_444_396_922, 13_999_995)),
         ("zufluss 568.127 KAS, knapp ueber der alarmschwelle",
-         build_inflow(1_444_965_049, 568_127)),
+         build_inflow(1_444_965_049, 1_444_396_922, 568_127)),
     )
     zeilen = ["entity x, testlauf der neuen ping-regel",
               "@everyone ab %s KAS Bewegung, in beide Richtungen" % fmt(PING_AB_KAS),
@@ -341,7 +351,7 @@ def check_once():
         print("STATE_CHANGED=1")
         return True
     elif diff >= INFLOW_STEP_KAS:
-        send_all(build_inflow(balance, diff))
+        send_all(build_inflow(balance, last, diff))
         save_state(balance)
         persist_now("zufluss")
         print(f"INFLOW alert, +{fmt(diff)} KAS")
@@ -494,7 +504,7 @@ def run_selftest():
     print("selftest entity x alert")
 
     out = build_outflow(1_442_000_000, 1_444_396_922, -2_396_922)
-    inn = build_inflow(1_446_568_127, 4_568_127)
+    inn = build_inflow(1_446_568_127, 1_442_000_000, 4_568_127)
     for name, msg in (("abflusstext", out), ("zuflusstext", inn)):
         try:
             assert_text(msg)
@@ -519,15 +529,15 @@ def run_selftest():
                                          3_000_000, 6_377_601, 13_999_995)))
     gross_ab = build_outflow(1_438_019_321, 1_444_396_922, -6_377_601)
     klein_ab = build_outflow(1_442_000_000, 1_444_396_922, -2_396_922)
-    gross_zu = build_inflow(1_458_396_917, 13_999_995)
-    klein_zu = build_inflow(1_444_965_049, 568_127)
+    gross_zu = build_inflow(1_458_396_917, 1_444_396_922, 13_999_995)
+    klein_zu = build_inflow(1_444_965_049, 1_444_396_922, 568_127)
     ok("grosser abfluss pingt", gross_ab.startswith("@everyone "))
     ok("grosser zufluss pingt genauso", gross_zu.startswith("@everyone "))
     ok("kleiner abfluss pingt nicht mehr", not klein_ab.startswith("@everyone "))
     ok("kleiner zufluss pingt weiter nicht", not klein_zu.startswith("@everyone "))
     ok("derselbe betrag pingt in beide richtungen gleich",
        build_outflow(1, 1, -4_000_000).startswith("@everyone ")
-       == build_inflow(1, 4_000_000).startswith("@everyone "))
+       == build_inflow(1, 0, 4_000_000).startswith("@everyone "))
     for name, msg in (("grosser abflusstext", gross_ab), ("grosser zuflusstext", gross_zu),
                       ("kleiner zuflusstext", klein_zu)):
         try:
@@ -551,6 +561,25 @@ def run_selftest():
        assert_text("that is **5.51%** of everything in circulation") is not None)
     raises("doppelpunkt wird abgefangen", "balance: 1,442,000,000 KAS")
     raises("gedankenstrich wird abgefangen", "balance down — 2,396,922 KAS")
+    # 15.12.2026 (Ben, #154): kein Kurs, kein Dollar in gesendeten Texten.
+    raises("dollarzeichen wird abgefangen", "2,396,922 KAS left, about $120K")
+    raises("usd wird abgefangen", "KAS at 0.05 USD")
+    raises("usdt wird abgefangen", "price in usdt")
+    for name, text in (("abflusstext", out), ("zuflusstext", inn)):
+        ok("kein $ und kein usd im " + name,
+           "$" not in text and "usd" not in text.lower(), text)
+    # 15.12.2026 (Ben, zu #382 Frage 2): kein "now", Stand und Vorstand mit
+    # "at this check" und "before", unter 1 KAS zwei Stellen.
+    ok("kein now im abflusstext", " now " not in " " + out.lower().replace("\n", " ") + " ", out)
+    ok("kein now im zuflusstext", " now " not in " " + inn.lower().replace("\n", " ") + " ", inn)
+    ok("abfluss nennt stand und vorstand",
+       "balance at this check 1,442,000,000 KAS, before 1,444,396,922 KAS" in out, out)
+    ok("zufluss nennt stand und vorstand",
+       "balance at this check 1,446,568,127 KAS, before 1,442,000,000 KAS" in inn, inn)
+    leer = build_outflow(0.95, 1_585_601_886.59, 0.95 - 1_585_601_886.59)
+    ok("stand unter 1 KAS mit zwei stellen, nicht als 1 KAS",
+       "balance at this check 0.95 KAS, before 1,585,601,887 KAS" in leer, leer)
+    assert_text(leer)
     ok("eine url in klammern stoert die pruefung nicht",
        assert_text("check it at <https://kaspapulse.com/entity-x.html>") is not None)
 
