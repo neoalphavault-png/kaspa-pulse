@@ -45,6 +45,19 @@ TAGS = ("0479c71c23", "04fd3ef14a")
 # (mehr als EINZELN_MAX einzelne Tx scheitern), bricht der Lauf weiter ab.
 # Die Meldung nennt jetzt den HTTP-Code, vorher stand dort nur "HTTPError".
 EINZELN_MAX = 20
+# NACHHOLLAUF 21.12. (lauf 51075147152, 22.12.2026). Mit dem fix von #393 brach
+# der abruf nicht mehr ab, lief aber 4 h 45 min ohne eine zeile ausgabe, bis der
+# job an seiner zeitgrenze von 355 minuten abgebrochen wurde. Ein gescheitertes
+# paket kostete mit vier versuchen zu je bis zu 60 s und dem halbieren pro
+# fehlender tx eine halbe stunde und mehr. Deshalb jetzt:
+#   - 5xx und zeitueberschreitung nur zweimal versuchen, 429 bis zu viermal;
+#   - ein gescheitertes paket gleich einzeln abfragen, nicht halbieren;
+#   - eine zeitgrenze fuer den ganzen abruf (ZEIT_MAX). Danach wird nichts mehr
+#     geholt, die zaehlung laeuft mit dem, was da ist, und fuehrt die fehlenden
+#     outputs wie vorgesehen als unbewiesen. Geschaetzt wird nichts;
+#   - fortschritt sofort ins log (flush), nur zahlen, keine tx-ids.
+ZEIT_MAX = 3600
+FORTSCHRITT_JE = 40
 
 
 class ApiFehler(RuntimeError):
@@ -55,26 +68,34 @@ class ApiFehler(RuntimeError):
         super().__init__("api.kaspa.org %s nicht erreichbar (%s)" % (pfad.split("?")[0], code))
 
 
-def hole(pfad, daten=None, versuche=4):
+def hole(pfad, daten=None, versuche=4, oeffnen=None, schlafen=time.sleep):
+    """Ein Abruf mit Wiederholung: 429 bis zu versuche-mal, 5xx und andere
+    Fehler (Zeitueberschreitung) hoechstens zweimal, 4xx sonst gar nicht."""
     url = REST + pfad
+    oeffnen = oeffnen or urllib.request.urlopen
     letzter = None
+    langsam = 0
     for i in range(versuche):
         try:
             body = json.dumps(daten).encode() if daten is not None else None
             req = urllib.request.Request(url, data=body, headers={
                 "User-Agent": UA, "Accept": "application/json",
                 **({"Content-Type": "application/json"} if body else {})})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with oeffnen(req, timeout=60) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             letzter = "HTTP %s" % exc.code
             # eine abgelehnte anfrage wird durch wiederholen nicht besser, ausser 429
             if 400 <= exc.code < 500 and exc.code != 429:
                 break
-            time.sleep(2 * (i + 1))
+            if exc.code != 429:
+                langsam += 1
         except Exception as exc:                    # noqa: BLE001
             letzter = type(exc).__name__
-            time.sleep(2 * (i + 1))
+            langsam += 1
+        if langsam >= 2:
+            break
+        schlafen(2 * (i + 1))
     raise ApiFehler(pfad, letzter)
 
 
@@ -106,41 +127,69 @@ def relevant(t):
     return any(o[3] for o in t["out"]) or any(any(g in s for g in TAGS) for _p, s in t["in"])
 
 
-def holen(ids, abruf, nicht=None, pause=0.2):
-    """Holt die Tx in Paketen zu BATCH. Scheitert ein Paket, wird es halbiert,
-    bis die einzelne Tx feststeht. Sie landet in nicht (HTTP-Code je Tx) und
-    faellt weg. Mehr als EINZELN_MAX solche Tx heisst: die API ist weg, Abbruch."""
+ZEIT = "zeitgrenze"
+
+
+def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.monotonic):
+    """Holt die Tx in Paketen zu BATCH. Scheitert ein Paket, werden seine Tx
+    einzeln abgefragt. Eine Tx, die auch einzeln scheitert, landet in nicht
+    (HTTP-Code je Tx) und faellt weg. Mehr als EINZELN_MAX solche Tx heisst:
+    die API ist weg, Abbruch. Ist frist (uhr()-Zeit) erreicht, wird nichts mehr
+    geholt; die restlichen Tx stehen in nicht mit dem Code ZEIT."""
     aus = {}
     nicht = {} if nicht is None else nicht
     ids = sorted(set(ids))
+    start = uhr()
 
-    def paket(teil):
-        try:
-            antwort = abruf("/transactions/search?resolve_previous_outpoints=no",
-                            {"transactionIds": teil}) or []
-        except RuntimeError as exc:
-            if len(teil) == 1:
-                nicht[teil[0]] = str(getattr(exc, "code", None) or type(exc).__name__)
-                if len(nicht) > EINZELN_MAX:
-                    raise RuntimeError("api.kaspa.org liefert %d einzelne tx nicht (zuletzt %s), "
-                                       "das ist kein einzelfall mehr" % (len(nicht), nicht[teil[0]]))
-                return
-            mitte = len(teil) // 2
-            paket(teil[:mitte])
-            paket(teil[mitte:])
-            return
-        for t in antwort:
+    def fehler(tid, exc):
+        nicht[tid] = str(getattr(exc, "code", None) or type(exc).__name__)
+        echt = sum(1 for c in nicht.values() if c != ZEIT)
+        if echt > EINZELN_MAX:
+            raise RuntimeError("api.kaspa.org liefert %d einzelne tx nicht (zuletzt %s), "
+                               "das ist kein einzelfall mehr" % (echt, nicht[tid]))
+
+    def nimm(antwort):
+        for t in antwort or []:
             n = normal(t)
             if n["id"]:
                 aus[n["id"]] = n
-        time.sleep(pause)
 
-    for i in range(0, len(ids), BATCH):
-        paket(ids[i:i + BATCH])
+    def abgelaufen():
+        return frist is not None and uhr() >= frist
+
+    pakete = [ids[i:i + BATCH] for i in range(0, len(ids), BATCH)]
+    for k, teil in enumerate(pakete):
+        if abgelaufen():
+            for tid in ids[k * BATCH:]:
+                nicht.setdefault(tid, ZEIT)
+            print("%s: zeitgrenze erreicht, %d von %d tx nicht mehr geholt"
+                  % (name, len(ids) - k * BATCH, len(ids)), flush=True)
+            break
+        try:
+            nimm(abruf("/transactions/search?resolve_previous_outpoints=no", {"transactionIds": teil}))
+        except RuntimeError as exc:
+            print("%s: paket %d von %d gescheitert (%s), einzeln weiter"
+                  % (name, k + 1, len(pakete), getattr(exc, "code", None) or type(exc).__name__), flush=True)
+            if len(teil) == 1:
+                fehler(teil[0], exc)
+            else:
+                for tid in teil:
+                    if abgelaufen():
+                        nicht.setdefault(tid, ZEIT)
+                        continue
+                    try:
+                        nimm(abruf("/transactions/search?resolve_previous_outpoints=no",
+                                   {"transactionIds": [tid]}))
+                    except RuntimeError as exc1:
+                        fehler(tid, exc1)
+        time.sleep(pause)
+        if (k + 1) % FORTSCHRITT_JE == 0:
+            print("%s: %d von %d pakete, %d tx, %d nicht abrufbar, %d s"
+                  % (name, k + 1, len(pakete), len(aus), len(nicht), uhr() - start), flush=True)
     return aus
 
 
-def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000):
+def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000, zeit_max=ZEIT_MAX, uhr=time.monotonic):
     eigen = {}
     for p in tx_pfade:
         if os.path.exists(p):
@@ -156,7 +205,9 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000):
                 if txid not in eigen:
                     fehlt.add(txid)
     nicht = {}
-    geholt = holen(fehlt, abruf, nicht)
+    frist = uhr() + zeit_max
+    print("erzeugende tx: %d gesucht ueber die api, zeitgrenze %d s" % (len(fehlt), zeit_max), flush=True)
+    geholt = holen(fehlt, abruf, nicht, frist=frist, name="erzeugende tx", uhr=uhr)
     meta = {"lebend_erzeugende_tx_gesucht": len(fehlt), "lebend_erzeugende_tx_gefunden": len(geholt)}
     # vorfahren ab den fruehesten bekannten kcc20-tx, solange nach seit_ms
     bekannt = dict(geholt)
@@ -175,7 +226,10 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000):
                     eltern.add(ptx)
         if not eltern:
             break
-        neu = holen(eltern, abruf, nicht)
+        if uhr() >= frist:
+            print("vorfahren: zeitgrenze erreicht nach %d runden" % runden, flush=True)
+            break
+        neu = holen(eltern, abruf, nicht, frist=frist, name="vorfahren runde %d" % runden, uhr=uhr)
         gesehen |= eltern
         rand = set()
         for txid, t in neu.items():
@@ -186,13 +240,15 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000):
                  "eigen_ab_utc": dt.datetime.fromtimestamp(eigen_von / 1000, dt.timezone.utc).isoformat()
                  if eigen_von else None, "budget_erreicht": len(bekannt) >= budget,
                  # nur anzahl und codes, keine tx-ids im log
-                 "api_nicht_abrufbar": len(nicht),
+                 "api_nicht_abrufbar": sum(1 for c in nicht.values() if c != ZEIT),
                  "api_nicht_abrufbar_codes": dict(sorted(
-                     {c: list(nicht.values()).count(c) for c in set(nicht.values())}.items()))})
+                     {c: list(nicht.values()).count(c) for c in set(nicht.values()) if c != ZEIT}.items())),
+                 "api_zeitgrenze_erreicht": uhr() >= frist,
+                 "api_wegen_zeitgrenze_nicht_geholt": sum(1 for c in nicht.values() if c == ZEIT)})
     with open(out, "w", encoding="utf-8") as fh:
         for t in sorted(bekannt.values(), key=lambda x: (x.get("t") or 0, x["id"])):
             fh.write(json.dumps(t) + "\n")
-    print(json.dumps(meta))
+    print(json.dumps(meta), flush=True)
     return meta
 
 
@@ -406,8 +462,44 @@ def selbsttest():
        ids2 == ["t2", "t3"] and meta2.get("lebend_erzeugende_tx_gefunden") == 1, meta2)
     ok("sie steht mit code in meta, ohne tx-id", meta2.get("api_nicht_abrufbar") == 1
        and meta2.get("api_nicht_abrufbar_codes") == {"HTTP 500": 1}, meta2)
-    ok("nur das gescheiterte paket wird halbiert, die anderen bleiben ganz",
-       rufe2.count(BATCH) >= 1 and max(rufe2) <= BATCH and len(rufe2) < 25, rufe2)
+    ok("ein gescheitertes paket wird einzeln abgefragt, das andere paket bleibt ganz",
+       rufe2[0] == BATCH and rufe2[1:BATCH + 1] == [1] * BATCH and 12 in rufe2, rufe2)
+
+    # NACHHOLLAUF 21.12.: zeitgrenze fuer den ganzen abruf, danach zaehlen mit dem, was da ist
+    nz = {}
+    r_z = holen(["a%03d" % k for k in range(120)], abruf_kaputt, nz, pause=0, frist=0.0, uhr=lambda: 1.0)
+    ok("nach der zeitgrenze wird nichts mehr geholt, kein abbruch",
+       r_z == {} and len(nz) == 120 and set(nz.values()) == {ZEIT}, (len(r_z), len(nz)))
+    with tempfile.TemporaryDirectory() as d:
+        bp, tp, op = os.path.join(d, "b.csv"), os.path.join(d, "tx.jsonl"), os.path.join(d, "api.jsonl")
+        with open(bp, "w", encoding="utf-8") as fh:
+            fh.write("outpoint,sompi,block_daa_score,is_coinbase,covenant_id,klasse,adresse,spk_version,spk_hex\n")
+            fh.write("t3:0,100,1,false,%s,p2sh,,0,aa\n" % ("c0" * 32))
+        open(tp, "w").close()
+        m_z = laufen(bp, [tp], seit, op, abruf=abruf, zeit_max=0)
+        ok("laufen schreibt auch nach der zeitgrenze eine datei und meldet sie in meta",
+           os.path.exists(op) and m_z["api_zeitgrenze_erreicht"] is True
+           and m_z["api_wegen_zeitgrenze_nicht_geholt"] == 1 and m_z["api_nicht_abrufbar"] == 0, m_z)
+
+    # wiederholen: 5xx und zeitueberschreitung hoechstens zweimal, 429 viermal, 4xx einmal
+    def zaehle(fehler):
+        n = [0]
+
+        def oeffnen(req, timeout=60):
+            n[0] += 1
+            raise fehler
+        try:
+            hole("/x", oeffnen=oeffnen, schlafen=lambda s: None)
+        except ApiFehler:
+            pass
+        return n[0]
+    import io
+    def http(code):
+        return urllib.error.HTTPError("u", code, "x", {}, io.BytesIO(b""))
+    ok("504 wird nur zweimal versucht", zaehle(http(504)) == 2, zaehle(http(504)))
+    ok("zeitueberschreitung wird nur zweimal versucht", zaehle(TimeoutError()) == 2)
+    ok("429 wird viermal versucht", zaehle(http(429)) == 4, zaehle(http(429)))
+    ok("400 wird nicht wiederholt", zaehle(http(400)) == 1, zaehle(http(400)))
 
     def abruf_weg(pfad, daten):
         raise ApiFehler(pfad, "HTTP 503")
