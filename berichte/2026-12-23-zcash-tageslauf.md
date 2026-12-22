@@ -166,3 +166,14 @@ Lauf 51130578618 lief am 22.12. um 18:02 UTC per workflow_dispatch auf dem PR-Br
 
 - Den PR prüfen und mergen (Workflow-Datei).
 - Die Fragen beantworten, wenn es eilt, Frage 1 zuerst.
+
+## Nach dem Merge
+
+**Merge:** #396, Merge-Commit `f795e08d`, am 22.12.2026 um 18:55:09 UTC, gemergt von Ben.
+
+**Entscheidungen Ben, 22.12.:**
+1. **Wartezeiten:** bleiben bei 5 und dann 15 Minuten Pause.
+2. **`chipnet_koepfe.py`:** bleibt unverändert. Wird dort ein Lauf wegen Peer-Mangel rot, übernehme ich dieselbe Änderung in einem eigenen PR.
+3. **Checkpoint-Liste:** Ihr Abruf bleibt ohne Wiederholen. Der zweite Start am Abend fängt das ab.
+
+**Prüftermine:** Am 28.12., 4.1. und 11.1. kommt hier je ein Abschnitt dazu, wie viele Tagesläufe seit dem Merge rot waren und mit welchem Exit-Code. Dazu ein Blick auf rote Chipnet-Läufe.
