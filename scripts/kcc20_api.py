@@ -63,7 +63,13 @@ EINZELN_MAX = 20
 #     outputs wie vorgesehen als unbewiesen. Geschaetzt wird nichts;
 #   - fortschritt sofort ins log (flush), nur zahlen, keine tx-ids.
 # 23.12.: 5400 statt 3600 s, damit die pausen bei 429 nicht die halbe zeit fressen.
-ZEIT_MAX = 5400
+# 23.12. nachmittags: 12600 s. Der dritte nachhollauf 22.12. (lauf 51324114890) zeigt,
+# dass api.kaspa.org nach der zahl der tx drosselt, nicht nach anfragen: mit 500 je
+# anfrage kam nach jedem zweiten paket 429 mit Retry-After 120. Ueber den ganzen lauf
+# rund 2.5 tx/s, mit 50 je anfrage 2.2 tx/s. 22,290 tx brauchen also rund 2.5 h.
+# Vor dem abruf vergehen rund 55 min, danach namen hoechstens 20 min: zusammen rund
+# 290 der 355 minuten des jobs.
+ZEIT_MAX = 12600
 FORTSCHRITT_JE = 40
 # NACHHOLLAUF 22.12. (lauf 51260119666, 23.12.2026). api.kaspa.org antwortete
 # nach rund 45 paketen mit HTTP 429 (zu viele anfragen). Das einzelne abfragen
