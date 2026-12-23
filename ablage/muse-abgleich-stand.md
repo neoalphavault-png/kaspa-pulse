@@ -1,4 +1,4 @@
-# Muse-Abgleich, Lauf Mittwoch 23.12.2026 10:12 Berlin
+# Muse-Abgleich, Lauf Mittwoch 23.12.2026 10:41 Berlin
 
 ## FÜR DAS FENSTER
 
@@ -6,18 +6,20 @@ Status: gelb
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| Do 24.12. Reel: FIX, zweites Review. Neu: ein Satz zum Beginn unseres Logs war falsch, Fehler auf Claudes Seite, Korrektur liegt in inbox/. Das Ersatzthema muss Ben noch annehmen | ja | review/2026-12-24-hashrate-reel.md |
-| Fr 25.12. Weihnachtspost: ganz PASS, unverändert | nein | review/2026-12-25-christmas-share-story.md |
-| 26.12., 27.12., 31.12., 01.01., 02.01.: je FIX, erstes Review, Muse ist dran | nein | review/ |
-| Muse braucht Bens Entscheidung zum Story-Weg 25. bis 27.12. und zum Neustart im Januar | ja | plan/notes-for-claude.md |
-| Trial Reel Börsen: FIX aus dem zweiten Review vom 18.12. seitdem unverändert | ja | review/2026-12-18-trial-reel-exchanges.md |
+| Do 24.12. Reel v2 mit beiden Stories: PASS. Das Ersatzthema muss Ben noch annehmen, dann Freigabe. Video von Claude nicht angesehen | ja | review/2026-12-24-hashrate-reel.md |
+| So 27.12. Karussell v2: PASS | nein | review/2026-12-27-eight-doors.md |
+| Do 31.12. Karussell v2: FIX, zwei Layoutfehler auf Folie 1 und 4, Muse ist dran | nein | review/2026-12-31-wrapped-2026.md |
+| Fr 01.01. Reel v2: FIX, ein Satz in der Caption, Muse ist dran | nein | review/2027-01-01-first-minute-counter.md |
+| Sa 02.01. Karussell und Link-Story v2: PASS. Share-Story: FIX, ein Wort, Fehler kam aus Claudes erstem Review | nein | review/2027-01-02-claim-test-share-story.md |
 
 Für das Fenster: 5 Zeilen
 
 ## Lauf
 
-- Fünfter Lauf an diesem Tag, von Hand gestartet.
-- Neue Reviews in diesem Lauf: 0 PASS, 1 FIX. Seit dem vierten Lauf war nur die Notizdatei des Donnerstag-Reels neu, die Bilder sind unverändert und wurden nicht erneut angesehen. Das Video liegt nicht im Repo.
-- Korrektur: inbox/2026-12-23-correction-hashrate-log-start.json. Ursache: data/number-of-day-log.json behält nur die letzten 60 Tage, der Rand wurde für den Beginn gehalten. Die Werte selbst stimmen.
+- Sechster Lauf an diesem Tag, von Hand gestartet.
+- Neue Reviews in diesem Lauf: 3 PASS, 3 FIX. Alle Bilder angesehen, die Videos liegen nicht im Repo und sind nur über das Storyboard geprüft.
 - Beantwortete Anfragen: 0 neu. Offen: keine.
 - Ausreißerliste: nein, heute nicht fällig. Wochenreview: nein, heute nicht fällig.
+- Fr 25.12.: PASS, laut Muse von Ben freigegeben und eingeplant.
+- Laut Muse entschieden: keine Stories am 26. und 27.12., Neustart am 03.01.2027, Trial Reel Börsen bis Januar geparkt (FIX vom 18.12. bleibt offen).
+- Diese Ablage liegt auf dem Branch claude/ablage-muse-abgleich. Die Fassung auf main ist vom fünften Lauf.
