@@ -317,7 +317,14 @@ def kopf(html):
     oben = html[:i] if i >= 0 else ""
     oben = re.sub(r"<style\b.*?</style>", " ", oben, flags=re.S)
     ld = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
-    return oben + "\n" + "\n".join(ld)
+    k = oben + "\n" + "\n".join(ld)
+    # 23.12.2026: zeitstempel wie datePublished "2026-07-28T07:26:29+00:00" sind
+    # keine gestempelten werte. Die sekunden 29 trafen den abfluss-zaehler oRealN
+    # (29), die kopf-wache brach ab und die cost basis blieb seit 14.12. stehen.
+    return ISO_ZEIT.sub(" ", k)
+
+
+ISO_ZEIT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?")
 
 
 def kopf_funde(html, werte_liste):
@@ -655,6 +662,11 @@ def run_selftest():
     check("wert im ld+json faellt auf", kopf_funde(k2, ["3"]), ["3"])
     check("teilzahl faellt nicht auf", kopf_funde("<head>2,000,0150</head>", ["2,000,015"]), [])
     check("prozent ist ein anderer wert", kopf_funde("<head>25% of</head>", ["25"]), [])
+    check("sekunden im zeitstempel sind kein wert",
+          kopf_funde('<head><script type="application/ld+json">{"datePublished": "2026-07-28T07:26:29+00:00"}'
+                     '</script></head>', ["29", "26", "07"]), [])
+    check("wert neben dem zeitstempel faellt weiter auf",
+          kopf_funde('<head><title>29 outflows</title><meta content="2026-12-22T10:00:00Z"></head>', ["29"]), ["29"])
 
     # unzuverlaessige datei: box aus, kostenwerte weg, abfluesse bleiben
     cb2 = copy.deepcopy(cb)
