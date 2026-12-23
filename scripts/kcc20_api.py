@@ -70,6 +70,14 @@ EINZELN_MAX = 20
 # Vor dem abruf vergehen rund 55 min, danach namen hoechstens 20 min: zusammen rund
 # 290 der 355 minuten des jobs.
 ZEIT_MAX = 12600
+# 23.12. abends: die zeitgrenze zaehlt ab dem start des abrufs, der job aber hat
+# 355 minuten ab seinem eigenen start. Dauert die synchronisierung laenger (vierter
+# nachhollauf 22.12.: ueber 85 statt rund 35 minuten), liefe der abruf in die
+# zeitgrenze des jobs, und die zaehlung danach fiele ganz aus. Deshalb endet der
+# abruf spaetestens JOB_MIN - RESERVE_MIN minuten nach dem start des jobs. Der
+# start ist die zeit der ereignisdatei des jobs (GITHUB_EVENT_PATH).
+JOB_MIN = 355
+RESERVE_MIN = 35
 FORTSCHRITT_JE = 40
 # NACHHOLLAUF 22.12. (lauf 51260119666, 23.12.2026). api.kaspa.org antwortete
 # nach rund 45 paketen mit HTTP 429 (zu viele anfragen). Das einzelne abfragen
@@ -284,6 +292,20 @@ def _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, ab
         if (k + 1) % FORTSCHRITT_JE == 0:
             print("%s: %d von %d pakete, %d tx, %d nicht abrufbar, %d mal gedrosselt, abstand %.1f s, %d s"
                   % (name, k + 1, len(pakete), len(aus), len(nicht), sperren, pause, uhr() - start), flush=True)
+
+
+def zeit_bis_jobende(pfad=None, jetzt=time.time, job_min=JOB_MIN, reserve_min=RESERVE_MIN):
+    """Sekunden, bis der abruf enden muss, damit zaehlung, namen und hochladen
+    noch in den job passen. None ausserhalb von github actions oder wenn der
+    start des jobs nicht plausibel ist (dann gilt nur ZEIT_MAX)."""
+    p = pfad if pfad is not None else os.environ.get("GITHUB_EVENT_PATH")
+    if not p or not os.path.exists(p):
+        return None
+    start = os.stat(p).st_mtime
+    alter = jetzt() - start
+    if not 0 <= alter <= job_min * 60:
+        return None
+    return max(0.0, start + (job_min - reserve_min) * 60 - jetzt())
 
 
 def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000, zeit_max=ZEIT_MAX, uhr=time.monotonic):
@@ -642,6 +664,17 @@ def selbsttest():
     except ApiFehler as exc:
         ok("hole gibt Retry-After weiter", exc.warten == 7.0 and exc.code == "HTTP 429", (exc.code, exc.warten))
 
+    # 23.12. abends: zeitgrenze richtet sich nach dem ende des jobs
+    with tempfile.NamedTemporaryFile() as ev:
+        st0 = os.stat(ev.name).st_mtime
+        r60 = zeit_bis_jobende(ev.name, jetzt=lambda: st0 + 60 * 60)
+        r_alt = zeit_bis_jobende(ev.name, jetzt=lambda: st0 + 400 * 60)
+        r_spaet = zeit_bis_jobende(ev.name, jetzt=lambda: st0 + 330 * 60)
+    ok("nach 60 min job bleiben 260 min fuer den abruf", r60 is not None and abs(r60 - 260 * 60) < 1, r60)
+    ok("unplausibler jobstart wird nicht verwendet", r_alt is None, r_alt)
+    ok("nach der reserve-grenze bleibt 0", r_spaet == 0, r_spaet)
+    ok("ohne ereignisdatei keine jobgrenze", zeit_bis_jobende("/gibt/es/nicht") is None)
+
     def abruf_weg(pfad, daten):
         raise ApiFehler(pfad, "HTTP 503")
     try:
@@ -702,7 +735,12 @@ def main():
         return kcc20info_zeitraum(a.kcc20info_api, *a.zeitraum)
     if a.kcc20info_api:
         return kcc20info_api(a.kcc20info_api, a.token_id, a.cursor)
-    laufen(a.bestand, a.tx, ms(a.seit), a.out)
+    rest = zeit_bis_jobende()
+    zeit_max = ZEIT_MAX if rest is None else min(ZEIT_MAX, rest)
+    if rest is not None:
+        print("abruf: job laeuft seit %d min, zeitgrenze des abrufs %d s"
+              % ((JOB_MIN - RESERVE_MIN) - rest / 60, zeit_max), flush=True)
+    laufen(a.bestand, a.tx, ms(a.seit), a.out, zeit_max=zeit_max)
     return 0
 
 
