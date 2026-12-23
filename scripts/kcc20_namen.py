@@ -86,23 +86,33 @@ def schritt(t, cov):
     return ("weiter", vor) if vor else (None, None)
 
 
-def suchen(starts, eigen, abruf, budget=20000):
+# NACHHOLLAUF 22.12. (lauf 51260119666, 23.12.2026): die namenssuche lief nach
+# der zaehlung ohne zeitgrenze 25 minuten und mehr gegen HTTP 429 weiter. Sie
+# beschriftet nur, deshalb jetzt eine eigene zeitgrenze; was offen bleibt, steht
+# mit status "zeitgrenze" in der liste. Ein ausfall der api haelt sie nicht an.
+NAMEN_ZEIT_MAX = 1200
+
+
+def suchen(starts, eigen, abruf, budget=20000, zeit_max=NAMEN_ZEIT_MAX, uhr=time.monotonic):
     """starts: {cov: erzeugende txid}. Gibt {cov: {...}} und die Zahl der api-Abrufe."""
+    frist = uhr() + zeit_max
+    weich = []
     cache = dict(eigen)
     offen = dict(starts)
     aus = {c: {"status": "offen", "schritte": 0} for c in starts}
     geholt = 0
-    while offen and geholt < budget:
+    while offen and geholt < budget and uhr() < frist and not weich:
         fehlt = {t for t in offen.values() if t not in cache}
         if fehlt:
-            neu = kcc20_api.holen(fehlt, abruf)
+            neu = kcc20_api.holen(fehlt, abruf, frist=frist, uhr=uhr, weich=weich, name="namen")
             geholt += len(fehlt)
             cache.update(neu)
         weiter = {}
         for cov, txid in offen.items():
             t = cache.get(txid)
             if not t:
-                aus[cov]["status"] = "tx nicht gefunden"
+                aus[cov]["status"] = ("tx nicht gefunden" if uhr() < frist and not weich
+                                      else "zeitgrenze" if not weich else "api ausgefallen")
                 continue
             art, nxt = schritt(t, cov)
             aus[cov]["schritte"] += 1
@@ -115,12 +125,12 @@ def suchen(starts, eigen, abruf, budget=20000):
                 aus[cov]["status"] = "keine kette"
         offen = weiter
     for cov in offen:
-        aus[cov]["status"] = "budget erreicht"
+        aus[cov]["status"] = "budget erreicht" if geholt >= budget else "zeitgrenze"
     # vorbereitungen holen und lesen
     prep = {a["vorbereitung_tx"] for a in aus.values() if a.get("vorbereitung_tx")}
     fehlt = {p for p in prep if p not in cache}
-    if fehlt:
-        cache.update(kcc20_api.holen(fehlt, abruf))
+    if fehlt and uhr() < frist and not weich:
+        cache.update(kcc20_api.holen(fehlt, abruf, frist=frist, uhr=uhr, weich=weich, name="namen"))
         geholt += len(fehlt)
     for a in aus.values():
         p = a.get("vorbereitung_tx")
@@ -408,6 +418,19 @@ def selbsttest():
     ok("kein krc20-ticker", kasplex("Wobbly.k") == {"krc20": "kein moeglicher krc20-ticker"})
     falsch = dict(g0, out=[[90000001, 0, "51", soll, 0]])
     ok("falscher wert in der genesis wird nicht genesis", schritt(falsch, soll) == ("weiter", prep_id))
+    # NACHHOLLAUF 22.12.: eigene zeitgrenze, ein ausfall der api haelt die beschriftung nicht an
+    a0, g0 = suchen({"c9": "q1"}, {}, abruf, zeit_max=0)
+    ok("nach der zeitgrenze kein abruf mehr, status zeitgrenze", a0["c9"]["status"] == "zeitgrenze" and g0 == 0,
+       (a0, g0))
+
+    def abruf_weg(pfad, daten):
+        raise kcc20_api.ApiFehler(pfad, "HTTP 503")
+    try:
+        a1, _g1 = suchen({"c%02d" % k: "q%02d" % k for k in range(30)}, {}, abruf_weg)
+        st1 = {a["status"] for a in a1.values()}
+    except Exception as exc:                    # noqa: BLE001
+        st1 = {"ausnahme %s" % exc}
+    ok("faellt die api aus, endet die namenssuche ohne ausnahme", st1 == {"api ausgefallen"}, st1)
     print("%d fehler" % len(fehler))
     return 1 if fehler else 0
 
