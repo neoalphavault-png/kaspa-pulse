@@ -130,12 +130,18 @@ def relevant(t):
 ZEIT = "zeitgrenze"
 
 
-def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.monotonic):
+class Abbruch(RuntimeError):
+    """zu viele einzelne tx nicht lieferbar, die api gilt als ausgefallen."""
+
+
+def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.monotonic, weich=None):
     """Holt die Tx in Paketen zu BATCH. Scheitert ein Paket, werden seine Tx
     einzeln abgefragt. Eine Tx, die auch einzeln scheitert, landet in nicht
     (HTTP-Code je Tx) und faellt weg. Mehr als EINZELN_MAX solche Tx heisst:
     die API ist weg, Abbruch. Ist frist (uhr()-Zeit) erreicht, wird nichts mehr
-    geholt; die restlichen Tx stehen in nicht mit dem Code ZEIT."""
+    geholt; die restlichen Tx stehen in nicht mit dem Code ZEIT. Ist weich eine
+    Liste, endet ein Ausfall der API nicht mit einer Ausnahme: der Grund kommt in
+    weich, und zurueck kommt, was bis dahin geholt war."""
     aus = {}
     nicht = {} if nicht is None else nicht
     ids = sorted(set(ids))
@@ -145,8 +151,8 @@ def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.
         nicht[tid] = str(getattr(exc, "code", None) or type(exc).__name__)
         echt = sum(1 for c in nicht.values() if c != ZEIT)
         if echt > EINZELN_MAX:
-            raise RuntimeError("api.kaspa.org liefert %d einzelne tx nicht (zuletzt %s), "
-                               "das ist kein einzelfall mehr" % (echt, nicht[tid]))
+            raise Abbruch("api.kaspa.org liefert %d einzelne tx nicht (zuletzt %s), "
+                          "das ist kein einzelfall mehr" % (echt, nicht[tid]))
 
     def nimm(antwort):
         for t in antwort or []:
@@ -158,6 +164,17 @@ def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.
         return frist is not None and uhr() >= frist
 
     pakete = [ids[i:i + BATCH] for i in range(0, len(ids), BATCH)]
+    try:
+        _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, abgelaufen, aus)
+    except Abbruch as exc:
+        if weich is None:
+            raise
+        weich.append(str(exc))
+        print("%s: abruf beendet, %s. weiter mit %d geholten tx" % (name, exc, len(aus)), flush=True)
+    return aus
+
+
+def _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, abgelaufen, aus):
     for k, teil in enumerate(pakete):
         if abgelaufen():
             for tid in ids[k * BATCH:]:
@@ -186,7 +203,6 @@ def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.
         if (k + 1) % FORTSCHRITT_JE == 0:
             print("%s: %d von %d pakete, %d tx, %d nicht abrufbar, %d s"
                   % (name, k + 1, len(pakete), len(aus), len(nicht), uhr() - start), flush=True)
-    return aus
 
 
 def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000, zeit_max=ZEIT_MAX, uhr=time.monotonic):
@@ -207,7 +223,10 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000, zeit_max=Z
     nicht = {}
     frist = uhr() + zeit_max
     print("erzeugende tx: %d gesucht ueber die api, zeitgrenze %d s" % (len(fehlt), zeit_max), flush=True)
-    geholt = holen(fehlt, abruf, nicht, frist=frist, name="erzeugende tx", uhr=uhr)
+    # ein ausfall der api haelt die zaehlung nicht an (23.12.2026): der abruf
+    # endet, die zaehlung laeuft mit dem, was da ist, meta nennt den grund
+    weich = []
+    geholt = holen(fehlt, abruf, nicht, frist=frist, name="erzeugende tx", uhr=uhr, weich=weich)
     meta = {"lebend_erzeugende_tx_gesucht": len(fehlt), "lebend_erzeugende_tx_gefunden": len(geholt)}
     # vorfahren ab den fruehesten bekannten kcc20-tx, solange nach seit_ms
     bekannt = dict(geholt)
@@ -229,7 +248,10 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000, zeit_max=Z
         if uhr() >= frist:
             print("vorfahren: zeitgrenze erreicht nach %d runden" % runden, flush=True)
             break
-        neu = holen(eltern, abruf, nicht, frist=frist, name="vorfahren runde %d" % runden, uhr=uhr)
+        if weich:
+            print("vorfahren: abruf nach einem ausfall der api beendet", flush=True)
+            break
+        neu = holen(eltern, abruf, nicht, frist=frist, name="vorfahren runde %d" % runden, uhr=uhr, weich=weich)
         gesehen |= eltern
         rand = set()
         for txid, t in neu.items():
@@ -244,6 +266,7 @@ def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000, zeit_max=Z
                  "api_nicht_abrufbar_codes": dict(sorted(
                      {c: list(nicht.values()).count(c) for c in set(nicht.values()) if c != ZEIT}.items())),
                  "api_zeitgrenze_erreicht": uhr() >= frist,
+                 "api_abbruch": weich[0][:200] if weich else None,
                  "api_wegen_zeitgrenze_nicht_geholt": sum(1 for c in nicht.values() if c == ZEIT)})
     with open(out, "w", encoding="utf-8") as fh:
         for t in sorted(bekannt.values(), key=lambda x: (x.get("t") or 0, x["id"])):
@@ -509,6 +532,20 @@ def selbsttest():
     except RuntimeError as exc:
         weg = "kein einzelfall" in str(exc)
     ok("faellt die api ganz aus, bricht der lauf weiter ab", weg)
+    with tempfile.TemporaryDirectory() as d:
+        bp, tp, op = os.path.join(d, "b.csv"), os.path.join(d, "tx.jsonl"), os.path.join(d, "api.jsonl")
+        with open(bp, "w", encoding="utf-8") as fh:
+            fh.write("outpoint,sompi,block_daa_score,is_coinbase,covenant_id,klasse,adresse,spk_version,spk_hex\n")
+            for k in range(80):
+                fh.write("y%02d:0,100,1,false,%s,p2sh,,0,aa\n" % (k, "c3" * 32))
+        open(tp, "w").close()
+        try:
+            m_w = laufen(bp, [tp], seit, op, abruf=abruf_weg)
+        except Exception as exc:                    # noqa: BLE001
+            m_w = {"ausnahme": str(exc)}
+        ok("faellt die api in laufen ganz aus, laeuft die zaehlung weiter und meta nennt den grund",
+           os.path.exists(op) and (m_w.get("api_abbruch") or "").find("kein einzelfall") >= 0
+           and m_w.get("lebend_erzeugende_tx_gefunden") == 0, m_w)
     try:
         raise ApiFehler("/transactions/search?x=1", "HTTP 500")
     except RuntimeError as exc:
