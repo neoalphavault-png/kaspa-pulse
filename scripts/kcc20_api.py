@@ -33,7 +33,13 @@ import urllib.request
 
 REST = "https://api.kaspa.org"
 UA = "kaspa-pulse-kcc20 (+https://kaspapulse.com)"
-BATCH = 50
+# 23.12.2026: 500 statt 50 tx je anfrage. Die api drosselt nach rund 45 anfragen
+# auf eine anfrage alle 27 s (zweiter nachholauf 22.12., lauf 51287394688: 11,850
+# von 22,290 tx in 5400 s). Eine anfrage mit 1,000 ids dauerte 1.5 s. Mit 500 je
+# anfrage reichen rund 45 anfragen fuer den ganzen abruf.
+BATCH = 500
+# scheitert ein grosses paket (nicht 429), erst in teile zu TEIL, dann einzeln
+TEIL = 50
 TAGS = ("0479c71c23", "04fd3ef14a")
 # AUSFALL 18. BIS 21.12.2026 (Ben, 22.12.2026). Vier Laeufe in Folge brachen in
 # holen() ab: ein Paket von /transactions/search kam viermal mit HTTPError
@@ -243,20 +249,31 @@ def _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, ab
             for tid in teil:
                 fehler(tid, exc)
         elif exc is not None:
-            print("%s: paket %d von %d gescheitert (%s), einzeln weiter"
+            print("%s: paket %d von %d gescheitert (%s), in teilen weiter"
                   % (name, k + 1, len(pakete), getattr(exc, "code", None) or type(exc).__name__), flush=True)
             if len(teil) == 1:
                 fehler(teil[0], exc)
             else:
-                for tid in teil:
-                    if abgelaufen():
-                        nicht.setdefault(tid, ZEIT)
-                        continue
-                    try:
-                        nimm(abruf("/transactions/search?resolve_previous_outpoints=no",
-                                   {"transactionIds": [tid]}))
-                    except RuntimeError as exc1:
-                        fehler(tid, exc1)
+                teile = [teil[i:i + TEIL] for i in range(0, len(teil), TEIL)] if len(teil) > TEIL else [teil]
+                for stueck in teile:
+                    if len(teile) > 1:
+                        if abgelaufen():
+                            for tid in stueck:
+                                nicht.setdefault(tid, ZEIT)
+                            continue
+                        try:
+                            nimm(abruf(pfad, {"transactionIds": stueck}))
+                            continue
+                        except RuntimeError:
+                            pass
+                    for tid in stueck:
+                        if abgelaufen():
+                            nicht.setdefault(tid, ZEIT)
+                            continue
+                        try:
+                            nimm(abruf(pfad, {"transactionIds": [tid]}))
+                        except RuntimeError as exc1:
+                            fehler(tid, exc1)
         schlafen(pause)
         if (k + 1) % FORTSCHRITT_JE == 0:
             print("%s: %d von %d pakete, %d tx, %d nicht abrufbar, %d mal gedrosselt, abstand %.1f s, %d s"
@@ -543,8 +560,8 @@ def selbsttest():
        ids2 == ["t2", "t3"] and meta2.get("lebend_erzeugende_tx_gefunden") == 1, meta2)
     ok("sie steht mit code in meta, ohne tx-id", meta2.get("api_nicht_abrufbar") == 1
        and meta2.get("api_nicht_abrufbar_codes") == {"HTTP 500": 1}, meta2)
-    ok("ein gescheitertes paket wird einzeln abgefragt, das andere paket bleibt ganz",
-       rufe2[0] == BATCH and rufe2[1:BATCH + 1] == [1] * BATCH and 12 in rufe2, rufe2)
+    ok("ein gescheitertes paket wird in teilen abgefragt, nur der kaputte teil einzeln",
+       rufe2[0] == 62 and rufe2[1] == TEIL and rufe2[2:TEIL + 2] == [1] * TEIL and rufe2[TEIL + 2] == 12, rufe2)
 
     # NACHHOLLAUF 21.12.: zeitgrenze fuer den ganzen abruf, danach zaehlen mit dem, was da ist
     nz = {}
@@ -589,11 +606,11 @@ def selbsttest():
     def abruf_429(pfad, daten):
         teil = daten["transactionIds"]
         rufe3.append(len(teil))
-        if teil[0] == "b%03d" % BATCH and sperre:
+        if teil[0] == "b%05d" % BATCH and sperre:
             raise ApiFehler(pfad, "HTTP 429", sperre.pop(0))
         return [{"transaction_id": i, "block_time": 1, "inputs": [], "outputs": []} for i in teil]
     n3 = {}
-    r3 = holen(["b%03d" % k for k in range(3 * BATCH)], abruf_429, n3, pause=0, schlafen=pausen.append)
+    r3 = holen(["b%05d" % k for k in range(3 * BATCH)], abruf_429, n3, pause=0, schlafen=pausen.append)
     ok("nach 429 wird dasselbe paket wiederholt, nicht einzeln abgefragt",
        len(r3) == 3 * BATCH and n3 == {} and rufe3 == [BATCH] * 6, (len(r3), n3, rufe3))
     ok("die pause folgt Retry-After, sonst 30 und 60 s", [p for p in pausen if p >= 15] == [20, 30, 60], pausen)

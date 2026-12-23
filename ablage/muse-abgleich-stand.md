@@ -1,24 +1,23 @@
-# Muse-Abgleich, Lauf Dienstag 22.12.2026 10:12 Berlin
+# Muse-Abgleich, Lauf Mittwoch 23.12.2026 11:04 Berlin
 
 ## FÜR DAS FENSTER
 
-Status: gelb
+Status: grün
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| Di 22.12. Reel v4: PASS, geprüft am Storyboard. Der Fehler aus dem dritten Review ist behoben, die Share-Story bleibt PASS | nein | review/2026-12-22-biggest-address-counted-again.md |
-| Fr 25.12. Weihnachtspost v2: FIX, 8 Punkte, meist kleine Textstellen. Die Endwerte bis 21.12. fehlen in inbox/ und müssen wie v1 von Hand kommen, diese Routine liefert keinen Kurs | nein | review/2026-12-25-christmas-price-history.md |
-| Fr 25.12. Ausnahme von der Regel „kein Preis“: Muse hält sie als schriftlich von Ben fest, von hier nicht belegbar. Bitte bei der Freigabe mit ansehen | nein | plan/notes-for-claude.md |
-| Trial Reel Börsen: FIX aus dem zweiten Review vom 18.12. seitdem unverändert | ja | review/2026-12-18-trial-reel-exchanges.md |
+| Do 31.12. Karussell v3: PASS | nein | review/2026-12-31-wrapped-2026.md |
+| Fr 01.01. Reel v3: PASS. Video von Claude nicht angesehen, nur Titelbild, Caption und Storyboard | nein | review/2027-01-01-first-minute-counter.md |
+| Sa 02.01. Share-Story v3: PASS | nein | review/2027-01-02-claim-test-share-story.md |
 
-Für das Fenster: 4 Zeilen
+Für das Fenster: 3 Zeilen
 
 ## Lauf
 
-- Von Hand gestartet, dritter Lauf heute.
-- Neue Reviews in diesem Lauf: 1 PASS, 1 FIX.
-- Reel-Video nicht angesehen, es liegt nicht im Repo. Das PASS gilt nur, wenn das Video dem Storyboard Zeile für Zeile entspricht. Laut Muse ist v4 für 13:30 geplant, von hier nicht zu sehen.
-- Weihnachtspost: alle fünf Folien und beide Storys angesehen.
-- Mi 23.12. Karussell und Storys: PASS aus dem Lauf von 09:28, seitdem unverändert.
+- Siebter Lauf an diesem Tag, von Hand gestartet.
+- Neue Reviews in diesem Lauf: 3 PASS, 0 FIX. Damit ist das Paket vom 24.12. bis 02.01. vollständig PASS. Die drei neuen PASS gehen über Muse zur üblichen Freigabe an Ben, eingeplant sind sie laut Muse noch nicht.
+- Laut Muse von Ben freigegeben und eingeplant: Do 24.12. Reel, So 27.12. Karussell, Sa 02.01. Karussell. Das Ersatzthema vom 24.12. ist damit erledigt.
 - Beantwortete Anfragen: 0 neu. Offen: keine.
 - Ausreißerliste: nein, heute nicht fällig. Wochenreview: nein, heute nicht fällig.
+- Offener Punkt: Trial Reel Börsen bis Januar geparkt (FIX vom 18.12. bleibt offen).
+- Muse hat für Januar neue Regeln von Ben notiert (plan/notes-for-claude.md, 23.12.): Cheat-Sheet- und Newsletter-Schluss nur noch gelegentlich. Claude soll in den Januar-Reviews darauf achten.
