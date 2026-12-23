@@ -56,15 +56,28 @@ EINZELN_MAX = 20
 #     geholt, die zaehlung laeuft mit dem, was da ist, und fuehrt die fehlenden
 #     outputs wie vorgesehen als unbewiesen. Geschaetzt wird nichts;
 #   - fortschritt sofort ins log (flush), nur zahlen, keine tx-ids.
-ZEIT_MAX = 3600
+# 23.12.: 5400 statt 3600 s, damit die pausen bei 429 nicht die halbe zeit fressen.
+ZEIT_MAX = 5400
 FORTSCHRITT_JE = 40
+# NACHHOLLAUF 22.12. (lauf 51260119666, 23.12.2026). api.kaspa.org antwortete
+# nach rund 45 paketen mit HTTP 429 (zu viele anfragen). Das einzelne abfragen
+# eines solchen pakets machte aus einer anfrage 50 und verschaerfte die sperre,
+# jedes paket kostete rund 100 s. In 3600 s kamen 8,339 von 22,290 tx. Jetzt:
+#   - bei 429 wird dasselbe paket nach einer pause wiederholt, nicht zerlegt;
+#     die pause folgt Retry-After, sonst 15, 30, 60 s, hoechstens RATE_VERSUCHE mal;
+#   - nach jedem 429 wird der abstand zwischen den paketen verdoppelt (bis
+#     PAUSE_MAX) und bei erfolg langsam wieder kleiner.
+RATE_VERSUCHE = 6
+RATE_WARTEN = (15, 30, 60)
+PAUSE_MAX = 5.0
 
 
 class ApiFehler(RuntimeError):
     """Ein Abruf ist endgueltig gescheitert. code ist der HTTP-Code oder der
     Name der Ausnahme."""
-    def __init__(self, pfad, code):
+    def __init__(self, pfad, code, warten=None):
         self.code = code
+        self.warten = warten
         super().__init__("api.kaspa.org %s nicht erreichbar (%s)" % (pfad.split("?")[0], code))
 
 
@@ -75,6 +88,7 @@ def hole(pfad, daten=None, versuche=4, oeffnen=None, schlafen=time.sleep):
     oeffnen = oeffnen or urllib.request.urlopen
     letzter = None
     langsam = 0
+    warten = None
     for i in range(versuche):
         try:
             body = json.dumps(daten).encode() if daten is not None else None
@@ -85,6 +99,7 @@ def hole(pfad, daten=None, versuche=4, oeffnen=None, schlafen=time.sleep):
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             letzter = "HTTP %s" % exc.code
+            warten = retry_after(exc)
             # eine abgelehnte anfrage wird durch wiederholen nicht besser, ausser 429
             if 400 <= exc.code < 500 and exc.code != 429:
                 break
@@ -93,10 +108,19 @@ def hole(pfad, daten=None, versuche=4, oeffnen=None, schlafen=time.sleep):
         except Exception as exc:                    # noqa: BLE001
             letzter = type(exc).__name__
             langsam += 1
-        if langsam >= 2:
+        if langsam >= 2 or i == versuche - 1:
             break
-        schlafen(2 * (i + 1))
-    raise ApiFehler(pfad, letzter)
+        schlafen(min(max(warten or 0, 2 * (i + 1)), 60))
+    raise ApiFehler(pfad, letzter, warten if letzter == "HTTP 429" else None)
+
+
+def retry_after(exc):
+    """Sekunden aus dem Kopf Retry-After, sonst None."""
+    try:
+        w = (exc.headers or {}).get("Retry-After")
+        return max(0.0, min(float(w), 120.0)) if w is not None else None
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def ms(text):
@@ -134,14 +158,16 @@ class Abbruch(RuntimeError):
     """zu viele einzelne tx nicht lieferbar, die api gilt als ausgefallen."""
 
 
-def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.monotonic, weich=None):
+def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.monotonic, weich=None,
+          schlafen=time.sleep):
     """Holt die Tx in Paketen zu BATCH. Scheitert ein Paket, werden seine Tx
     einzeln abgefragt. Eine Tx, die auch einzeln scheitert, landet in nicht
     (HTTP-Code je Tx) und faellt weg. Mehr als EINZELN_MAX solche Tx heisst:
     die API ist weg, Abbruch. Ist frist (uhr()-Zeit) erreicht, wird nichts mehr
     geholt; die restlichen Tx stehen in nicht mit dem Code ZEIT. Ist weich eine
     Liste, endet ein Ausfall der API nicht mit einer Ausnahme: der Grund kommt in
-    weich, und zurueck kommt, was bis dahin geholt war."""
+    weich, und zurueck kommt, was bis dahin geholt war. Bei HTTP 429 wird das
+    Paket nach einer Pause wiederholt und nicht zerlegt."""
     aus = {}
     nicht = {} if nicht is None else nicht
     ids = sorted(set(ids))
@@ -165,7 +191,7 @@ def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.
 
     pakete = [ids[i:i + BATCH] for i in range(0, len(ids), BATCH)]
     try:
-        _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, abgelaufen, aus)
+        _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, abgelaufen, aus, schlafen)
     except Abbruch as exc:
         if weich is None:
             raise
@@ -174,7 +200,15 @@ def holen(ids, abruf, nicht=None, pause=0.2, frist=None, name="holen", uhr=time.
     return aus
 
 
-def _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, abgelaufen, aus):
+def _gedrosselt(exc):
+    return str(getattr(exc, "code", "")) == "HTTP 429"
+
+
+def _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, abgelaufen, aus,
+            schlafen=time.sleep):
+    basis = pause
+    sperren = 0
+    pfad = "/transactions/search?resolve_previous_outpoints=no"
     for k, teil in enumerate(pakete):
         if abgelaufen():
             for tid in ids[k * BATCH:]:
@@ -182,9 +216,33 @@ def _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, ab
             print("%s: zeitgrenze erreicht, %d von %d tx nicht mehr geholt"
                   % (name, len(ids) - k * BATCH, len(ids)), flush=True)
             break
-        try:
-            nimm(abruf("/transactions/search?resolve_previous_outpoints=no", {"transactionIds": teil}))
-        except RuntimeError as exc:
+        exc = None
+        for j in range(RATE_VERSUCHE + 1):
+            try:
+                nimm(abruf(pfad, {"transactionIds": teil}))
+                exc = None
+                pause = max(basis, pause * 0.9)
+                break
+            except RuntimeError as e:
+                exc = e
+                if not _gedrosselt(e) or j == RATE_VERSUCHE or abgelaufen():
+                    break
+                sperren += 1
+                pause = min(max(pause * 2, 1.0), PAUSE_MAX)
+                w = max(getattr(e, "warten", None) or 0, RATE_WARTEN[min(j, len(RATE_WARTEN) - 1)])
+                print("%s: paket %d von %d gedrosselt (HTTP 429), %d s pause, dann dasselbe paket nochmal"
+                      % (name, k + 1, len(pakete), w), flush=True)
+                schlafen(w)
+        if exc is not None and _gedrosselt(exc) and abgelaufen():
+            for tid in teil:
+                nicht.setdefault(tid, ZEIT)
+        elif exc is not None and _gedrosselt(exc):
+            # auch nach den pausen gesperrt: einzeln abfragen hilft dann nicht,
+            # die tx gelten als nicht abrufbar (zu viele davon: abbruch wie vorgesehen)
+            print("%s: paket %d von %d bleibt gesperrt (HTTP 429)" % (name, k + 1, len(pakete)), flush=True)
+            for tid in teil:
+                fehler(tid, exc)
+        elif exc is not None:
             print("%s: paket %d von %d gescheitert (%s), einzeln weiter"
                   % (name, k + 1, len(pakete), getattr(exc, "code", None) or type(exc).__name__), flush=True)
             if len(teil) == 1:
@@ -199,10 +257,10 @@ def _pakete(pakete, ids, abruf, nicht, pause, name, uhr, start, fehler, nimm, ab
                                    {"transactionIds": [tid]}))
                     except RuntimeError as exc1:
                         fehler(tid, exc1)
-        time.sleep(pause)
+        schlafen(pause)
         if (k + 1) % FORTSCHRITT_JE == 0:
-            print("%s: %d von %d pakete, %d tx, %d nicht abrufbar, %d s"
-                  % (name, k + 1, len(pakete), len(aus), len(nicht), uhr() - start), flush=True)
+            print("%s: %d von %d pakete, %d tx, %d nicht abrufbar, %d mal gedrosselt, abstand %.1f s, %d s"
+                  % (name, k + 1, len(pakete), len(aus), len(nicht), sperren, pause, uhr() - start), flush=True)
 
 
 def laufen(bestand, tx_pfade, seit_ms, out, abruf=hole, budget=40000, zeit_max=ZEIT_MAX, uhr=time.monotonic):
@@ -523,6 +581,43 @@ def selbsttest():
     ok("zeitueberschreitung wird nur zweimal versucht", zaehle(TimeoutError()) == 2)
     ok("429 wird viermal versucht", zaehle(http(429)) == 4, zaehle(http(429)))
     ok("400 wird nicht wiederholt", zaehle(http(400)) == 1, zaehle(http(400)))
+
+    # NACHHOLLAUF 22.12.: bei 429 dasselbe paket nach einer pause nochmal, nicht zerlegen
+    rufe3, pausen = [], []
+    sperre = [20, None, None]           # das zweite paket: dreimal 429, einmal mit Retry-After
+
+    def abruf_429(pfad, daten):
+        teil = daten["transactionIds"]
+        rufe3.append(len(teil))
+        if teil[0] == "b%03d" % BATCH and sperre:
+            raise ApiFehler(pfad, "HTTP 429", sperre.pop(0))
+        return [{"transaction_id": i, "block_time": 1, "inputs": [], "outputs": []} for i in teil]
+    n3 = {}
+    r3 = holen(["b%03d" % k for k in range(3 * BATCH)], abruf_429, n3, pause=0, schlafen=pausen.append)
+    ok("nach 429 wird dasselbe paket wiederholt, nicht einzeln abgefragt",
+       len(r3) == 3 * BATCH and n3 == {} and rufe3 == [BATCH] * 6, (len(r3), n3, rufe3))
+    ok("die pause folgt Retry-After, sonst 30 und 60 s", [p for p in pausen if p >= 15] == [20, 30, 60], pausen)
+    ok("nach 429 wird der abstand zwischen den paketen groesser und danach wieder kleiner",
+       pausen[0] == 0 and pausen[-2] > pausen[-1] > 0 and max(pausen[-2:]) <= PAUSE_MAX, pausen)
+
+    def abruf_immer_429(pfad, daten):
+        raise ApiFehler(pfad, "HTTP 429")
+    w4 = []
+    n4 = {}
+    holen(["d%03d" % k for k in range(80)], abruf_immer_429, n4, pause=0, schlafen=lambda s: None, weich=w4)
+    ok("bleibt die api gesperrt, endet der abruf weich mit grund und code",
+       w4 and "kein einzelfall" in w4[0] and set(n4.values()) == {"HTTP 429"}, (w4, set(n4.values())))
+    n5 = {}
+    uhr5 = iter([0.0] + [0.0] * 3 + [100.0] * 500)
+    holen(["e%03d" % k for k in range(80)], abruf_immer_429, n5, pause=0, frist=50.0,
+          uhr=lambda: next(uhr5), schlafen=lambda s: None, weich=[])
+    ok("laeuft waehrend der sperre die zeitgrenze ab, stehen die tx unter zeitgrenze",
+       set(n5.values()) == {ZEIT} and len(n5) == 80, set(n5.values()))
+    try:
+        hole("/x", oeffnen=lambda req, timeout=60: (_ for _ in ()).throw(
+            urllib.error.HTTPError("u", 429, "x", {"Retry-After": "7"}, io.BytesIO(b""))), schlafen=lambda s: None)
+    except ApiFehler as exc:
+        ok("hole gibt Retry-After weiter", exc.warten == 7.0 and exc.code == "HTTP 429", (exc.code, exc.warten))
 
     def abruf_weg(pfad, daten):
         raise ApiFehler(pfad, "HTTP 503")
