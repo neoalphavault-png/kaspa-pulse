@@ -59,7 +59,11 @@ Ohne `generated_at` lehnt der Stempel eine leere Adresse ab, damit kein Satz ohn
 
 ## 4. Nach dem Merge
 
-Die Seite im PR ist schon mit der Datei vom 24.12. gestempelt. Sobald Cloudflare den Merge ausliefert, stehen die neuen Sätze auf kaspapulse.com/entity-x. Die Abnahme auf der echten URL trage ich nach dem Merge hier ein.
+Die Seite im PR ist schon mit der Datei vom 24.12. gestempelt. Sobald Cloudflare den Merge ausliefert, stehen die neuen Sätze auf kaspapulse.com/entity-x. Abnahme auf der echten URL, 24.12.2026 kurz nach 17:30 UTC, im Browser geladen:
+- **Neue Sätze sichtbar:** Alle vier stehen auf der Seite, die alten Sätze und die zwei Wertzeilen sind ausgeblendet.
+- **Kein Rest der alten Sätze:** Im sichtbaren Text steht weder „-0.00%“ noch „small number“ noch „not trading“.
+
+Selbst-Merge #408, Merge-Commit 53f87353. Den Workflow „entity x cost basis“ habe ich nicht gestartet.
 
 ## 5. Nebenbei im PR
 
