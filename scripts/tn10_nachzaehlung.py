@@ -43,6 +43,11 @@ from tn10_zaehler import (NETZ, Takt, Zaehler, adressfrei, eimer, fake_kaspa, fe
 
 RAND_MS = 60000            # so weit vor und nach dem fenster wird gelesen
 MAX_ABFRAGEN = 4000        # sicherung, je knoten
+# 24.12.2026: zwei laeufe hingen bis zum jobende (150 min), ohne jede ausgabe. Eine
+# abfrage ohne antwort wartete ewig. Jetzt endet jede abfrage nach RPC_ZEIT_S mit
+# einem fehler, lauf() verbindet neu und liest das stueck noch einmal.
+RPC_ZEIT_S = 180
+VERBINDEN_ZEIT_S = 120
 SPALTEN = ["minute_utc", "voll", "bloecke", "bloecke_pro_s", "tx_in_bloecken", "tx_je_block_mittel",
            "leere_bloecke", "angenommen_tx", "angenommen_pro_s", "daa_min", "daa_max", "blau_min", "blau_max",
            "ziel_bloecke", "ziel_anteil_pct", "ziel_je", "miner_verschieden", "coinbase_unlesbar",
@@ -299,7 +304,10 @@ class Leser:
         await self.takt.warte()
         self.abfragen += 1
         f = getattr(self.rpc, name)
-        d = await (f(anfrage) if anfrage is not None else f())
+        try:
+            d = await asyncio.wait_for(f(anfrage) if anfrage is not None else f(), RPC_ZEIT_S)
+        except asyncio.TimeoutError:
+            raise TimeoutError("%s ohne antwort nach %d s" % (name, RPC_ZEIT_S)) from None
         self.form.setdefault(name, schluessel(d))
         return d
 
@@ -656,14 +664,14 @@ async def lauf(von_ms, bis_ms, rolle, partner, out, ziel_sha="", kette=True, cov
     vorher = []
     for v in range(1, versuche + 1):
         try:
-            rpc, takt, kn = await verbinden(rolle, partner)
+            rpc, takt, kn = await asyncio.wait_for(verbinden(rolle, partner), VERBINDEN_ZEIT_S)
         except Exception as exc:                         # noqa: BLE001
             vorher.append("verbinden, %s" % type(exc).__name__)
             continue
         zeilen, meta = await zaehle(rpc, takt, von_ms, bis_ms, ziel_sha=ziel_sha, kette=kette, cov_sha=cov_sha)
         meta.update(kn)
         try:
-            await rpc.disconnect()
+            await asyncio.wait_for(rpc.disconnect(), 20)
         except Exception:                                # noqa: BLE001
             pass
         if not str(meta.get("status", "")).startswith("fehler") or v == versuche:
@@ -980,6 +988,22 @@ def selbsttest():
     ok("rpc-fehler: zweiter versuch mit neuer verbindung, erster vermerkt",
        m2.get("versuche") == 2 and len(m2.get("fruehere_versuche", [])) == 1
        and m2["fruehere_versuche"][0].startswith("fehler") and len(fk.zustand["hosts"]) == 2)
+    # 24.12.2026: eine abfrage ohne antwort endet nach RPC_ZEIT_S mit einem fehler
+    class Stumm:
+        async def get_info(self):
+            await asyncio.sleep(3600)
+    alt_z = globals()["RPC_ZEIT_S"]
+    globals()["RPC_ZEIT_S"] = 0.05
+    try:
+        les = Leser(Stumm(), Takt(0.0))
+        try:
+            asyncio.run(les.rufe("get_info"))
+            haengt = True
+        except TimeoutError:
+            haengt = False
+    finally:
+        globals()["RPC_ZEIT_S"] = alt_z
+    ok("abfrage ohne antwort endet mit einem fehler statt zu haengen", not haengt)
     # pruefung 8.11.: alle covenant-ausgaenge zaehlen, andere schreibweise der id erkennen, keine id in meta
     cid = "ab12" * 16
     cvp = Covenant("f1 %s\n" % hashlib.sha256(bytes.fromhex(cid)).hexdigest())
