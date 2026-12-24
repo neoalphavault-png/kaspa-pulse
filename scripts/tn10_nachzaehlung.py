@@ -47,6 +47,11 @@ MAX_ABFRAGEN = 4000        # sicherung, je knoten
 # abfrage ohne antwort wartete ewig. Jetzt endet jede abfrage nach RPC_ZEIT_S mit
 # einem fehler, lauf() verbindet neu und liest das stueck noch einmal.
 RPC_ZEIT_S = 180
+# 24.12.2026 abends: auch ein fenster eine stunde zurueck brach unter last mit
+# "RPC request timeout" ab. Bloecke mit allen transaktionen sind zu gross. Gezaehlt
+# wird mit den transaktions-ids aus verboseData (Zaehler.block), miner und
+# covenants bleiben in der nachzaehlung dann leer.
+MIT_TX = False
 VERBINDEN_ZEIT_S = 120
 SPALTEN = ["minute_utc", "voll", "bloecke", "bloecke_pro_s", "tx_in_bloecken", "tx_je_block_mittel",
            "leere_bloecke", "angenommen_tx", "angenommen_pro_s", "daa_min", "daa_max", "blau_min", "blau_max",
@@ -396,7 +401,7 @@ async def bloecke_lesen(les, z, s0, ende_ms, miner=None, cov=None):
     spaeteste Blockzeit zurueck, bis zu der lueckenlos gelesen ist."""
     low, gesehen, bis = s0, set(), 0
     while True:
-        r = await les.rufe("get_blocks", {"lowHash": low, "includeBlocks": True, "includeTransactions": True})
+        r = await les.rufe("get_blocks", {"lowHash": low, "includeBlocks": True, "includeTransactions": MIT_TX})
         bl = feld(r, "blocks") or []
         hs = feld(r, "blockHashes") or []
         neu, frueh = 0, None
@@ -1061,6 +1066,12 @@ def selbsttest():
     finally:
         globals()["RPC_ZEIT_S"] = alt_z
     ok("abfrage ohne antwort endet mit einem fehler statt zu haengen", not haengt)
+    zi = Zaehler()
+    zi.block({"block": {"header": {"timestamp": 1798100000000, "daaScore": 1, "blueScore": 1},
+                        "verboseData": {"hash": "h1", "transactionIds": ["cb", "t1", "t2"]}}})
+    zi.kette({"acceptedTransactionIds": [{"acceptingBlockHash": "h1", "acceptedTransactionIds": ["cb", "t1", "t2"]}]})
+    ok("block nur mit ids: coinbase erkannt, zwei tx gezaehlt",
+       zi.bloecke.get("h1", {}).get("n_ohne_cb") == 2 and zi.angenommen.get("h1") == (2, 1))
     # pruefung 8.11.: alle covenant-ausgaenge zaehlen, andere schreibweise der id erkennen, keine id in meta
     cid = "ab12" * 16
     cvp = Covenant("f1 %s\n" % hashlib.sha256(bytes.fromhex(cid)).hexdigest())

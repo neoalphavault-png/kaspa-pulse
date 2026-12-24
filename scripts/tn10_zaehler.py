@@ -285,6 +285,16 @@ class Zaehler:
             return
         txs = feld(blk, "transactions") or []
         masse, ohne_cb = 0, 0
+        ids_allein = feld(vd, "transactionIds") or []
+        if not txs and ids_allein:
+            # 24.12.2026: nachzaehlung ohne transaktionen, nur mit den ids aus
+            # verboseData. Die erste id ist die coinbase, die masse fehlt dann.
+            self.coinbase.add(ids_allein[0])
+            self.bloecke[h] = {"ts": ts, "daa": zahl(feld(hdr, "daaScore")), "blau": zahl(feld(hdr, "blueScore")),
+                               "n_tx": len(ids_allein), "n_ohne_cb": len(ids_allein) - 1, "masse": 0,
+                               "empfangen": int(time.time() * 1000)}
+            self.empfang_bloecke.append(self.bloecke[h]["empfangen"])
+            return
         for i, tx in enumerate(txs):
             tvd = feld(tx, "verboseData") or {}
             tid = feld(tvd, "transactionId")
