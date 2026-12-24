@@ -1,20 +1,20 @@
 {
-  "generated_at": 1796647387,
+  "generated_at": 1798100085,
   "address": "kaspa:qpz2vgvlxhmyhmt22h538pjzmvvd52nuut80y5zulgpvyerlskvvwm7n4uk5a",
   "method": "volume weighted daily average price, kucoin with mexc and bybit gap fill",
   "reliable": true,
-  "deposits": 357,
-  "kas_received": 1669013686.93,
-  "kas_priced": 1669013686.93,
-  "usd_invested": 139572356.88,
+  "deposits": 361,
+  "kas_received": 1669013803.59,
+  "kas_priced": 1669013803.59,
+  "usd_invested": 139572359.68,
   "avg_cost_usd": 0.083626,
-  "outflow_kas": 77340146.66,
-  "outflow_count": 30,
-  "transactions_total": 591,
-  "dust_transactions": 204,
-  "dust_kas": 137.5136,
+  "outflow_kas": 1669013942.03,
+  "outflow_count": 45,
+  "transactions_total": 828,
+  "dust_transactions": 422,
+  "dust_kas": 138.4359,
   "first_outflow": "2024-03-07",
-  "last_outflow": "2026-11-19",
+  "last_outflow": "2026-12-17",
   "outflows": [
     {
       "day": "2024-03-07",
@@ -165,21 +165,96 @@
       "day": "2026-11-19",
       "kas": 2606137.0,
       "tx": "e09e702275ca635a859ed576b75a745fbc204c10479eed0ed8d3b1e920b2ced1"
+    },
+    {
+      "day": "2026-12-10",
+      "kas": 1926761.0,
+      "tx": "768e55a40181033706cbc7417b12ac193a65e265be85767bc28cf9b842d7bea9"
+    },
+    {
+      "day": "2026-12-10",
+      "kas": 4145031.0,
+      "tx": "a4252c3b77725c584e1a9476cfcc19897943d1992a81c0fb532d378bffc3a788"
+    },
+    {
+      "day": "2026-12-12",
+      "kas": 1226981715.7,
+      "tx": "ce15ad48b993a458141cfe9d4d169c7035964e4cfb5ffed0f9d993321bba129c"
+    },
+    {
+      "day": "2026-12-12",
+      "kas": 120038507.43,
+      "tx": "f975dfa3ea58b29a43398233785902ff1f43fad830dc9d5e93281be8e877a078"
+    },
+    {
+      "day": "2026-12-12",
+      "kas": 5.92,
+      "tx": "d071c11786e0842ccde49417ecee30b990a6ac8528df4fddeb5ec12a892b09b9"
+    },
+    {
+      "day": "2026-12-12",
+      "kas": 80.01,
+      "tx": "b59538224ce9bc5cd81a3104ad648aec6a1679d4e0216b329c44f7dd7743ecea"
+    },
+    {
+      "day": "2026-12-12",
+      "kas": 51.9,
+      "tx": "aee92e50f60f12423e7eec22ebb545f027343709db016aea720e3811380d469a"
+    },
+    {
+      "day": "2026-12-12",
+      "kas": 226456656.73,
+      "tx": "a85af4ca2462e580a67b9c5f8829878b68cae16184abdcdcb848d20c7ebb4155"
+    },
+    {
+      "day": "2026-12-12",
+      "kas": 12124868.9,
+      "tx": "8c7322d29d3e11ab05b97fa4af89dc255e65696a94aae5b8df0e33f54fa10d8f"
+    },
+    {
+      "day": "2026-12-13",
+      "kas": 9.1,
+      "tx": "7cce8b6394d986183031a2c3845874a27a57687a24e44e316d8f40862ff52171"
+    },
+    {
+      "day": "2026-12-13",
+      "kas": 91.15,
+      "tx": "107feb87505ff6ca43ee8e6b97e06cf36a44b611df140863f1ee19ab13c1ddd7"
+    },
+    {
+      "day": "2026-12-13",
+      "kas": 8.2,
+      "tx": "e42e1628234ade90f858ff9d9030349b22b070c1655895f539a60af6eed15e89"
+    },
+    {
+      "day": "2026-12-13",
+      "kas": 1.82,
+      "tx": "c15a737432c63acc79135ae71c25e3db8c152310ff49a35f9c5042d6c27d95ce"
+    },
+    {
+      "day": "2026-12-17",
+      "kas": 1.5,
+      "tx": "620e1a5e302967b5e0a697c6e753c1654c63097e27d06d9f410a93de96b71989"
+    },
+    {
+      "day": "2026-12-17",
+      "kas": 5.0,
+      "tx": "8c5f0ecf244aee464ce3f7819db832331bbbbb55aa1816f96d760c9d65140be2"
     }
   ],
-  "balance_kas": 1591673677.78,
+  "balance_kas": 0.0,
   "first_deposit": "2024-03-06",
-  "last_deposit": "2026-12-06",
+  "last_deposit": "2026-12-17",
   "largest_deposit_kas": 90000000.0,
   "largest_deposit_day": "2024-03-11",
-  "price_now": 0.02735,
-  "value_now_usd": 43532275.09,
-  "unrealized_usd": -96040081.79,
-  "unrealized_pct": -68.81,
+  "price_now": 0.02313,
+  "value_now_usd": null,
+  "unrealized_usd": null,
+  "unrealized_pct": null,
   "missing_price_days": [],
   "missing_share": 0.0,
   "price_source_days": {
-    "kucoin": 1009,
+    "kucoin": 1021,
     "mexc": 0,
     "bybit": 0
   },
@@ -384,8 +459,8 @@
     },
     {
       "month": "2026-12",
-      "kas": 20902200.04,
-      "usd": 524451.03,
+      "kas": 20902316.7,
+      "usd": 524453.83,
       "avg": 0.025091
     }
   ]
