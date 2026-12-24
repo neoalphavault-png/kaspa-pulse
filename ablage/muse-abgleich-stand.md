@@ -1,21 +1,15 @@
-# Muse-Abgleich, Lauf Mittwoch 23.12.2026 13:26 Berlin
+# Muse-Abgleich, Lauf Donnerstag 24.12.2026 07:52 Berlin
 
 ## FÜR DAS FENSTER
 
-Status: gelb
+**Status: grün**
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| Fr 01.01. Reel v4: PASS. Titelbild angesehen, Video nicht angesehen | nein | review/2027-01-01-first-minute-counter.md |
-| Fr 01.01. Reel: Muse widerspricht sich, ob v3 eingeplant ist. Vor dem Einplanen von v4 klären, sonst doppelter Beitrag oder leerer Platz | nein | drafts/2027-01-01-first-minute-counter/notes.txt, published/scheduled-2026-12-24-to-2027-01-02.md |
+| Reviews: 1 PASS, 0 FIX. Reel vom 24.12. in v4 geprüft, Titelbild angesehen, Video nicht angesehen (liegt nicht im Repo) | nein | review/2026-12-24-hashrate-reel.md |
+| Anfragen: 0 neu beantwortet, alle 9 vorhandenen haben eine Antwort | nein | plan/requests/, inbox/ |
+| Ausreißerliste: ja, 7 Einträge, 15 Credits | nein | plan/outliers/2026-12-24.md |
+| Ohne neues Review: Share-Story vom 23.12. (v6 verworfen) und Reel vom 01.01. (seit dem PASS nur Notizen geändert, Widerspruch zur Planung geklärt) | nein | published/published-2026-12-23.md, published/scheduled-2026-12-24-to-2027-01-02.md |
+| Offen: Trial Reel vom 16.12. bleibt bis Januar geparkt, letztes Review FIX | nein | review/2026-12-18-trial-reel-exchanges.md |
 
-Für das Fenster: 2 Zeilen
-
-## Lauf
-
-- Achter Lauf an diesem Tag, von Hand gestartet.
-- Neue Reviews in diesem Lauf: 1 PASS, 0 FIX.
-- Laut Muse eingeplant: Do 24.12. Reel, Fr 25.12. Karussell, So 27.12. Karussell, Do 31.12. Karussell, Sa 02.01. Karussell. Für Fr 01.01. ist der Stand widersprüchlich.
-- Beantwortete Anfragen: 0 neu. Offen: keine.
-- Ausreißerliste: nein, heute nicht fällig. Wochenreview: nein, heute nicht fällig.
-- Offener Punkt: Trial Reel Börsen bis Januar geparkt (FIX vom 18.12. bleibt offen).
+Für das Fenster: 5 Zeilen
