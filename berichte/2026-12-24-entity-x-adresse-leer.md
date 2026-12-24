@@ -60,3 +60,7 @@ Ohne `generated_at` lehnt der Stempel eine leere Adresse ab, damit kein Satz ohn
 ## 4. Nach dem Merge
 
 Die Seite im PR ist schon mit der Datei vom 24.12. gestempelt. Sobald Cloudflare den Merge ausliefert, stehen die neuen Sätze auf kaspapulse.com/entity-x. Die Abnahme auf der echten URL trage ich nach dem Merge hier ein.
+
+## 5. Nebenbei im PR
+
+Der Check „pruefen“ (`seo_seiten.py --pruefen`) war schon auf main rot, weil der Seitenstand von kaspa-mining.html und kaspa-tvl.html nicht nachgezogen war. Der PR zieht ihn für diese zwei Seiten und für entity-x.html nach. Das sind nur `dateModified`, die Zeile „page last updated“ und `data/seiten-stand.json`, kein sichtbarer Inhalt dieser zwei Seiten.
