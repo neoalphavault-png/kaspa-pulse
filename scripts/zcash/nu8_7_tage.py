@@ -20,6 +20,11 @@ fuer eine ideale Kette mit 25 s (Erlang mit k Stufen).
 Soll gegen Ist (A): ideale Kette 7 x 86.400 s / 25 s = 24.192 Bloecke gegen die
 gezaehlten.
 
+Mit --tage 1 dieselbe Rechnung fuer die ersten 24 Stunden nach der Aktivierung
+(Fenster C) gegen die 24 Stunden davor (Ben, 24.12.2026, Zusatz); die Schluessel
+heissen dann ebenfalls fenster_a_nach_nu8 / fenster_b_vor_nu8, "tage" steht in
+der Ausgabe.
+
 Luecken: fehlt eine Hoehe zwischen dem Block vor Fenster B und dem letzten
 Block von A, steht sie unter "luecken" und "belegt" ist false.
 
@@ -98,6 +103,7 @@ def auswerten(zeilen, nu8=NU8, tage=TAGE):
     lk = luecken(set(zt), erste_b - 1, letzte_a)
     r = {
         "uhr": "header-zeiten (vom miner gesetzt), utc",
+        "tage": tage,
         "aktivierung": {"hoehe": nu8, "header_zeit_utc": M.utc(t0)},
         "fenster_a_ende_utc": M.utc(ende), "fenster_b_anfang_utc": M.utc(anfang),
         "vollstaendig": erste_danach is not None,
@@ -153,6 +159,9 @@ def selbsttest():
     ok(not r2["belegt"] and r2["luecken"] == [{"von_hoehe": a + 100, "bis_hoehe": a + 102, "bloecke": 3}], "luecke")
     r3 = auswerten(z[:a + 500], nu8=a)
     ok(not r3["belegt"] and not r3["vollstaendig"], "unvollstaendig nicht belegt")
+    r4 = auswerten(z, nu8=a, tage=1)
+    ok(r4["belegt"] and r4["fenster_a_nach_nu8"]["bloecke"] == 3456 and r4["soll_gegen_ist_a"]["soll_bloecke_computed"] == 3456,
+       "24 stunden")
     print(f"{n} pruefungen, alle bestanden")
 
 
@@ -162,6 +171,7 @@ def main():
     ap.add_argument("--meta")
     ap.add_argument("--json")
     ap.add_argument("--csv", help="Abstaende beider Fenster: fenster,height,header_time_utc_unix,interval_s")
+    ap.add_argument("--tage", type=int, default=TAGE, help="Fensterlaenge je Seite in Tagen (Standard 7, Fenster C: 1)")
     ap.add_argument("--selbsttest", action="store_true")
     a = ap.parse_args()
     if a.selbsttest:
@@ -169,7 +179,7 @@ def main():
     meta = json.load(open(a.meta))
     with gzip.open(a.koepfe, "rt") as f:
         zeilen = sorted((int(z["hoehe"]), int(z["zeit"])) for z in csv.DictReader(f))
-    r = auswerten(zeilen)
+    r = auswerten(zeilen, tage=a.tage)
     r["quelle"] = {k: meta.get(k) for k in ("abruf_utc", "peer_software", "gegenproben", "pruefungen",
                                              "checkpoints_geprueft", "peer_fehler")}
     r["quelle"]["abzweige_verworfen"] = len(meta.get("abzweige_verworfen", []))
