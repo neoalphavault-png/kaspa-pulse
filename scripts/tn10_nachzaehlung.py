@@ -319,6 +319,55 @@ class Leser:
         return self.ts_cache[h]
 
 
+INDEXER = "https://api-tn10.kaspa.org"
+
+
+def indexer_hinweis(ziel_ms, holen=None):
+    """24.12.2026: ein Kettenblock kurz vor ziel_ms aus dem oeffentlichen
+    TN10-Indexer, ueber den blue score gesucht. Unter Last brach die Suche ab
+    dem Pruning-Punkt (rund 30 h Kette) am Knoten mit "RPC request timeout" ab.
+    Nur ein Startpunkt: ob der Knoten den Block kennt, prueft zaehle(); sonst
+    gilt wie bisher der Pruning-Punkt. None, wenn nichts zu finden ist."""
+    import urllib.request
+    if holen is None:
+        def holen(bs):
+            req = urllib.request.Request("%s/blocks-from-bluescore?blueScore=%d&includeTransactions=false"
+                                         % (INDEXER, bs), headers={"user-agent": "kaspa-pulse-messung"})
+            with urllib.request.urlopen(req, timeout=30) as fh:
+                return json.load(fh)
+
+    def bei(bs):
+        for k in range(60):
+            bl = holen(bs + k)
+            if bl:
+                return bs + k, bl
+        return None, []
+    try:
+        with urllib.request.urlopen(urllib.request.Request(INDEXER + "/info/virtual-chain-blue-score",
+                                    headers={"user-agent": "kaspa-pulse-messung"}), timeout=30) as fh:
+            hi = int(json.load(fh)["blueScore"])
+    except Exception:                                      # noqa: BLE001
+        return None
+    lo_bs, hi_bs = hi - 86400 * 20, hi
+    for _ in range(40):
+        if hi_bs - lo_bs <= 30:
+            break
+        mid = (lo_bs + hi_bs) // 2
+        bs, bl = bei(mid)
+        if not bl:
+            return None
+        if zahl(bl[0]["header"]["timestamp"]) < ziel_ms:
+            lo_bs = mid
+        else:
+            hi_bs = mid
+    bs, bl = bei(lo_bs)
+    for b in bl:
+        vd = b.get("verboseData") or {}
+        if vd.get("isChainBlock") and zahl(b["header"]["timestamp"]) < ziel_ms:
+            return vd.get("hash")
+    return None
+
+
 async def start_finden(les, pp, ziel_ms):
     """Der letzte Kettenblock mit Blockzeit vor ziel_ms, ab dem Pruning-Punkt
     gesucht: die Kette in Stuecken, je Stueck die Zeit des letzten Blocks, im
@@ -446,7 +495,15 @@ async def zaehle(rpc, takt, von_ms, bis_ms, rand_ms=RAND_MS, ziel_sha="", kette=
             meta["status"] = "bloecke weg, pruning-punkt %s liegt nach dem fensteranfang" % meta["pruning_punkt_utc"]
             return [], meta
         a0, t0 = les.abfragen, time.time()
-        s0 = await start_finden(les, pp, von_ms - rand_ms)
+        ab = pp
+        try:
+            h = await asyncio.get_running_loop().run_in_executor(None, indexer_hinweis, von_ms - rand_ms)
+            if h and (await les.ts(h) or 0) > pp_ts:
+                ab = h
+                meta["meldungen"].append("start aus dem indexer")
+        except Exception as exc:                         # noqa: BLE001
+            meta["meldungen"].append("indexer ohne startpunkt, %s" % type(exc).__name__)
+        s0 = await start_finden(les, ab, von_ms - rand_ms)
         meta["start_utc"] = iso_ms(await les.ts(s0))
         phase("start", a0, t0)
         a0, t0 = les.abfragen, time.time()
