@@ -2,32 +2,33 @@
   "quelle": "Zcash-Mainnet P2P (getheaders), Peers aus DNS-Seeds",
   "netz": "mainnet",
   "nu7_hoehe": 3543405,
-  "abruf_utc": "2026-12-23T12:30:00Z",
+  "abruf_utc": "2026-12-24T08:16:43Z",
   "start_checkpoint": 3489716,
   "erste_hoehe": 3489717,
-  "spitze_hoehe": 3707036,
-  "spitze_hash": "0000000000bda87fdb6f9949a8aa03ce883e8619245dd9b86cd3a05889f9e0a3",
+  "spitze_hoehe": 3709894,
+  "spitze_hash": "000000000048285422fab63296e4287ce974cdc87b48c0edac55f42d5ef3395e",
   "checkpoints_quelle": "https://raw.githubusercontent.com/ZcashFoundation/zebra/main/zebra-chain/src/parameters/checkpoint/main-checkpoints.txt",
   "checkpoints_geprueft": 475,
   "peer_software": [
-    "/Zebra:8.0.0/",
-    "/Zakura:1.10.0/"
+    "/Zebra:8.0.1/",
+    "/Zakura:1.11.0/",
+    "/Zebra:8.0.0/"
   ],
   "peer_fehler": 0,
-  "zielhoehe_gemeldet": 3707033,
+  "zielhoehe_gemeldet": 3709890,
   "abzweige_verworfen": [],
   "gegenproben": [
     {
-      "agent": "/Zakura:1.10.0/",
+      "agent": "/Zakura:1.11.0/",
       "verglichen": 500,
       "gleich": 500,
-      "spitze_peer": 3707036
+      "spitze_peer": 3709894
     },
     {
       "agent": "/Zebra:8.0.0/",
       "verglichen": 500,
       "gleich": 500,
-      "spitze_peer": 3707036
+      "spitze_peer": 3709894
     }
   ],
   "gegenproben_ohne_antwort": [],

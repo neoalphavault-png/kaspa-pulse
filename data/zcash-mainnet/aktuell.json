@@ -1,14 +1,15 @@
 {
   "netz": "zcash mainnet",
   "quelle": "eigene header ueber p2p",
-  "abruf_utc": "2026-12-23T12:30:00Z",
+  "abruf_utc": "2026-12-24T08:16:43Z",
   "peer_software": [
-    "/Zebra:8.0.0/",
-    "/Zakura:1.10.0/"
+    "/Zebra:8.0.1/",
+    "/Zakura:1.11.0/",
+    "/Zebra:8.0.0/"
   ],
   "gegenproben": [
     {
-      "agent": "/Zakura:1.10.0/",
+      "agent": "/Zakura:1.11.0/",
       "verglichen": 500,
       "gleich": 500
     },
@@ -28,10 +29,10 @@
   "nu7_hoehe": 3543405,
   "bereich": {
     "von_hoehe": 3489717,
-    "bis_hoehe": 3707036,
+    "bis_hoehe": 3709894,
     "von_utc": "2026-09-20 06:59:07",
-    "bis_utc": "2026-12-23 12:29:55",
-    "bloecke": 217320
+    "bis_utc": "2026-12-24 08:14:51",
+    "bloecke": 220178
   },
   "vor_nu7": {
     "abstaende": 53687,
@@ -114,9 +115,9 @@
   },
   "vorhersage": null,
   "nach_nu7": {
-    "abstaende": 163631,
+    "abstaende": 166489,
     "gezaehlt": {
-      "mittel_s": 25.04,
+      "mittel_s": 25.03,
       "median_s": 17,
       "p90_s": 57.0,
       "p99_s": 114.0,
@@ -124,7 +125,7 @@
       "laengste_luecke_vor_block": 3692168,
       "laengste_luecke_utc": "2026-12-19 05:05:50",
       "anteil_ueber_3T_prozent": 4.73,
-      "anteil_ueber_T_ln1000_prozent": 0.087,
+      "anteil_ueber_T_ln1000_prozent": 0.086,
       "negativ": 0
     },
     "berechnet": {
@@ -139,12 +140,12 @@
     },
     "bereich": {
       "von_hoehe": 3543406,
-      "bis_hoehe": 3707036
+      "bis_hoehe": 3709894
     },
     "erster_nu7_block_utc": "2026-11-06 02:34:02"
   },
   "einpendeln": {
-    "bloecke_nach_nu7": 163631,
+    "bloecke_nach_nu7": 166489,
     "fenster": 100,
     "toleranz_prozent": 20,
     "halten_bloecke": 1000,
@@ -159,7 +160,7 @@
       "block_nu7_plus_1000": 0.321,
       "block_nu7_plus_5000": 0.326
     },
-    "schwierigkeit_spitze_relativ": 0.413,
+    "schwierigkeit_spitze_relativ": 0.426,
     "berechnet_bei_gleicher_hashrate": 0.333
   }
 }
