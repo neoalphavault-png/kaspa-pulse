@@ -75,7 +75,11 @@ ZEIT_MAX = 12600
 # nachhollauf 22.12.: ueber 85 statt rund 35 minuten), liefe der abruf in die
 # zeitgrenze des jobs, und die zaehlung danach fiele ganz aus. Deshalb endet der
 # abruf spaetestens JOB_MIN - RESERVE_MIN minuten nach dem start des jobs. Der
-# start ist die zeit der ereignisdatei des jobs (GITHUB_EVENT_PATH).
+# start ist die zeit von .git/description im arbeitsverzeichnis: git init im
+# checkout, der zweite schritt des jobs, danach fasst sie niemand mehr an.
+# Tageslauf 23.12. (51412478056): die ereignisdatei (GITHUB_EVENT_PATH) taugt
+# dafuer nicht, der runner schreibt sie vor jedem schritt neu. Das log zeigte
+# "job laeuft seit 2 min" nach 51 minuten job, die grenze griff nicht.
 JOB_MIN = 355
 RESERVE_MIN = 35
 FORTSCHRITT_JE = 40
@@ -298,7 +302,11 @@ def zeit_bis_jobende(pfad=None, jetzt=time.time, job_min=JOB_MIN, reserve_min=RE
     """Sekunden, bis der abruf enden muss, damit zaehlung, namen und hochladen
     noch in den job passen. None ausserhalb von github actions oder wenn der
     start des jobs nicht plausibel ist (dann gilt nur ZEIT_MAX)."""
-    p = pfad if pfad is not None else os.environ.get("GITHUB_EVENT_PATH")
+    if pfad is not None:
+        p = pfad
+    else:
+        ws = os.environ.get("GITHUB_WORKSPACE")
+        p = os.path.join(ws, ".git", "description") if ws else None
     if not p or not os.path.exists(p):
         return None
     start = os.stat(p).st_mtime
@@ -674,6 +682,22 @@ def selbsttest():
     ok("unplausibler jobstart wird nicht verwendet", r_alt is None, r_alt)
     ok("nach der reserve-grenze bleibt 0", r_spaet == 0, r_spaet)
     ok("ohne ereignisdatei keine jobgrenze", zeit_bis_jobende("/gibt/es/nicht") is None)
+    alt_ws = os.environ.get("GITHUB_WORKSPACE")
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, ".git"))
+        desc = os.path.join(d, ".git", "description")
+        open(desc, "w").close()
+        st1 = time.time() - 51 * 60
+        os.utime(desc, (st1, st1))
+        os.environ["GITHUB_WORKSPACE"] = d
+        try:
+            r_ws = zeit_bis_jobende()
+        finally:
+            if alt_ws is None:
+                os.environ.pop("GITHUB_WORKSPACE", None)
+            else:
+                os.environ["GITHUB_WORKSPACE"] = alt_ws
+    ok("jobstart aus .git/description im arbeitsverzeichnis", r_ws is not None and abs(r_ws - 269 * 60) < 5, r_ws)
 
     def abruf_weg(pfad, daten):
         raise ApiFehler(pfad, "HTTP 503")
