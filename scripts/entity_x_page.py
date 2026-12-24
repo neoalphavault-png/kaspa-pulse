@@ -83,8 +83,14 @@ STAUB = 100000
 TEXT_IDS = ("cbAvg", "factCost", "cbSub", "cbInv", "cbVal", "cbPnl",
             "cbLastDep", "oLastDep",
             "oSum", "bSum", "oCnt", "bCnt", "oShare", "bShare", "oRest", "bRest",
-            "oDustN", "oRealN", "oRealSum", "outLast", "outLastKas")
+            "oDustN", "oRealN", "oRealSum", "outLast", "outLastKas",
+            "bLeer", "cbLeer", "cbNoteLeer", "oLeer")
 HTML_IDS = ("outBody",)
+# 24.12.2026: zustand "adresse leer". Diese Elemente zeigt die Seite nur mit
+# Bestand (VOLL_IDS) oder nur ohne (LEER_IDS), per style="display:none".
+VOLL_IDS = ("bVoll", "cbValBox", "cbPnlBox", "cbNoteVoll", "oVoll")
+LEER_IDS = ("bLeer", "cbLeerBox", "cbNoteLeer", "oLeer")
+SCHALTER_IDS = VOLL_IDS + LEER_IDS
 ALLE_IDS = TEXT_IDS + HTML_IDS
 
 MARKE = "§"
@@ -127,6 +133,59 @@ def dstr(s):
         return "—"
     a = s.split("-")
     return "%d %s %s" % (int(a[2]), M[int(a[1]) - 1], a[0])
+
+
+def prozent(x):
+    """toFixed(2) mit "%", aber nie "-0.00%": werte zwischen -0.005 und 0
+    erscheinen als "0.00%", wie pct2() im seitenskript (24.12.2026)."""
+    s = fixed(x, 2)
+    return ("0.00" if s == "-0.00" else s) + "%"
+
+
+def stand_tag(ts):
+    """new Date(ts*1000).toISOString().slice(0,10)"""
+    import datetime as _dt
+    return _dt.datetime.fromtimestamp(ts, _dt.timezone.utc).strftime("%Y-%m-%d")
+
+
+def ist_leer(cb):
+    """Adresse leer: Bestand 0 oder Abfluesse mindestens so gross wie die
+    gezaehlten Zufluesse. Wie leer im seitenskript."""
+    b = cb.get("balance_kas")
+    return (b is not None and not isinstance(b, bool) and b == 0) or \
+        (cb.get("outflow_kas") is not None and bool(cb.get("kas_received"))
+         and cb["outflow_kas"] >= cb["kas_received"])
+
+
+def leer_saetze(cb):
+    """Die vier Saetze fuer den Zustand "adresse leer", zeichengleich zum
+    seitenskript. Ohne leere Adresse vier leere Texte."""
+    if not ist_leer(cb):
+        return {"bLeer": "", "cbLeer": "", "cbNoteLeer": "", "oLeer": ""}
+    stand = dstr(stand_tag(cb["generated_at"]))
+    bal = (num(cb["balance_kas"]) + " KAS") if cb.get("balance_kas") is not None else "no KAS"
+    s = {}
+    s["bLeer"] = ("Counted by Kaspa Pulse, everything the address ever received had left it by "
+                  + dstr(cb["last_outflow"]) + ", the date of the latest outflow, and its balance in our count of "
+                  + stand + " is " + bal + ".")
+    s["cbLeer"] = "No balance is left to value, our count of " + stand + " shows " + bal + "."
+    wert = (", worth " + usd(cb["usd_invested"]) + " at the prices of each day"
+            if (cb.get("reliable") and cb.get("avg_cost_usd")) else "")
+    s["cbNoteLeer"] = ("Counted by Kaspa Pulse, " + js_text(cb["deposits"]) + " deposits came in between "
+                       + dstr(cb["first_deposit"]) + " and " + dstr(cb["last_deposit"]) + wert
+                       + ". " + js_text(cb["outflow_count"]) + " outflows went out, the latest on "
+                       + dstr(cb["last_outflow"])
+                       + ". The chain does not show whether a transfer went to an exchange or to another address.")
+    staub = ""
+    if cb["outflow_kas"] > cb["kas_received"] and cb.get("dust_transactions") is not None \
+            and cb.get("dust_kas") is not None:
+        staub = (" " + js_text(cb["dust_transactions"]) + " transactions below the dust limit, about "
+                 + num(cb["dust_kas"]) + " KAS net together, do not count as deposits, which is why the "
+                 "outflows are larger than the counted deposits by about that amount.")
+    s["oLeer"] = ("These " + js_text(cb["outflow_count"]) + " outflows cover everything the address ever "
+                  "received, counted by Kaspa Pulse up to " + stand + "." + staub
+                  + " The latest deposit in our count landed on " + dstr(cb["last_deposit"]) + ".")
+    return s
 
 
 def usd(n):
@@ -188,6 +247,8 @@ def pruefe_datei(cb):
         if not re.fullmatch(r"[0-9a-f]{64}", o.get("tx") or ""):
             fehler.append("transaktion ohne gueltige nummer am %s" % o.get("day"))
     # ein bestand von 0 KAS ist ein wert, kein fehlen (seit 12.12.2026)
+    if ist_leer(cb) and not isinstance(cb.get("generated_at"), (int, float)):
+        fehler.append("adresse leer, aber generated_at fehlt, der stand der zaehlung waere ohne datum")
     if cb["reliable"] and not (all(cb.get(f) for f in ("avg_cost_usd", "usd_invested", "price_now"))
                                and cb.get("balance_kas") is not None):
         fehler.append("reliable, aber preis, bestand oder einsatz fehlt")
@@ -228,8 +289,8 @@ def werte(cb):
     share = cb["outflow_kas"] / cb["kas_received"] * 100
     t["oSum"] = t["bSum"] = num(cb["outflow_kas"])
     t["oCnt"] = t["bCnt"] = js_text(cb["outflow_count"])
-    t["oShare"] = t["bShare"] = fixed(share, 2) + "%"
-    t["oRest"] = t["bRest"] = fixed(100 - share, 2) + "%"
+    t["oShare"] = t["bShare"] = prozent(share)
+    t["oRest"] = t["bRest"] = prozent(100 - share)
 
     out = cb["outflows"]
     dust = [o for o in out if o["kas"] < STAUB]
@@ -243,6 +304,7 @@ def werte(cb):
     t["outLast"] = dstr(out[-1]["day"])
     t["outLastKas"] = num(out[-1]["kas"])
     tabelle = [zeile(o) for o in out]
+    t.update(leer_saetze(cb))
     return t, tabelle, klasse, not ok
 
 
@@ -298,6 +360,20 @@ def box(html, aus):
                   html, count=1)
 
 
+def schalter(html, leer=None):
+    """VOLL_IDS und LEER_IDS ein- oder ausblenden wie das seitenskript.
+    leer=None blendet alle ein (fuer die markierte seite)."""
+    for name in SCHALTER_IDS:
+        rx = re.compile(r'<([a-zA-Z0-9]+)\b([^>]*?)\bid="%s"( style="display:none")?([^>]*)>' % re.escape(name))
+        if len(rx.findall(html)) != 1:
+            raise ValueError("id %s steht nicht genau einmal auf der seite" % name)
+        aus = leer is not None and ((name in LEER_IDS) != leer)
+        html = rx.sub(lambda m: '<%s%sid="%s"%s%s>' % (m.group(1), m.group(2), name,
+                                                      ' style="display:none"' if aus else "", m.group(4)),
+                      html, count=1)
+    return html
+
+
 def stempel(html, cb):
     t, tabelle, klasse, aus = werte(cb)
     for name in TEXT_IDS:
@@ -305,6 +381,7 @@ def stempel(html, cb):
                     klasse if (name == "cbPnl" and klasse) else None)
     html = setz(html, "outBody", "\n      " + "\n      ".join(tabelle) + "\n      ")
     html = box(html, aus)
+    html = schalter(html, ist_leer(cb))
     return html
 
 
@@ -356,8 +433,8 @@ class Sammler(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if a.get("id") == "cbBox":
-            self.stil["cbBox"] = re.sub(r"[\s;]", "", a.get("style") or "")
+        if a.get("id") == "cbBox" or a.get("id") in SCHALTER_IDS:
+            self.stil[a["id"]] = re.sub(r"[\s;]", "", a.get("style") or "")
         for s in self.stack:
             if tag == s[1]:
                 s[2] += 1
@@ -409,7 +486,7 @@ def markiert(html, cb):
         html = setz(html, name, MARKE,
                     "k " + MARKE if (name == "cbPnl" and klasse) else None)
     html = setz(html, "outBody", "<tr><td>%s</td></tr>" % MARKE)
-    return box(html, False)
+    return schalter(box(html, False), None)
 
 
 class _Stumm(http.server.SimpleHTTPRequestHandler):
@@ -527,9 +604,10 @@ def abgleich(gestempelt, cb, chrome):
     if q.klasse.get("cbPnl") != b.klasse.get("cbPnl"):
         fehler.append("cbPnl: klasse im quelltext %r, im browser %r"
                       % (q.klasse.get("cbPnl"), b.klasse.get("cbPnl")))
-    if q.stil.get("cbBox") != b.stil.get("cbBox"):
-        fehler.append("cbBox: stil im quelltext %r, im browser %r"
-                      % (q.stil.get("cbBox"), b.stil.get("cbBox")))
+    for i in ("cbBox",) + SCHALTER_IDS:
+        if q.stil.get(i) != b.stil.get(i):
+            fehler.append("%s: stil im quelltext %r, im browser %r"
+                          % (i, q.stil.get(i), b.stil.get(i)))
     return fehler, b
 
 
@@ -560,6 +638,23 @@ def rundungsprobe(cb):
     return p, faelle
 
 
+def zustand_probe(cb):
+    """Die Datei im jeweils anderen Zustand: ist die Adresse leer, mit
+    Bestand (1.5 Mrd KAS, die Abfluesse ein kleiner Teil), sonst leer
+    (Bestand 0, Abfluesse wie die gezaehlten Zufluesse plus Staub)."""
+    p = copy.deepcopy(cb)
+    p.setdefault("generated_at", 1798100085)
+    if ist_leer(cb):
+        p["balance_kas"] = 1.5e9
+        p["kas_received"] = p["outflow_kas"] + 1.5e9
+    else:
+        p["balance_kas"] = 0.0
+        p["kas_received"] = p["outflow_kas"] - 138.4359
+        p.setdefault("dust_transactions", 422)
+        p.setdefault("dust_kas", 138.4359)
+    return p
+
+
 # ------------------------------------------------------------ selftest
 
 def _cb_stub():
@@ -571,15 +666,20 @@ def _cb_stub():
             "usd_invested": 136752646.19, "avg_cost_usd": 0.086574,
             "price_now": 0.03997, "balance_kas": 1524392806.78,
             "outflow_kas": 5151042.22, "outflow_count": 3, "outflows": out,
-            "last_outflow": "2026-09-24"}
+            "last_outflow": "2026-09-24", "generated_at": 1798100085,
+            "dust_transactions": 422, "dust_kas": 138.4359}
 
 
 def _seite_stub():
     teile = ['<html><head><title>t</title><style>.a{font-size:25px}</style></head><body>']
     for i in TEXT_IDS:
         cls = ' class="k red"' if i == "cbPnl" else ""
-        teile.append('<span%s id="%s">alt</span>' % (cls, i))
+        stil = ' style="display:none"' if i in LEER_IDS else ""
+        teile.append('<span%s id="%s"%s>alt</span>' % (cls, i, stil))
     teile.append('<div class="cb" id="cbBox"></div>')
+    for i in SCHALTER_IDS:
+        if i not in TEXT_IDS:
+            teile.append('<div id="%s"%s>x</div>' % (i, ' style="display:none"' if i in LEER_IDS else ""))
     teile.append('<table><tbody id="outBody"><tr><td>alt</td></tr></tbody></table>')
     teile.append('<script type="application/ld+json">{"text": "nichts"}</script>')
     teile.append("</body></html>")
@@ -667,6 +767,50 @@ def run_selftest():
                      '</script></head>', ["29", "26", "07"]), [])
     check("wert neben dem zeitstempel faellt weiter auf",
           kopf_funde('<head><title>29 outflows</title><meta content="2026-12-22T10:00:00Z"></head>', ["29"]), ["29"])
+
+    # 24.12.2026: zustand "adresse leer" und das vorzeichen
+    check("nie -0.00%", prozent(-0.0000083), "0.00%")
+    check("-0.005 und tiefer bleibt negativ", prozent(-0.006), "-0.01%")
+    check("positiv unveraendert", prozent(0.3), "0.30%")
+    check("stand aus generated_at", dstr(stand_tag(1798100085)), "24 Dec 2026")
+    check("mit bestand nicht leer", ist_leer(cb), False)
+    check("mit bestand keine leer-saetze", (t["bLeer"], t["cbLeer"], t["cbNoteLeer"], t["oLeer"]), ("", "", "", ""))
+    check("mit bestand bleibt der satz zum kleinen abfluss sichtbar",
+          'id="bVoll">' in neu and 'id="bLeer" style="display:none">' in neu, True)
+    lz = dict(_cb_stub(), balance_kas=0.0, kas_received=5151042.22 - 138.4359)
+    check("bestand 0 ist leer", ist_leer(lz), True)
+    check("abfluesse ueber zufluessen ist leer", ist_leer(dict(_cb_stub(), kas_received=5151042.22)), True)
+    tz = werte(lz)[0]
+    check("leer, kurzantwort", tz["bLeer"],
+          "Counted by Kaspa Pulse, everything the address ever received had left it by 24 Sep 2026, "
+          "the date of the latest outflow, and its balance in our count of 24 Dec 2026 is 0 KAS.")
+    check("leer, kein small number", "small number" in "".join(tz.values()), False)
+    check("leer, kein bestand zu bewerten", tz["cbLeer"], "No balance is left to value, our count of 24 Dec 2026 shows 0 KAS.")
+    check("leer, nur gezaehltes", tz["cbNoteLeer"],
+          "Counted by Kaspa Pulse, 315 deposits came in between 6 Mar 2024 and 23 Sep 2026, worth $136.8M "
+          "at the prices of each day. 3 outflows went out, the latest on 24 Sep 2026. The chain does not show "
+          "whether a transfer went to an exchange or to another address.")
+    check("leer, abfluesse und staub", tz["oLeer"],
+          "These 3 outflows cover everything the address ever received, counted by Kaspa Pulse up to 24 Dec 2026. "
+          "422 transactions below the dust limit, about 138 KAS net together, do not count as deposits, which is "
+          "why the outflows are larger than the counted deposits by about that amount. The latest deposit in our "
+          "count landed on 23 Sep 2026.")
+    check("leer, rest ohne minus", (tz["oRest"], tz["bRest"]), ("0.00%", "0.00%"))
+    nz = stempel(neu, lz)
+    check("leer blendet die alten saetze aus",
+          all('id="%s" style="display:none"' % i in nz for i in VOLL_IDS), True)
+    check("leer blendet die neuen saetze ein",
+          all('id="%s" style="display:none"' % i not in nz for i in LEER_IDS), True)
+    check("leer stempeln ist wiederholbar", stempel(nz, lz), nz)
+    check("und zurueck mit bestand", stempel(nz, cb), neu)
+    check("leer ohne staubsatz, wenn die abfluesse nicht ueber den zufluessen liegen",
+          "dust limit" in werte(dict(_cb_stub(), balance_kas=0.0))[0]["oLeer"], False)
+    check("leer ohne generated_at faellt auf",
+          any("generated_at" in f for f in pruefe_datei(dict(lz, generated_at=None))), True)
+    check("kopf-wache leer ohne fund", kopf_funde(nz, kopfwerte(lz, tz, werte(lz)[1])), [])
+    check("zustandsprobe dreht den zustand", (ist_leer(zustand_probe(cb)), ist_leer(zustand_probe(lz))), (True, False))
+    ms = sammle(markiert(nz, lz))
+    check("markierte seite blendet alles ein", all(ms.stil.get(i) == "" for i in SCHALTER_IDS), True)
 
     # unzuverlaessige datei: box aus, kostenwerte weg, abfluesse bleiben
     cb2 = copy.deepcopy(cb)
@@ -778,6 +922,10 @@ def main(argv=None):
         cb_rund, faelle = rundungsprobe(cb)
         f3, _ = abgleich(stempel(alt, cb_rund), cb_rund, chrome)
         schlecht += ["rundungsprobe: " + x for x in f3]
+        # und mit der anderen seite des zustands "adresse leer" (24.12.2026)
+        cb_z = zustand_probe(cb)
+        f4, _ = abgleich(stempel(alt, cb_z), cb_z, chrome)
+        schlecht += ["zustand %s: " % ("leer" if ist_leer(cb_z) else "mit bestand") + x for x in f4]
     if schlecht:
         print("pruefung FEHLGESCHLAGEN")
         for s in schlecht:
@@ -787,7 +935,7 @@ def main(argv=None):
     print("  datei        %s, reliable %s" % (os.path.relpath(a.datei, REPO), cb["reliable"]))
     print("  browser      %s" % chrome)
     print("  abgleich     %d stellen und %d tabellenzeilen zeichengleich zum browser, "
-          "beide zweige (reliable true und false)" % (len(TEXT_IDS), len(tabelle)))
+          "vier zweige (reliable true, reliable false, rundung, anderer zustand der adresse)" % (len(TEXT_IDS), len(tabelle)))
     print("  rundung      zeichengleich auch bei .5, javascript gegen stempel gegen python:")
     for name, js, py in faelle:
         print("                 %-18s browser und stempel %-12s python haette %s"
