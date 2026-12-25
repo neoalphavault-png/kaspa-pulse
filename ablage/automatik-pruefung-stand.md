@@ -1,18 +1,16 @@
-# Automatik-Prüfung, Stand 24.12.2026 09:50 Berlin
+# Automatik-Prüfung, Stand 25.12.2026, 09:47 Berlin
 
 ## FÜR DAS FENSTER
 Status: grün
 Sofort gemeldet: nein
 Für das Fenster: 0 Zeilen
 
-## Meldung (wörtlich)
+## Meldung
 
 alles grün
-NOD: grün, Lauf 498 (Run-ID 51543008313), 08:12 utc, von der Prüfung nicht gestartet.
-X-Post: nein, nach Vorgabe pausiert (`post to x` skipped per Schalter), letzter Eintrag nod-2026-11-08.
-Datenstände: ok (kas-candles 2026-12-24 06:38 utc; Multibagger Kursdatum 23.12. = letzter Handelstag).
-Wachstumslog: eingetragen Short jdzWHw6A7xI (22.12., 160 Aufrufe, 4 Likes, 0 Kommentare; Wiedergabedauer, Impressionen, Klickrate, Abos offen), kein Langvideo am 23.12. fällig. Diff: 30 Einfügungen, 0 Löschungen (pulse-studio, claude/wachstumslog-2026-12-24, Commit 706ea55).
-Reels: 0 eingetragen (im Fenster 21.12. 08:40 bis 22.12. 08:40 utc kein Reel; DhPrfZQsw4v ging 22.12. 12:30 utc online, heute 44 Stunden alt, fällig am 25.12.), keine Skip-Rate über 80 % im Fenster.
-Hängende Läufe: keine neuen (nur die bekannten queued-Läufe in kaspa-pulse und pulse-studio; Lauscher und entity-x-alert als Dauerläufe in_progress).
-
-Ablage: claude/ablage-automatik-pruefung, Head = der Commit, der diese Datei enthält (Hash steht in der Schlussmeldung des Laufs)
+NOD: Lauf 502 grün (08:12 UTC, nicht von der Prüfung gestartet)
+X-Post: nein, pausiert (Schritt „x pausiert“, Schalter aus, wie seit 08.11.)
+Datenstände ok: kas-candles 25.12. 06:52 UTC, Multibagger-Pick 24.12. (letzter Handelstag)
+Wachstumslog: Short V3z2CtUuZV0 (23.12.) eingetragen, nichts offen; Erklärer T4tFstDdSdE (24.12.) morgen fällig. Diff: 31 Einfügungen, 0 Löschungen (Branch claude/wachstumslog-2026-12-25, Commit 1b5fe42)
+Reels: 1 eingetragen (DhPrfZQsw4v, Skip-Rate 70,4 %), keine über 80 %
+Ablage: claude/ablage-automatik-pruefung, Head = dieser Commit (Hash in der Schlussmeldung des Laufs)
