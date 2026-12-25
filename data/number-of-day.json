@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 24 2026",
+  "issue": "DEC 25 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "about 11",
-  "value_label": "days until the next kaspa reward cut, around 4 jan, an estimate, the step is set by daa score",
-  "headline": "bitcoin waits *479 days*.\nkaspa cuts 15 times before then.",
+  "value": "3.29B KAS",
+  "value_label": "KAS on exchange addresses in the week to 19 dec",
+  "headline": "*0.44B KAS fewer on*\nexchanges in four weeks.",
   "panes": [
     {
       "kind": "compare",
-      "title": "TIME TO THE NEXT REDUCTION",
-      "sub": "counted from 24 dec, in days",
+      "title": "KAS ON EXCHANGE ADDRESSES",
+      "sub": "source kaspalytics, weekly reading",
       "rows": [
         {
-          "label": "kaspa",
-          "sub": "monthly",
-          "value": "11",
-          "pct": 2.318635552513215,
+          "label": "19 dec",
+          "sub": "",
+          "value": "3.29B",
+          "pct": 88.315063538874,
           "tone": "teal"
         },
         {
-          "label": "bitcoin",
-          "sub": "estimated",
-          "value": "479",
+          "label": "21 nov",
+          "sub": "",
+          "value": "3.73B",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -28,16 +28,17 @@
     },
     {
       "kind": "anchor",
-      "title": "WHAT CHANGES",
+      "title": "WHAT THE NUMBER IS",
       "lines": [
-        "daily emission drops from 1.59 million to *1.50 million KAS*. no vote, no announcement."
+        "known exchange addresses only.",
+        "*read* from kaspalytics, both weeks."
       ]
     }
   ],
-  "sources": "api.kaspa.org",
+  "sources": "kaspalytics.com",
   "site": "kaspapulse.com",
   "post": {
-    "x": "the next kaspa reward cut lands in about 11 days, around 4 jan, an estimate, the step is set by daa score. bitcoin waits about 479 days for its next one, and kaspa cuts 15 more times before that date. daily emission drops from 1.59 million to 1.50 million KAS, the block reward from 1.8354 to 1.7324.",
-    "reply": "the countdown runs on kaspapulse.com/kaspa-halving.html. the kaspa date and the bitcoin date are both estimates, the kaspa step is set by daa score."
+    "x": "3.29B KAS were on known exchange addresses in the week to 19 dec, against 3.73B in the week to 21 nov, source kaspalytics. only addresses labelled as exchanges count.",
+    "reply": "the weekly numbers are on kaspapulse.com."
   }
 }
