@@ -265,7 +265,7 @@
   <h2>What the on-chain record shows</h2>
   <ul>
     <li><b>Deposits landed in every calendar week from 29 Jul to 22 Dec 2024,</b> 21 weeks in a row, the longest unbroken run between March 2024 and 23 Sep 2026.</li>
-    <li><b>Coins have left it, <span id="bSum">1,669,013,942</span> KAS in <span id="bCnt">45</span> transfers since March 2024.</b> You will read almost everywhere that this wallet has never sent a coin out. That is simply not true, and we only know because we rebuilt the address from every transaction ourselves. <span id="bVoll" style="display:none">It is still a small number, <span id="bShare">100.00%</span> of everything the address ever received, against <span id="bRest">0.00%</span> still sitting there.</span><span id="bLeer">Counted by Kaspa Pulse, everything the address ever received had left it by 17 Dec 2026, the date of the latest outflow, and its balance in our count of 24 Dec 2026 is 0 KAS.</span> <a href="#outflows">Every single transfer is listed below.</a></li>
+    <li><b>Coins have left it, <span id="bSum">1,669,013,942</span> KAS in <span id="bCnt">45</span> transfers since March 2024.</b> You will read almost everywhere that this wallet has never sent a coin out. That is simply not true, and we only know because we rebuilt the address from every transaction ourselves. <span id="bVoll" style="display:none">It is still a small number, <span id="bShare">100.00%</span> of everything the address ever received, against <span id="bRest">0.00%</span> still sitting there.</span><span id="bLeer">Counted by Kaspa Pulse, everything the address ever received went out again, all but a few coins by 12 Dec 2026, the date of the latest real transfer, and its balance in our count of 24 Dec 2026 is 0 KAS.</span> <a href="#outflows">Every single transfer is listed below.</a></li>
     <li><b>It reached this size fast.</b> Between April and July 2026 alone the balance grew from about 1.41 billion to just under 1.5 billion KAS, and it kept going.</li>
     <li><b>First activity</b> in March 2024. 535 transactions up to 24 Sep 2026, with 315 deposits, 25 outflows and 195 transfers that moved 1 KAS or less net, counted as neither.</li>
   </ul>
@@ -292,7 +292,7 @@
 <div class="wrap2">
   <h2 id="outflows">Every coin that has left this wallet</h2>
   <p>The claim you will read almost everywhere is that Entity X has never sent a single coin out. <b>That is not correct.</b> Since March 2024, <b><span id="oSum">1,669,013,942</span> KAS</b> have left the address across <b><span id="oCnt">45</span> transfers</b>. Here is every one of them, with the transaction you can open on any explorer.</p>
-  <p><span id="oVoll" style="display:none">Keep the scale in mind before anyone turns this into a headline. It is <b><span id="oShare">100.00%</span> of everything the address ever received</b>. The other <span id="oRest">0.00%</span> is still there, and the latest deposit in our count landed on <span id="oLastDep">17 Dec 2026</span>.</span><span id="oLeer">These 45 outflows cover everything the address ever received, counted by Kaspa Pulse up to 24 Dec 2026. 422 transactions below the dust limit, about 138 KAS net together, do not count as deposits, which is why the outflows are larger than the counted deposits by about that amount. The latest deposit in our count landed on 17 Dec 2026.</span> And crucially, <b>the chain does not tell us where these coins went next</b>. A transfer to an exchange and a move to a second address the same owner controls look identical from here. Anyone who tells you which it was is guessing.</p>
+  <p><span id="oVoll" style="display:none">Keep the scale in mind before anyone turns this into a headline. It is <b><span id="oShare">100.00%</span> of everything the address ever received</b>. The other <span id="oRest">0.00%</span> is still there, and the latest deposit in our count landed on <span id="oLastDep">17 Dec 2026</span>.</span><span id="oLeer">These 45 outflows cover everything the address ever received, counted by Kaspa Pulse up to 24 Dec 2026. 422 transactions below the dust limit, about 138 KAS in total, do not count as deposits, which is why the outflows are larger than the counted deposits by about that amount. The latest deposit in our count landed on 17 Dec 2026.</span> And crucially, <b>the chain does not tell us where these coins went next</b>. A transfer to an exchange and a move to a second address the same owner controls look identical from here. Anyone who tells you which it was is guessing.</p>
   <div class="tblwrap">
     <table id="outTbl">
       <thead><tr><th>Date</th><th style="text-align:right">KAS out</th><th>Transaction</th></tr></thead>
@@ -345,7 +345,7 @@
       </tbody>
     </table>
   </div>
-  <p style="font-size:13px; margin-top:14px;">The <span id="oDustN">16</span> greyed rows are dust, a few coins each, almost certainly test transactions or someone else's spam. The <span id="oRealN">29</span> real transfers total <span id="oRealSum">1,669,011,934</span> KAS. Last outflow on <b id="outLast">17 Dec 2026</b>, <b id="outLastKas">5</b> KAS.</p>
+  <p style="font-size:13px; margin-top:14px;">The <span id="oDustN">16</span> greyed rows are dust, a few coins each, almost certainly test transactions or someone else's spam. The <span id="oRealN">29</span> real transfers total <span id="oRealSum">1,669,011,934</span> KAS. The latest of them went out on <b id="outLast">12 Dec 2026</b>, <b id="outLastKas">12,124,869</b> KAS.</p>
 </div>
 <div class="band"><div class="wrap2">
   <h2 id="inflows">Where do the coins come from?</h2>
@@ -545,6 +545,8 @@ fetch("https://api.kaspa.org/addresses/"+EX_ADDR+"/balance").then(r=>r.json()).t
     // Zustand "Adresse leer" (24.12.2026): Bestand 0 oder Abfluesse mindestens
     // so gross wie die gezaehlten Zufluesse. Dann gelten die Saetze ueber einen
     // kleinen Abfluss nicht, an ihrer Stelle steht nur, was gezaehlt ist.
+    // der juengste abfluss, der nicht als staub grau steht, sonst der juengste
+    const letzterEchter = out => { const e = out.filter(o => o.kas >= 100000); return e.length ? e[e.length-1] : out[out.length-1]; };
     const leer = cb.balance_kas === 0 || (cb.outflow_kas != null && !!cb.kas_received && cb.outflow_kas >= cb.kas_received);
     const zeige = (id, an) => { const e = el(id); if(e) e.style.display = an ? "" : "none"; };
     ["bVoll","cbValBox","cbPnlBox","cbNoteVoll","oVoll"].forEach(i => zeige(i, !leer));
@@ -552,8 +554,14 @@ fetch("https://api.kaspa.org/addresses/"+EX_ADDR+"/balance").then(r=>r.json()).t
     if(leer){
       const stand = new Date(cb.generated_at*1000).toISOString().slice(0,10);
       const bal = cb.balance_kas != null ? num(cb.balance_kas)+" KAS" : "no KAS";
-      set("bLeer", "Counted by Kaspa Pulse, everything the address ever received had left it by "
-        + dstr(cb.last_outflow)+", the date of the latest outflow, and its balance in our count of "
+      // 26.12.2026: das datum des letzten echten abflusses, staub zaehlt nicht
+      const mitAbfluss = Array.isArray(cb.outflows) && cb.outflows.length > 0;
+      const letzter = mitAbfluss ? letzterEchter(cb.outflows) : null;
+      const letzterTag = letzter ? letzter.day : cb.last_outflow;
+      const danach = mitAbfluss && cb.outflows[cb.outflows.length-1] !== letzter;
+      set("bLeer", "Counted by Kaspa Pulse, everything the address ever received "
+        + (danach ? "went out again, all but a few coins by " : "had left it by ")
+        + dstr(letzterTag)+", the date of the latest real transfer, and its balance in our count of "
         + dstr(stand)+" is "+bal+".");
       set("cbLeer", "No balance is left to value, our count of "+dstr(stand)+" shows "+bal+".");
       set("cbNoteLeer", "Counted by Kaspa Pulse, "+cb.deposits+" deposits came in between "
@@ -563,7 +571,7 @@ fetch("https://api.kaspa.org/addresses/"+EX_ADDR+"/balance").then(r=>r.json()).t
         + ". The chain does not show whether a transfer went to an exchange or to another address.");
       const staub = (cb.outflow_kas > cb.kas_received && cb.dust_transactions != null && cb.dust_kas != null)
         ? " "+cb.dust_transactions+" transactions below the dust limit, about "+num(cb.dust_kas)
-          + " KAS net together, do not count as deposits, which is why the outflows are larger than the counted deposits by about that amount."
+          + " KAS in total, do not count as deposits, which is why the outflows are larger than the counted deposits by about that amount."
         : "";
       set("oLeer", "These "+cb.outflow_count+" outflows cover everything the address ever received, counted by Kaspa Pulse up to "
         + dstr(stand)+"."+staub+" The latest deposit in our count landed on "+dstr(cb.last_deposit)+".");
@@ -586,7 +594,7 @@ fetch("https://api.kaspa.org/addresses/"+EX_ADDR+"/balance").then(r=>r.json()).t
       }).join("");
       // Kein Satz ueber die Gegenwart ("nothing has left since"), sondern
       // was war, mit Datum. Der Leser sieht am Datum, wie alt es ist.
-      const last = cb.outflows[cb.outflows.length-1];
+      const last = letzterEchter(cb.outflows);
       set("outLast", dstr(last.day));
       set("outLastKas", num(last.kas));
     }
