@@ -1,5 +1,5 @@
-Quelle: eigene Header ueber P2P, Abruf 2026-12-25T12:27:49Z UTC. Peer-Software: /Zebra:8.0.1/. Gegenproben: /Zebra:8.0.1/ 500/500.
-Bereich 3,489,717 bis 3,713,944 (2026-09-20 06:59:07 bis 2026-12-25 12:26:55 UTC).
+Quelle: eigene Header ueber P2P, Abruf 2026-12-26T11:51:23Z UTC. Peer-Software: /Zebra:8.0.0/. Gegenproben: .
+Bereich 3,489,717 bis 3,717,313 (2026-09-20 06:59:07 bis 2026-12-26 11:51:11 UTC).
 
 ### Vor NU7, gegen 75 s (53,687 Abstaende, Bloecke 3,489,718 bis 3,543,404)
 
@@ -25,15 +25,15 @@ Bereich 3,489,717 bis 3,713,944 (2026-09-20 06:59:07 bis 2026-12-25 12:26:55 UTC
 | 2026-W44 | 8,028 | 75.33 s | 53.0 s |
 | 2026-W45 | 4,711 | 75.32 s | 51 s |
 
-### Ab NU7, gegen 25 s (170,539 Abstaende, Bloecke 3,543,406 bis 3,713,944)
+### Ab NU7, gegen 25 s (173,908 Abstaende, Bloecke 3,543,406 bis 3,717,313)
 
 | Kennzahl | gezaehlt | berechnet |
 |---|---:|---:|
 | Mittel | 25.03 s | 25 s |
-| Median | 17 s | 17.3 s |
+| Median | 17.0 s | 17.3 s |
 | p90 | 57.0 s | 57.6 s |
 | p99 | 114.0 s | 115.1 s |
-| Anteil ueber 75 s | 4.71 % | 4.98 % |
+| Anteil ueber 75 s | 4.7 % | 4.98 % |
 | Anteil ueber 173 s | 0.087 % | 0.1 % |
 | Laengste Luecke | 282 s (vor Block 3,692,168, 2026-12-19 05:05:50 UTC) | 316 s |
 | Negative Abstaende | 0 | 0 |
@@ -42,7 +42,7 @@ Bereich 3,489,717 bis 3,713,944 (2026-09-20 06:59:07 bis 2026-12-25 12:26:55 UTC
 
 ```
 {
-  "bloecke_nach_nu7": 170539,
+  "bloecke_nach_nu7": 173908,
   "fenster": 100,
   "toleranz_prozent": 20,
   "halten_bloecke": 1000,
@@ -57,7 +57,7 @@ Bereich 3,489,717 bis 3,713,944 (2026-09-20 06:59:07 bis 2026-12-25 12:26:55 UTC
     "block_nu7_plus_1000": 0.321,
     "block_nu7_plus_5000": 0.326
   },
-  "schwierigkeit_spitze_relativ": 0.423,
+  "schwierigkeit_spitze_relativ": 0.409,
   "berechnet_bei_gleicher_hashrate": 0.333
 }
 ```

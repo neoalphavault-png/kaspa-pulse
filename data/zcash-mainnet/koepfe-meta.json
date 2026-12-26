@@ -2,27 +2,20 @@
   "quelle": "Zcash-Mainnet P2P (getheaders), Peers aus DNS-Seeds",
   "netz": "mainnet",
   "nu7_hoehe": 3543405,
-  "abruf_utc": "2026-12-25T12:27:49Z",
+  "abruf_utc": "2026-12-26T11:51:23Z",
   "start_checkpoint": 3489716,
   "erste_hoehe": 3489717,
-  "spitze_hoehe": 3713944,
-  "spitze_hash": "000000000056d79eba6aa0a1b7e9fbdbc4e4c0fc0043b79e7e82d36a275b809f",
+  "spitze_hoehe": 3717313,
+  "spitze_hash": "0000000000e13971b4adf94aa96e5fa83c9536b3029e4b9cb8844e4d869adba5",
   "checkpoints_quelle": "https://raw.githubusercontent.com/ZcashFoundation/zebra/main/zebra-chain/src/parameters/checkpoint/main-checkpoints.txt",
   "checkpoints_geprueft": 475,
   "peer_software": [
-    "/Zebra:8.0.1/"
+    "/Zebra:8.0.0/"
   ],
   "peer_fehler": 0,
-  "zielhoehe_gemeldet": 3713936,
+  "zielhoehe_gemeldet": 3717300,
   "abzweige_verworfen": [],
-  "gegenproben": [
-    {
-      "agent": "/Zebra:8.0.1/",
-      "verglichen": 500,
-      "gleich": 500,
-      "spitze_peer": 3713945
-    }
-  ],
+  "gegenproben": [],
   "gegenproben_ohne_antwort": [],
   "pruefungen": [
     "prev-hash-kette",
