@@ -1,27 +1,27 @@
 {
-  "issue": "DEC 25 2026",
+  "issue": "DEC 26 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "3.29B KAS",
-  "value_label": "KAS on exchange addresses in the week to 19 dec",
-  "headline": "*0.44B KAS fewer on*\nexchanges in four weeks.",
+  "value": "18.4M",
+  "value_label": "blocks since the reward cut of 5 dec, to 26 dec",
+  "headline": "*18.4 million blocks*\nsince the last cut.",
   "panes": [
     {
       "kind": "compare",
-      "title": "KAS ON EXCHANGE ADDRESSES",
-      "sub": "source kaspalytics, weekly reading",
+      "title": "BLOCKS SINCE 5 DEC",
+      "sub": "computed at the protocol rate",
       "rows": [
         {
-          "label": "19 dec",
-          "sub": "",
-          "value": "3.29B",
-          "pct": 88.315063538874,
+          "label": "kaspa",
+          "sub": "ten per second",
+          "value": "18.4M",
+          "pct": 100.0,
           "tone": "teal"
         },
         {
-          "label": "21 nov",
-          "sub": "",
-          "value": "3.73B",
-          "pct": 100.0,
+          "label": "bitcoin",
+          "sub": "one per ten minutes",
+          "value": "3,072",
+          "pct": 2.0,
           "tone": "grey"
         }
       ]
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "known exchange addresses only.",
-        "*read* from kaspalytics, both weeks."
+        "*computed* at 10 blocks a second.",
+        "every block since then pays the new reward."
       ]
     }
   ],
-  "sources": "kaspalytics.com",
+  "sources": "emission schedule",
   "site": "kaspapulse.com",
   "post": {
-    "x": "3.29B KAS were on known exchange addresses in the week to 19 dec, against 3.73B in the week to 21 nov, source kaspalytics. only addresses labelled as exchanges count.",
-    "reply": "the weekly numbers are on kaspapulse.com."
+    "x": "about 18.4 million kaspa blocks since the reward cut of 5 dec, computed at 10 blocks a second to 26 dec. bitcoin adds about 3,072 in the same time. each of them pays the new, smaller reward.",
+    "reply": "the reward schedule is on kaspapulse.com/kaspa-halving.html."
   }
 }
