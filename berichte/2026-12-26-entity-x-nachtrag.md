@@ -35,3 +35,6 @@ Die Notiz in der Kostenbox (`cbNoteLeer`) sagt „45 outflows went out, the late
 - „Counted“ steht nur vor unserer eigenen Zählung.
 - Neue Zahlen nur aus der Datei, mit Datum.
 - Keine Adresse, keine Vermutung über Inhaber oder Absicht.
+
+## Stempel der Seitendaten
+Die Prüfung `seo_seiten.py --pruefen` war im PR rot. Sie verlangt nach jeder Änderung an einer Seite neue Stempel. `python3 scripts/seo_seiten.py` hat deshalb `dateModified` und „page last updated“ in `entity-x.html` neu geschrieben, dazu `sitemap.xml` und `data/seiten-stand.json`. Wie schon in #408 kamen dabei auch die Stempel von `kaspa-mining.html` und `kaspa-tvl.html` mit, je zweimal `dateModified`. Deren Inhalt hatte der Bot am 26.12. geändert, und auf main war die Prüfung deshalb ebenfalls rot. Am Text dieser beiden Seiten ändert sich nichts.
