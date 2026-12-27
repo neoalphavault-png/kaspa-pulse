@@ -1,27 +1,27 @@
 {
-  "issue": "DEC 26 2026",
+  "issue": "DEC 27 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "18.4M",
-  "value_label": "blocks since the reward cut of 5 dec, to 26 dec",
-  "headline": "*18.4 million blocks*\nsince the last cut.",
+  "value": "272 PH/s",
+  "value_label": "network hashrate on 27 dec",
+  "headline": "hashrate is *down 43%*\nagainst a year ago.",
   "panes": [
     {
       "kind": "compare",
-      "title": "BLOCKS SINCE 5 DEC",
-      "sub": "computed at the protocol rate",
+      "title": "NETWORK HASHRATE",
+      "sub": "source kaspa rest api, daily mean a year ago",
       "rows": [
         {
-          "label": "kaspa",
-          "sub": "ten per second",
-          "value": "18.4M",
-          "pct": 100.0,
-          "tone": "teal"
+          "label": "27 dec",
+          "sub": "",
+          "value": "272 PH/s",
+          "pct": 56.55755565858442,
+          "tone": "red"
         },
         {
-          "label": "bitcoin",
-          "sub": "one per ten minutes",
-          "value": "3,072",
-          "pct": 2.0,
+          "label": "27 dec 2025",
+          "sub": "",
+          "value": "482 PH/s",
+          "pct": 100.0,
           "tone": "grey"
         }
       ]
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "*computed* at 10 blocks a second.",
-        "every block since then pays the new reward."
+        "the work securing the network.",
+        "*read* from the kaspa rest api, both days."
       ]
     }
   ],
-  "sources": "emission schedule",
+  "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "about 18.4 million kaspa blocks since the reward cut of 5 dec, computed at 10 blocks a second to 26 dec. bitcoin adds about 3,072 in the same time. each of them pays the new, smaller reward.",
-    "reply": "the reward schedule is on kaspapulse.com/kaspa-halving.html."
+    "x": "kaspa hashrate 272 PH/s on 27 dec against 482 PH/s on 27 dec 2025, down 43% in a year, source the kaspa rest api.",
+    "reply": "the hashrate history is on kaspapulse.com."
   }
 }

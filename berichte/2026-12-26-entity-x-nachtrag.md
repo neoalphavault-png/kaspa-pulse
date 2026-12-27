@@ -36,5 +36,21 @@ Die Notiz in der Kostenbox (`cbNoteLeer`) sagt „45 outflows went out, the late
 - Neue Zahlen nur aus der Datei, mit Datum.
 - Keine Adresse, keine Vermutung über Inhaber oder Absicht.
 
-## Stempel der Seitendaten
-Die Prüfung `seo_seiten.py --pruefen` war im PR rot. Sie verlangt nach jeder Änderung an einer Seite neue Stempel. `python3 scripts/seo_seiten.py` hat deshalb `dateModified` und „page last updated“ in `entity-x.html` neu geschrieben, dazu `sitemap.xml` und `data/seiten-stand.json`. Wie schon in #408 kamen dabei auch die Stempel von `kaspa-mining.html` und `kaspa-tvl.html` mit, je zweimal `dateModified`. Deren Inhalt hatte der Bot am 26.12. geändert, und auf main war die Prüfung deshalb ebenfalls rot. Am Text dieser beiden Seiten ändert sich nichts.
+## Stempel der Seitendaten (neu gefasst am 27.12. nach dem Konflikt)
+- **Was der PR jetzt stempelt:** nur `entity-x.html`. Dazu gehören die Zeile `lastmod` in `sitemap.xml` (2026-12-26) und der Eintrag `entity-x.html` in `data/seiten-stand.json` (Hash fa0ddf9c79d3ef54, Zeit 2026-12-26T21:36:01Z, gleich dem `dateModified` der Seite).
+- **Von main übernommen:** `kaspa-mining.html`, `kaspa-tvl.html` und alle übrigen Einträge in `data/seiten-stand.json`. Der Branch ist per Merge-Commit auf main gebracht, ohne Force-Push.
+- **Warum die beiden Stempel gewandert sind:**
+  - **Ursache:** Die Bot-Läufe „seiten zahlen“ und „covenants log“ führen `seiten_zahlen.py` aus. Das Skript schreibt im Runner auch `kaspa-tvl.html` und `kaspa-mining.html` neu, danach hält `seo_seiten.py` den Hash dieser Fassung fest.
+  - **Fehlende Seiten im Commit:** `git add` nimmt in „seiten zahlen“ `kaspa-tvl.html` nicht mit, in „covenants log“ fehlt `kaspa-mining.html`.
+  - **Folge:** Auf main steht für beide Seiten ein Hash, der nicht zum committeten Text passt. Jedes spätere Stempeln hielt den unveränderten Text deshalb für neu und schrieb die Uhrzeit des eigenen Laufs hinein. So war es mein Lauf am 26.12., und so ist es jeden Morgen der Lauf „number of the day“.
+- **Künftig:**
+  - **In meinen PRs:** Ich nehme die Stempel nur für die Seiten mit, die der PR inhaltlich ändert. Alle anderen Dateien bleiben in der Fassung von main.
+  - **An der Ursache:** Die beiden fehlenden Seiten gehören in das `git add` der zwei Workflows. Das ist eine Workflow-Änderung, also ein eigener PR, den Ben merged.
+- **Prüfung `seo_seiten.py --pruefen`:**
+  - **Ergebnis:** Sie bleibt im PR rot, aber nur mit `kaspa-mining.html`, `kaspa-tvl.html` und deren Einträgen in `data/seiten-stand.json`. Auf main ist sie genauso rot (am 27.12. lokal geprüft), aus dem oben genannten Grund.
+  - **entity-x.html:** stimmt, Hash und Zeitstempel passen.
+
+## Nachprüfung am 27.12. nach dem Merge von main
+- **Selbsttest:** `python3 scripts/entity_x_page.py --selftest` ergibt „selftest ok, 91 faelle“.
+- **Browser:** `python3 scripts/entity_x_page.py --check` ergibt „pruefung ok“. 25 Stellen und 45 Tabellenzeilen sind zeichengleich zum Browser, in allen vier Zweigen.
+- **Neues Stempeln:** Ein erneuter Lauf von `entity_x_page.py` auf dem aktuellen `data/entity-x-costbasis.json` ändert `entity-x.html` nicht.

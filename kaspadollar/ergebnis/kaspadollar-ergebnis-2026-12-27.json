@@ -1,0 +1,928 @@
+{
+ "stichzeit_utc": "2026-12-27T12:00:00+00:00",
+ "quelle": "counted by kaspa pulse, eigener knoten",
+ "lauf": "52079783516",
+ "einzahlung_definition": "eine Transaktion mit mindestens einem Output an die Spendenadresse und ohne Eingang von ihr, alle Outputs an die Adresse zusammen, wie im Oktober",
+ "zweitpruefung_utxo_bestand_identisch": true,
+ "einzahlungen_kas": 5123456.12632092,
+ "einzahlungen_anzahl": 2891,
+ "einzahlungen_aus_utxo_bestand_vor_fenster": 2826,
+ "einzahlungen_im_fenster": 65,
+ "fenster_utc": [
+  "2026-12-25T20:13:22.693000+00:00",
+  "2026-12-27T11:59:59.943000+00:00"
+ ],
+ "fenster_luecken": 0,
+ "absender_eindeutig_gesamt": 3500,
+ "absender_eigenes_fenster": 72,
+ "absender_vor_eigenem_fenster_ueber_api_kaspa_org": 3439,
+ "absender_api_ab_utc": "2026-12-25T20:13:22.693000+00:00",
+ "absender_eingaenge_ohne_adresse_api": 0,
+ "absender_api_fehler": null,
+ "median_spende_kas": 100.0,
+ "groesste_spende_anteil_prozent": 9.76,
+ "zehn_groesste_anteil_prozent": 37.08,
+ "groesste_spende_kas": 500000.0,
+ "tage_alter_einzahlungen_laut_api_kaspa_org": {
+  "2026-10-23": {
+   "kas": 16308.0,
+   "einzahlungen": 22
+  },
+  "2026-10-24": {
+   "kas": 73804.18991712,
+   "einzahlungen": 31
+  },
+  "2026-10-25": {
+   "kas": 13093.85525232,
+   "einzahlungen": 23
+  },
+  "2026-10-26": {
+   "kas": 19954.08631,
+   "einzahlungen": 26
+  },
+  "2026-10-27": {
+   "kas": 24108.69785659,
+   "einzahlungen": 22
+  },
+  "2026-10-28": {
+   "kas": 40563.64493699,
+   "einzahlungen": 30
+  },
+  "2026-10-29": {
+   "kas": 27390.0,
+   "einzahlungen": 15
+  },
+  "2026-10-30": {
+   "kas": 8258.72953099,
+   "einzahlungen": 18
+  },
+  "2026-10-31": {
+   "kas": 5303.698376,
+   "einzahlungen": 9
+  },
+  "2026-11-01": {
+   "kas": 212419.03004325,
+   "einzahlungen": 18
+  },
+  "2026-11-02": {
+   "kas": 3429.0,
+   "einzahlungen": 13
+  },
+  "2026-11-03": {
+   "kas": 36879.0,
+   "einzahlungen": 16
+  },
+  "2026-11-04": {
+   "kas": 31588.74791928,
+   "einzahlungen": 96
+  },
+  "2026-11-05": {
+   "kas": 9116.45198451,
+   "einzahlungen": 227
+  },
+  "2026-11-06": {
+   "kas": 4713.56138568,
+   "einzahlungen": 70
+  },
+  "2026-11-07": {
+   "kas": 23143.23573062,
+   "einzahlungen": 43
+  },
+  "2026-11-08": {
+   "kas": 18953.60645302,
+   "einzahlungen": 48
+  },
+  "2026-11-09": {
+   "kas": 15865.20126049,
+   "einzahlungen": 25
+  },
+  "2026-11-10": {
+   "kas": 3020.53662223,
+   "einzahlungen": 14
+  },
+  "2026-11-11": {
+   "kas": 5223.28800171,
+   "einzahlungen": 10
+  },
+  "2026-11-12": {
+   "kas": 282.56329471,
+   "einzahlungen": 4
+  },
+  "2026-11-13": {
+   "kas": 34074.09167817,
+   "einzahlungen": 21
+  },
+  "2026-11-14": {
+   "kas": 10023.05224035,
+   "einzahlungen": 34
+  },
+  "2026-11-15": {
+   "kas": 43684.24661282,
+   "einzahlungen": 33
+  },
+  "2026-11-16": {
+   "kas": 5109.998376,
+   "einzahlungen": 12
+  },
+  "2026-11-17": {
+   "kas": 1530.4653492,
+   "einzahlungen": 10
+  },
+  "2026-11-18": {
+   "kas": 2159.2867453,
+   "einzahlungen": 5
+  },
+  "2026-11-19": {
+   "kas": 17597.0591314,
+   "einzahlungen": 17
+  },
+  "2026-11-20": {
+   "kas": 307.86384746,
+   "einzahlungen": 4
+  },
+  "2026-11-21": {
+   "kas": 4607.54558512,
+   "einzahlungen": 8
+  },
+  "2026-11-22": {
+   "kas": 25587.72216327,
+   "einzahlungen": 19
+  },
+  "2026-11-23": {
+   "kas": 39203.48709246,
+   "einzahlungen": 18
+  },
+  "2026-11-24": {
+   "kas": 11895.60475586,
+   "einzahlungen": 15
+  },
+  "2026-11-25": {
+   "kas": 32823.0,
+   "einzahlungen": 16
+  },
+  "2026-11-26": {
+   "kas": 13061.97639359,
+   "einzahlungen": 21
+  },
+  "2026-11-27": {
+   "kas": 5835.89970998,
+   "einzahlungen": 13
+  },
+  "2026-11-28": {
+   "kas": 4008.97499302,
+   "einzahlungen": 13
+  },
+  "2026-11-29": {
+   "kas": 4912.14809733,
+   "einzahlungen": 13
+  },
+  "2026-11-30": {
+   "kas": 53445.15419755,
+   "einzahlungen": 20
+  },
+  "2026-12-01": {
+   "kas": 56743.49661409,
+   "einzahlungen": 54
+  },
+  "2026-12-02": {
+   "kas": 59280.07506358,
+   "einzahlungen": 21
+  },
+  "2026-12-03": {
+   "kas": 7599.8705223,
+   "einzahlungen": 21
+  },
+  "2026-12-04": {
+   "kas": 19317.74053519,
+   "einzahlungen": 48
+  },
+  "2026-12-05": {
+   "kas": 6103.70697449,
+   "einzahlungen": 6
+  },
+  "2026-12-06": {
+   "kas": 8145.32880406,
+   "einzahlungen": 10
+  },
+  "2026-12-07": {
+   "kas": 469.00635789,
+   "einzahlungen": 5
+  },
+  "2026-12-08": {
+   "kas": 3537.67877124,
+   "einzahlungen": 6
+  },
+  "2026-12-09": {
+   "kas": 88.0,
+   "einzahlungen": 1
+  },
+  "2026-12-10": {
+   "kas": 3100.0,
+   "einzahlungen": 2
+  },
+  "2026-12-11": {
+   "kas": 42027.71149543,
+   "einzahlungen": 22
+  },
+  "2026-12-12": {
+   "kas": 5500.0,
+   "einzahlungen": 3
+  },
+  "2026-12-13": {
+   "kas": 39266.40453053,
+   "einzahlungen": 13
+  },
+  "2026-12-14": {
+   "kas": 8101.0,
+   "einzahlungen": 6
+  },
+  "2026-12-15": {
+   "kas": 570488.13142431,
+   "einzahlungen": 17
+  },
+  "2026-12-16": {
+   "kas": 43929.26478847,
+   "einzahlungen": 17
+  },
+  "2026-12-17": {
+   "kas": 22256.59072597,
+   "einzahlungen": 22
+  },
+  "2026-12-18": {
+   "kas": 114872.65454901,
+   "einzahlungen": 48
+  },
+  "2026-12-19": {
+   "kas": 70840.10680994,
+   "einzahlungen": 52
+  },
+  "2026-12-20": {
+   "kas": 222086.90281851,
+   "einzahlungen": 93
+  },
+  "2026-12-21": {
+   "kas": 458484.64132009,
+   "einzahlungen": 132
+  },
+  "2026-12-22": {
+   "kas": 353837.18218057,
+   "einzahlungen": 217
+  },
+  "2026-12-23": {
+   "kas": 457130.17259859,
+   "einzahlungen": 303
+  },
+  "2026-12-24": {
+   "kas": 1137785.92838137,
+   "einzahlungen": 339
+  },
+  "2026-12-25": {
+   "kas": 469076.90121759,
+   "einzahlungen": 296
+  }
+ },
+ "alte_einzahlungen_tag_computed_anders_als_api": 45,
+ "alte_einzahlungen_ohne_api_zeit": 0,
+ "abgaenge_kas": 0.0,
+ "abgaenge_anzahl": 0,
+ "bestand_zur_stichzeit_kas": 5123456.12632092,
+ "pruefung_einzahlungen_minus_abgaenge_gleich_bestand": true,
+ "api_kaspa_org": {
+  "quelle": "source api.kaspa.org",
+  "abgerufen_ms": 1798359256085,
+  "bestand_sompi": 512224800262793,
+  "transaktionen": 2888,
+  "grenze_ueberschritten": null,
+  "abgerufen_utc": "2026-12-27T08:14:16.085000+00:00",
+  "eigene_einzahlungen_bis_dahin": 2888,
+  "eigene_abgaenge_bis_dahin": 0,
+  "eigener_bestand_bis_dahin_sompi": 512224800262793,
+  "abrufzeit_im_fenster": true,
+  "transaktionen_gleich_einzahlungen_plus_abgaenge": true,
+  "bestand_gleich": true
+ },
+ "seite": {
+  "kas": 5123456.0,
+  "ziel_kas": 5000000.0,
+  "prozent": 102.4,
+  "quelle": "source kaspadollar.com",
+  "abgerufen_utc": "2026-12-27T12:00:00.368646+00:00",
+  "adresse_neben_copy_sha256": [
+   "846e06cf37"
+  ]
+ },
+ "abweichung_kas": 0.12632092,
+ "abweichung_prozent": 0.0,
+ "abweichung_ueber_1_prozent": false,
+ "laeufe_vorher": 0,
+ "tage_computed_aus_daa": {
+  "2026-10-23": {
+   "kas": 16308.0,
+   "einzahlungen": 22
+  },
+  "2026-10-24": {
+   "kas": 72804.18991712,
+   "einzahlungen": 30
+  },
+  "2026-10-25": {
+   "kas": 12766.85525232,
+   "einzahlungen": 21
+  },
+  "2026-10-26": {
+   "kas": 21281.08631,
+   "einzahlungen": 29
+  },
+  "2026-10-27": {
+   "kas": 24098.69785659,
+   "einzahlungen": 21
+  },
+  "2026-10-28": {
+   "kas": 40573.64493699,
+   "einzahlungen": 31
+  },
+  "2026-10-29": {
+   "kas": 27168.0,
+   "einzahlungen": 13
+  },
+  "2026-10-30": {
+   "kas": 8463.151221,
+   "einzahlungen": 19
+  },
+  "2026-10-31": {
+   "kas": 5321.27668599,
+   "einzahlungen": 10
+  },
+  "2026-11-01": {
+   "kas": 212419.03004325,
+   "einzahlungen": 18
+  },
+  "2026-11-02": {
+   "kas": 3429.0,
+   "einzahlungen": 13
+  },
+  "2026-11-03": {
+   "kas": 36879.0,
+   "einzahlungen": 16
+  },
+  "2026-11-04": {
+   "kas": 31488.74791928,
+   "einzahlungen": 95
+  },
+  "2026-11-05": {
+   "kas": 9112.20744712,
+   "einzahlungen": 221
+  },
+  "2026-11-06": {
+   "kas": 4817.80592307,
+   "einzahlungen": 77
+  },
+  "2026-11-07": {
+   "kas": 22825.01060554,
+   "einzahlungen": 22
+  },
+  "2026-11-08": {
+   "kas": 14271.8315781,
+   "einzahlungen": 68
+  },
+  "2026-11-09": {
+   "kas": 15865.20126049,
+   "einzahlungen": 25
+  },
+  "2026-11-10": {
+   "kas": 8020.53662223,
+   "einzahlungen": 15
+  },
+  "2026-11-11": {
+   "kas": 5223.28800171,
+   "einzahlungen": 10
+  },
+  "2026-11-12": {
+   "kas": 237.92441562,
+   "einzahlungen": 3
+  },
+  "2026-11-13": {
+   "kas": 34118.73055726,
+   "einzahlungen": 22
+  },
+  "2026-11-14": {
+   "kas": 10023.05224035,
+   "einzahlungen": 34
+  },
+  "2026-11-15": {
+   "kas": 43684.24661282,
+   "einzahlungen": 33
+  },
+  "2026-11-16": {
+   "kas": 4809.998376,
+   "einzahlungen": 10
+  },
+  "2026-11-17": {
+   "kas": 1830.4653492,
+   "einzahlungen": 12
+  },
+  "2026-11-18": {
+   "kas": 2159.2867453,
+   "einzahlungen": 5
+  },
+  "2026-11-19": {
+   "kas": 17597.0591314,
+   "einzahlungen": 17
+  },
+  "2026-11-20": {
+   "kas": 307.86384746,
+   "einzahlungen": 4
+  },
+  "2026-11-21": {
+   "kas": 4607.54558512,
+   "einzahlungen": 8
+  },
+  "2026-11-22": {
+   "kas": 25587.72216327,
+   "einzahlungen": 19
+  },
+  "2026-11-23": {
+   "kas": 39203.48709246,
+   "einzahlungen": 18
+  },
+  "2026-11-24": {
+   "kas": 11895.60475586,
+   "einzahlungen": 15
+  },
+  "2026-11-25": {
+   "kas": 32823.0,
+   "einzahlungen": 16
+  },
+  "2026-11-26": {
+   "kas": 13061.97639359,
+   "einzahlungen": 21
+  },
+  "2026-11-27": {
+   "kas": 5835.89970998,
+   "einzahlungen": 13
+  },
+  "2026-11-28": {
+   "kas": 4008.97499302,
+   "einzahlungen": 13
+  },
+  "2026-11-29": {
+   "kas": 4912.14809733,
+   "einzahlungen": 13
+  },
+  "2026-11-30": {
+   "kas": 53445.15419755,
+   "einzahlungen": 20
+  },
+  "2026-12-01": {
+   "kas": 56743.49661409,
+   "einzahlungen": 54
+  },
+  "2026-12-02": {
+   "kas": 59280.07506358,
+   "einzahlungen": 21
+  },
+  "2026-12-03": {
+   "kas": 7599.8705223,
+   "einzahlungen": 21
+  },
+  "2026-12-04": {
+   "kas": 19317.74053519,
+   "einzahlungen": 48
+  },
+  "2026-12-05": {
+   "kas": 6103.70697449,
+   "einzahlungen": 6
+  },
+  "2026-12-06": {
+   "kas": 8145.32880406,
+   "einzahlungen": 10
+  },
+  "2026-12-07": {
+   "kas": 469.00635789,
+   "einzahlungen": 5
+  },
+  "2026-12-08": {
+   "kas": 3537.67877124,
+   "einzahlungen": 6
+  },
+  "2026-12-09": {
+   "kas": 88.0,
+   "einzahlungen": 1
+  },
+  "2026-12-10": {
+   "kas": 3100.0,
+   "einzahlungen": 2
+  },
+  "2026-12-11": {
+   "kas": 42027.71149543,
+   "einzahlungen": 22
+  },
+  "2026-12-12": {
+   "kas": 5500.0,
+   "einzahlungen": 3
+  },
+  "2026-12-13": {
+   "kas": 37266.40453053,
+   "einzahlungen": 12
+  },
+  "2026-12-14": {
+   "kas": 10101.0,
+   "einzahlungen": 7
+  },
+  "2026-12-15": {
+   "kas": 570488.13142431,
+   "einzahlungen": 17
+  },
+  "2026-12-16": {
+   "kas": 43929.26478847,
+   "einzahlungen": 17
+  },
+  "2026-12-17": {
+   "kas": 21016.59072597,
+   "einzahlungen": 21
+  },
+  "2026-12-18": {
+   "kas": 113612.65454901,
+   "einzahlungen": 48
+  },
+  "2026-12-19": {
+   "kas": 73340.10680994,
+   "einzahlungen": 53
+  },
+  "2026-12-20": {
+   "kas": 222086.90281851,
+   "einzahlungen": 93
+  },
+  "2026-12-21": {
+   "kas": 458484.64132009,
+   "einzahlungen": 132
+  },
+  "2026-12-22": {
+   "kas": 353837.18218057,
+   "einzahlungen": 217
+  },
+  "2026-12-23": {
+   "kas": 457130.17259859,
+   "einzahlungen": 303
+  },
+  "2026-12-24": {
+   "kas": 1137785.92838137,
+   "einzahlungen": 339
+  },
+  "2026-12-25": {
+   "kas": 470097.40882759,
+   "einzahlungen": 323
+  },
+  "2026-12-26": {
+   "kas": 35779.02815846,
+   "einzahlungen": 31
+  },
+  "2026-12-27": {
+   "kas": 3301.39222485,
+   "einzahlungen": 7
+  }
+ },
+ "tage": {
+  "2026-10-23": {
+   "einzahlungen": 22,
+   "kas": 16308.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-24": {
+   "einzahlungen": 31,
+   "kas": 73804.18991712,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-25": {
+   "einzahlungen": 23,
+   "kas": 13093.85525232,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-26": {
+   "einzahlungen": 26,
+   "kas": 19954.08631,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-27": {
+   "einzahlungen": 22,
+   "kas": 24108.69785659,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-28": {
+   "einzahlungen": 30,
+   "kas": 40563.64493699,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-29": {
+   "einzahlungen": 15,
+   "kas": 27390.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-30": {
+   "einzahlungen": 18,
+   "kas": 8258.72953099,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-10-31": {
+   "einzahlungen": 9,
+   "kas": 5303.698376,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-01": {
+   "einzahlungen": 18,
+   "kas": 212419.03004325,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-02": {
+   "einzahlungen": 13,
+   "kas": 3429.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-03": {
+   "einzahlungen": 16,
+   "kas": 36879.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-04": {
+   "einzahlungen": 96,
+   "kas": 31588.74791928,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-05": {
+   "einzahlungen": 227,
+   "kas": 9116.45198451,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-06": {
+   "einzahlungen": 70,
+   "kas": 4713.56138568,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-07": {
+   "einzahlungen": 43,
+   "kas": 23143.23573062,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-08": {
+   "einzahlungen": 48,
+   "kas": 18953.60645302,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-09": {
+   "einzahlungen": 25,
+   "kas": 15865.20126049,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-10": {
+   "einzahlungen": 14,
+   "kas": 3020.53662223,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-11": {
+   "einzahlungen": 10,
+   "kas": 5223.28800171,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-12": {
+   "einzahlungen": 4,
+   "kas": 282.56329471,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-13": {
+   "einzahlungen": 21,
+   "kas": 34074.09167817,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-14": {
+   "einzahlungen": 34,
+   "kas": 10023.05224035,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-15": {
+   "einzahlungen": 33,
+   "kas": 43684.24661282,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-16": {
+   "einzahlungen": 12,
+   "kas": 5109.998376,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-17": {
+   "einzahlungen": 10,
+   "kas": 1530.4653492,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-18": {
+   "einzahlungen": 5,
+   "kas": 2159.2867453,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-19": {
+   "einzahlungen": 17,
+   "kas": 17597.0591314,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-20": {
+   "einzahlungen": 4,
+   "kas": 307.86384746,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-21": {
+   "einzahlungen": 8,
+   "kas": 4607.54558512,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-22": {
+   "einzahlungen": 19,
+   "kas": 25587.72216327,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-23": {
+   "einzahlungen": 18,
+   "kas": 39203.48709246,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-24": {
+   "einzahlungen": 15,
+   "kas": 11895.60475586,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-25": {
+   "einzahlungen": 16,
+   "kas": 32823.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-26": {
+   "einzahlungen": 21,
+   "kas": 13061.97639359,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-27": {
+   "einzahlungen": 13,
+   "kas": 5835.89970998,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-28": {
+   "einzahlungen": 13,
+   "kas": 4008.97499302,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-29": {
+   "einzahlungen": 13,
+   "kas": 4912.14809733,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-11-30": {
+   "einzahlungen": 20,
+   "kas": 53445.15419755,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-01": {
+   "einzahlungen": 54,
+   "kas": 56743.49661409,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-02": {
+   "einzahlungen": 21,
+   "kas": 59280.07506358,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-03": {
+   "einzahlungen": 21,
+   "kas": 7599.8705223,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-04": {
+   "einzahlungen": 48,
+   "kas": 19317.74053519,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-05": {
+   "einzahlungen": 6,
+   "kas": 6103.70697449,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-06": {
+   "einzahlungen": 10,
+   "kas": 8145.32880406,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-07": {
+   "einzahlungen": 5,
+   "kas": 469.00635789,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-08": {
+   "einzahlungen": 6,
+   "kas": 3537.67877124,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-09": {
+   "einzahlungen": 1,
+   "kas": 88.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-10": {
+   "einzahlungen": 2,
+   "kas": 3100.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-11": {
+   "einzahlungen": 22,
+   "kas": 42027.71149543,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-12": {
+   "einzahlungen": 3,
+   "kas": 5500.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-13": {
+   "einzahlungen": 13,
+   "kas": 39266.40453053,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-14": {
+   "einzahlungen": 6,
+   "kas": 8101.0,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-15": {
+   "einzahlungen": 17,
+   "kas": 570488.13142431,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-16": {
+   "einzahlungen": 17,
+   "kas": 43929.26478847,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-17": {
+   "einzahlungen": 22,
+   "kas": 22256.59072597,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-18": {
+   "einzahlungen": 48,
+   "kas": 114872.65454901,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-19": {
+   "einzahlungen": 52,
+   "kas": 70840.10680994,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-20": {
+   "einzahlungen": 93,
+   "kas": 222086.90281851,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-21": {
+   "einzahlungen": 132,
+   "kas": 458484.64132009,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-22": {
+   "einzahlungen": 217,
+   "kas": 353837.18218057,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-23": {
+   "einzahlungen": 303,
+   "kas": 457130.17259859,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-24": {
+   "einzahlungen": 339,
+   "kas": 1137785.92838137,
+   "tag_laut": "source api.kaspa.org"
+  },
+  "2026-12-25": {
+   "einzahlungen": 323,
+   "kas": 470097.40882759,
+   "tag_laut": "gemischt: bis 20:13:22 UTC source api.kaspa.org, danach counted"
+  },
+  "2026-12-26": {
+   "einzahlungen": 31,
+   "kas": 35779.02815846,
+   "tag_laut": "counted"
+  },
+  "2026-12-27": {
+   "einzahlungen": 7,
+   "kas": 3301.39222485,
+   "tag_laut": "counted"
+  }
+ },
+ "einzahlungen_im_fenster_je_tag_counted": {
+  "2026-12-25": {
+   "einzahlungen": 27
+  },
+  "2026-12-26": {
+   "einzahlungen": 31
+  },
+  "2026-12-27": {
+   "einzahlungen": 7
+  }
+ },
+ "ziel_erreicht_prozent_counted_gegen_ziel_der_seite": 102.47
+}
