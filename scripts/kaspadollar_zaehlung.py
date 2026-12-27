@@ -28,10 +28,16 @@ import os
 import statistics
 import sys
 import time
+import urllib.error
 import urllib.request
 
 SOMPI = 100_000_000
 START = "2026-10-23"
+# 27.12.2026: sha256 (erste 10 hex) der adresse neben "copy", wie im oktober. weicht
+# die adresse ab, wird nicht gezaehlt (auftrag ben 26.12.2026).
+ADRESSE_HASH_OKTOBER = "846e06cf37"
+API = "https://api.kaspa.org"
+UA = "kaspa-pulse-spendenzaehlung (+https://kaspapulse.com)"
 CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 GEN = (0x98f2bc8e61, 0x79b76d99e2, 0xf33e5fb3c4, 0xae2eabe2a8, 0x1e4f43e470)
 
@@ -139,12 +145,17 @@ def laeufe_zusammen(laeufe):
     return aus, (laeufe[0][0], laeufe[-1][1]) if laeufe else (None, None), luecken
 
 
-def api_absender(txids, abruf):
-    """Absender-Adressen aelterer Einzahlungen ueber api.kaspa.org, nur im Speicher."""
+def api_absender(txids, abruf, zeiten=None):
+    """Absender-Adressen aelterer Einzahlungen ueber api.kaspa.org, nur im Speicher.
+    27.12.2026: mit zeiten (dict) dazu die blockzeit je tx laut api (source)."""
     menge, offen = set(), 0
     ids = sorted(txids)
     for i in range(0, len(ids), 50):
         for t in abruf(ids[i:i + 50]) or []:
+            if zeiten is not None and t.get("transaction_id"):
+                bt = t.get("block_time") or t.get("accepting_block_time")
+                if bt:
+                    zeiten[t["transaction_id"]] = int(bt)
             for x in t.get("inputs") or []:
                 a = x.get("previous_outpoint_address")
                 if a:
@@ -155,16 +166,44 @@ def api_absender(txids, abruf):
     return menge, offen
 
 
+def _api(req, versuche=6):
+    """27.12.2026: bei HTTP 429 dieselbe anfrage nach einer pause noch einmal
+    (retry-after, sonst 15, 30, 60 s)."""
+    for i in range(versuche):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or i == versuche - 1:
+                raise
+            ra = exc.headers.get("Retry-After") if exc.headers else None
+            time.sleep(min(float(ra), 180) if ra and ra.isdigit() else (15, 30, 60, 60, 60, 60)[i])
+    return None
+
+
 def api_abruf(ids):
-    req = urllib.request.Request("https://api.kaspa.org/transactions/search?resolve_previous_outpoints=light",
+    req = urllib.request.Request(API + "/transactions/search?resolve_previous_outpoints=light",
                                  data=json.dumps({"transactionIds": ids}).encode(),
                                  headers={"Content-Type": "application/json", "Accept": "application/json",
-                                          "User-Agent": "kaspa-pulse-spendenzaehlung (+https://kaspapulse.com)"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))
+                                          "User-Agent": UA})
+    return _api(req)
 
 
-def auswerten(bestand, tx_zeilen, stand, absender, vorher, seite, stichzeit_ms, abruf=api_abruf):
+def api_get(pfad):
+    return _api(urllib.request.Request(API + pfad, headers={"Accept": "application/json", "User-Agent": UA}))
+
+
+def api_adresse(adr, abruf=api_get):
+    """27.12.2026: bestand und zahl aller transaktionen der adresse laut api.kaspa.org
+    (source). Ein- und abgaenge zaehlen dort beide. Nur zahlen, keine adresse."""
+    t = int(time.time() * 1000)
+    b = abruf("/addresses/%s/balance" % adr) or {}
+    n = abruf("/addresses/%s/transactions-count" % adr) or {}
+    return {"quelle": "source api.kaspa.org", "abgerufen_ms": t, "bestand_sompi": b.get("balance"),
+            "transaktionen": n.get("total"), "grenze_ueberschritten": n.get("limit_exceeded")}
+
+
+def auswerten(bestand, tx_zeilen, stand, absender, vorher, seite, stichzeit_ms, abruf=api_abruf, api_adr=None):
     eigene_ev = ereignisse_aus_tx(tx_zeilen)
     anker = [tuple(x) for x in stand.get("anker_daa_ms") or []]
     laeufe = [(stand["von_daa"], stand["bis_daa"], eigene_ev)]
@@ -180,8 +219,8 @@ def auswerten(bestand, tx_zeilen, stand, absender, vorher, seite, stichzeit_ms, 
         e = je_tx.setdefault(txid, {"sompi": 0, "daa": int(r["block_daa_score"])})
         e["sompi"] += int(r["sompi"])
     alt = {k: v for k, v in je_tx.items() if v["daa"] < f_von}
-    ein = [{"t": zeit_aus_daa(anker, v["daa"]), "daa": v["daa"], "sompi": v["sompi"], "quelle": "utxo"}
-           for v in alt.values()]
+    ein = [{"t": zeit_aus_daa(anker, v["daa"]), "daa": v["daa"], "sompi": v["sompi"], "quelle": "utxo", "id": k}
+           for k, v in alt.items()]
     ein += [dict(e, quelle="fenster") for e in fenster_ev if e["art"] == "ein"]
     ab = [e for e in fenster_ev if e["art"] == "aus"]
     ein = [e for e in ein if e["t"] <= stichzeit_ms]
@@ -195,10 +234,27 @@ def auswerten(bestand, tx_zeilen, stand, absender, vorher, seite, stichzeit_ms, 
         # absender kennt dieser lauf nur fuer sein eigenes fenster; alle einzahlungen
         # davor (auch aus fenstern frueherer laeufe) werden ueber die api aufgeloest
         vor_eigenem = [k for k, v in je_tx.items() if v["daa"] < stand["von_daa"]]
-        api_menge, api_offen = api_absender(vor_eigenem, abruf) if vor_eigenem else (set(), 0)
+        api_zeiten = {}
+        api_menge, api_offen = api_absender(vor_eigenem, abruf, api_zeiten) if vor_eigenem else (set(), 0)
         api_fehler = None
     except Exception as exc:                        # noqa: BLE001
         api_menge, api_offen, api_fehler = set(), 0, type(exc).__name__
+    # 27.12.2026: tag der alten einzahlungen zweimal, aus dem daa-score gerechnet
+    # (computed) und aus der blockzeit laut api.kaspa.org (source)
+    tage_api, tag_anders, ohne_api = {}, 0, 0
+    for e in ein:
+        if e["quelle"] != "utxo":
+            continue
+        bt = api_zeiten.get(e["id"]) if not api_fehler else None
+        if bt is None:
+            ohne_api += 1
+            continue
+        k = tag(bt)
+        tage_api.setdefault(k, [0, 0])
+        tage_api[k][0] += e["sompi"]
+        tage_api[k][1] += 1
+        if k != tag(e["t"]):
+            tag_anders += 1
     tage = {}
     d = dt.date.fromisoformat(START)
     while d.isoformat() <= tag(stichzeit_ms):
@@ -226,12 +282,30 @@ def auswerten(bestand, tx_zeilen, stand, absender, vorher, seite, stichzeit_ms, 
         "absender_api_fehler": api_fehler,
         "median_spende_kas": round(statistics.median(betraege) / SOMPI, 8) if betraege else None,
         "groesste_spende_anteil_prozent": round(100 * betraege[-1] / summe, 2) if summe else None,
+        "zehn_groesste_anteil_prozent": round(100 * sum(betraege[-10:]) / summe, 2) if summe else None,
+        "groesste_spende_kas": round(betraege[-1] / SOMPI, 8) if betraege else None,
+        "tage_alter_einzahlungen_laut_api_kaspa_org": {k: {"kas": round(v[0] / SOMPI, 8), "einzahlungen": v[1]}
+                                                       for k, v in sorted(tage_api.items())},
+        "alte_einzahlungen_tag_computed_anders_als_api": tag_anders,
+        "alte_einzahlungen_ohne_api_zeit": ohne_api,
         "abgaenge_kas": round(abgaenge / SOMPI, 8),
         "abgaenge_anzahl": len(ab),
         "bestand_zur_stichzeit_kas": round(bestand_summe / SOMPI, 8),
         "pruefung_einzahlungen_minus_abgaenge_gleich_bestand": summe - abgaenge == bestand_summe,
         "tage": {k: {"kas": round(v[0] / SOMPI, 8), "einzahlungen": v[1]} for k, v in tage.items()},
     }
+    if api_adr:
+        # stand laut api zur abrufzeit gegen den eigenen stand zur selben zeit
+        bis = api_adr["abgerufen_ms"]
+        n_ein = sum(1 for e in ein if e["t"] <= bis)
+        n_ab = sum(1 for e in ab if e["t"] <= bis)
+        best = sum(e["sompi"] for e in ein if e["t"] <= bis) - sum(e["sompi"] for e in ab if e["t"] <= bis)
+        erg["api_kaspa_org"] = dict(api_adr, abgerufen_utc=iso(bis), eigene_einzahlungen_bis_dahin=n_ein,
+                                    eigene_abgaenge_bis_dahin=n_ab, eigener_bestand_bis_dahin_sompi=best,
+                                    abrufzeit_im_fenster=bis <= stichzeit_ms,
+                                    transaktionen_gleich_einzahlungen_plus_abgaenge=(
+                                        api_adr.get("transaktionen") == n_ein + n_ab),
+                                    bestand_gleich=api_adr.get("bestand_sompi") == best)
     if seite and seite.get("kas") is not None:
         diff = summe / SOMPI - seite["kas"]
         erg["seite"] = dict(seite, quelle="source kaspadollar.com")
@@ -258,7 +332,12 @@ def main_lauf(a):
                            "ereignisse": lesen_jsonl(os.path.join(d, "ereignisse.jsonl"))})
     seite = json.load(open(a.seite, encoding="utf-8")) if a.seite and os.path.exists(a.seite) else None
     stich = int(dt.datetime.fromisoformat(a.stichzeit.replace("Z", "+00:00")).timestamp() * 1000)
-    erg, ev = auswerten(bestand, lesen_jsonl(a.tx), stand, absender, vorher, seite, stich)
+    api_adr = None
+    if a.absender:
+        ap_ = os.path.join(os.path.dirname(a.absender), "api-adresse.json")
+        if os.path.exists(ap_):
+            api_adr = json.load(open(ap_, encoding="utf-8"))
+    erg, ev = auswerten(bestand, lesen_jsonl(a.tx), stand, absender, vorher, seite, stich, api_adr=api_adr)
     erg["laeufe_vorher"] = len(vorher)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "ereignisse.jsonl"), "w", encoding="utf-8") as fh:
@@ -338,6 +417,27 @@ def selbsttest():
     ok("bestand passt, keine abweichung", erg["pruefung_einzahlungen_minus_abgaenge_gleich_bestand"]
        and erg["abweichung_kas"] == 0 and erg["abweichung_ueber_1_prozent"] is False, erg)
     ok("tageskurve ab 23.10.", list(erg["tage"])[0] == "2026-10-23", list(erg["tage"]))
+    # 27.12.2026: zehn groesste, tage laut api, abgleich mit api.kaspa.org
+    ok("zehn groesste bei drei einzahlungen 100 %", erg["zehn_groesste_anteil_prozent"] == 100.0, erg)
+
+    def abruf_zeit(ids):
+        return [{"transaction_id": i, "block_time": 1792713600000 - 86400000,
+                 "inputs": [{"previous_outpoint_address": "kaspa:x%s" % i}]} for i in ids]
+    e4, _ = auswerten(bestand, txz, stand, {"h1"}, [], None, 1792800000000, abruf_zeit,
+                      api_adr={"abgerufen_ms": 1792713660000, "bestand_sompi": 21 * SOMPI, "transaktionen": 3})
+    ok("tage laut api je alte einzahlung", sum(v["einzahlungen"] for v in
+                                               e4["tage_alter_einzahlungen_laut_api_kaspa_org"].values()) == 2, e4)
+    ok("api: transaktionen gleich einzahlungen plus abgaenge", e4["api_kaspa_org"]["transaktionen_gleich_einzahlungen_plus_abgaenge"]
+       and e4["api_kaspa_org"]["bestand_gleich"], e4["api_kaspa_org"])
+    e5, _ = auswerten(bestand, txz, stand, {"h1"}, [], None, 1792800000000, abruf_zeit,
+                      api_adr={"abgerufen_ms": 1792713660000, "bestand_sompi": 15 * SOMPI, "transaktionen": 4})
+    ok("api: ein abgang vor dem fenster faellt auf", not e5["api_kaspa_org"]["transaktionen_gleich_einzahlungen_plus_abgaenge"]
+       and not e5["api_kaspa_org"]["bestand_gleich"], e5["api_kaspa_org"])
+    gesehen = []
+    aa = api_adresse("kaspa:test", lambda p: gesehen.append(p) or ({"balance": 5} if "balance" in p else {"total": 2}))
+    ok("api_adresse liest bestand und zahl", aa["bestand_sompi"] == 5 and aa["transaktionen"] == 2 and len(gesehen) == 2, aa)
+    ok("adresse nicht im api-ergebnis", "kaspa:test" not in json.dumps(aa), aa)
+    ok("keine tx-id in den api-tagen", "aa" not in json.dumps(e4["tage_alter_einzahlungen_laut_api_kaspa_org"]))
     text = json.dumps(erg)
     ok("keine tx-id und keine adresse im ergebnis", "aa" not in text.replace("kaspa", "") and "kaspa:" not in text)
     print("%d fehler" % len(fehler))
@@ -362,6 +462,19 @@ def main():
         return selbsttest()
     if a.skript_aus:
         adr = open(a.adresse, encoding="utf-8").read().strip()
+        hh = hashlib.sha256(adr.encode()).hexdigest()[:10]
+        if hh != ADRESSE_HASH_OKTOBER:
+            print("ADRESSE WEICHT AB: sha256 %s statt %s, es wird nicht gezaehlt" % (hh, ADRESSE_HASH_OKTOBER))
+            return 3
+        print("adresse wie im oktober, sha256 %s" % hh)
+        try:
+            api_adr = api_adresse(adr)
+            with open(os.path.join(os.path.dirname(a.skript_aus), "api-adresse.json"), "w", encoding="utf-8") as fh:
+                json.dump(api_adr, fh)
+            print("api.kaspa.org (source) um %s: bestand %s sompi, transaktionen %s"
+                  % (iso(api_adr["abgerufen_ms"]), api_adr["bestand_sompi"], api_adr["transaktionen"]))
+        except Exception as exc:                    # noqa: BLE001
+            print("api.kaspa.org nicht gelesen (%s)" % type(exc).__name__)
         with open(a.skript_aus, "w", encoding="utf-8") as fh:
             fh.write(adresse_zu_skript(adr))
         print("skript geschrieben (%d hex-zeichen)" % len(open(a.skript_aus).read()))
