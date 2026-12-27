@@ -455,6 +455,41 @@
         "names_sha256_datei": "6c74fd2efa62057e850b568c481d0dd6a22508843396cfa3c042128839c708d1",
         "names_maskiert": 3
       }
+    },
+    {
+      "woche": "2026-W52",
+      "datum": "2026-12-27",
+      "timestamp": 1798364767000,
+      "timestamp_utc": "2026-12-27T09:46:07+00:00",
+      "abgerufen_utc": "2026-12-27T10:21:12+00:00",
+      "adressen": 10000,
+      "mit_label": 37,
+      "labels_im_verzeichnis": 156,
+      "summe_rangliste_kas": 22872553392,
+      "circ_supply_kas": 27879579832,
+      "circ_supply_sompi": "2787957983222775991",
+      "anteil_rangliste_pct": 82.0405,
+      "einheit": "ganze KAS, abgeschnitten",
+      "einheitspruefung": {
+        "rang0_label": "unlost.money",
+        "rang0_betrag": 1591076437,
+        "referenz_kas": 1591076437.73,
+        "referenz_quelle": "live /addresses/{rang 0}/balance",
+        "abweichung_kas": -0.73,
+        "abweichung_pct": 0.0,
+        "toleranz_pct": 1.0
+      },
+      "roh": {
+        "top": "data/richlist/2026-12-27.top.json.gz",
+        "names": "data/richlist/2026-12-27.names.json",
+        "top_bytes": 1113910,
+        "top_sha256": "ae80601ceddf8e8277dd64d270afb97b377969799a0684a0c222962c61fbca7e",
+        "names_bytes_api": 15861,
+        "names_sha256_api": "d482848b0bb9a3b65d3d8fcc432fad8ff3a4bcb21b883b439cc2030196dab326",
+        "names_bytes_datei": 16005,
+        "names_sha256_datei": "6c74fd2efa62057e850b568c481d0dd6a22508843396cfa3c042128839c708d1",
+        "names_maskiert": 3
+      }
     }
   ],
   "quelle": "api.kaspa.org, experimentell",
