@@ -177,3 +177,39 @@ Lauf 51130578618 lief am 22.12. um 18:02 UTC per workflow_dispatch auf dem PR-Br
 3. **Checkpoint-Liste:** Ihr Abruf bleibt ohne Wiederholen. Der zweite Start am Abend fängt das ab.
 
 **Prüftermine:** Am 28.12., 4.1. und 11.1. kommt hier je ein Abschnitt dazu, wie viele Tagesläufe seit dem Merge rot waren und mit welchem Exit-Code. Dazu ein Blick auf rote Chipnet-Läufe.
+
+## Tagesläufe seit dem Merge, Stand 28.12.
+
+Erfasst ist der Zeitraum vom Merge von #396 (22.12.2026 18:55:09 UTC) bis 28.12.2026 15:00 UTC, gelesen über die Actions-API und die Job-Logs.
+
+**Ergebnis:**
+- **Läufe von `zcash-mainnet.yml`:** 12 insgesamt.
+  - 6 Morgen-Starts (cron 05:23 UTC), gestartet zwischen 11:46 und 14:34 UTC
+  - 5 Abend-Starts (cron 17:47 UTC), gestartet zwischen 21:06 und 22:15 UTC
+  - 1 Start von Hand am 24.12. um 08:12 UTC, für die Zählung NU8 nach 7 Tagen
+- **Grün:** 12. **Rot:** 0, also kein Lauf mit Exit 75, 65 oder 1.
+- **Neue Versuche:** In keinem Lauf wurde wiederholt, jeder Abruf gelang beim ersten Versuch. Es gab keinen Peer-Wechsel.
+- **Abend-Starts:** 5 von 5 übersprungen, weil der Stand des Tages schon da war. Gelaufen ist keiner.
+- **UTC-Tage ohne Stand:** keiner. 23., 24., 25., 26., 27. und 28.12. haben je einen Stand, der 24.12. zwei.
+- **Meldungen nach #ops-log:** 0. Der Meldeschritt lief bei allen 5 Abend-Starts und meldete jedes Mal „stand ist da, keine meldung“.
+
+| Lauf | Start (UTC) | Art | Köpfe holen | Abruf (UTC) |
+|---|---|---|---|---|
+| 51332304515 | 23.12. 12:28 | Morgen | grün, 1. Versuch | 23.12. 12:30:00 |
+| 51451039111 | 23.12. 22:15 | Abend | übersprungen | - |
+| 51543031635 | 24.12. 08:12 | von Hand | grün, 1. Versuch | 24.12. 08:16:43 |
+| 51586442669 | 24.12. 12:36 | Morgen | grün, 1. Versuch | 24.12. 12:39:10 |
+| 51676365723 | 24.12. 22:13 | Abend | übersprungen | - |
+| 51784495346 | 25.12. 12:23 | Morgen | grün, 1. Versuch | 25.12. 12:27:49 |
+| 51855755812 | 25.12. 22:13 | Abend | übersprungen | - |
+| 51943193144 | 26.12. 11:46 | Morgen | grün, 1. Versuch | 26.12. 11:51:23 |
+| 52008632164 | 26.12. 21:06 | Abend | übersprungen | - |
+| 52104581816 | 27.12. 11:54 | Morgen | grün, 1. Versuch | 27.12. 11:59:44 |
+| 52175066927 | 27.12. 21:35 | Abend | übersprungen | - |
+| 52316353193 | 28.12. 14:34 | Morgen | grün, 1. Versuch | 28.12. 14:44:45 |
+
+**Einordnung:** Sechs Tage ohne roten Lauf sind noch kein Beweis. Im Dezember kam der Fehler etwa jeden vierten bis fünften Tag, rund 1 zu 4 je Lauf. Bei dieser Rate wären 6 grüne Morgen-Läufe hintereinander mit etwa 18 % Wahrscheinlichkeit auch ohne Fix zu erwarten (computed, 0,75^6). Die nächsten Stände folgen am 4.1. und 11.1.
+
+**BCH Chipnet (`bch-chipnet-lauscher.yml`) seit 22.12.:** 29 Läufe grün, 1 lief beim Lesen noch, keiner rot. Damit gibt es keinen Anlass für den Chipnet-PR, und `chipnet_koepfe.py` bleibt unverändert.
+
+**NU8-Bericht:** Kein Tag fehlt, darum gibt es keinen Eintrag in `ablage/2027-01-16-nu8-30-tage.md`.
