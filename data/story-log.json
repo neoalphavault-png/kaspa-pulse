@@ -1,25 +1,6 @@
 {
  "tage": [
   {
-   "datum": "2026-10-30",
-   "tag": "fr",
-   "art": "wahr",
-   "frage": "true or false?",
-   "richtig": 1,
-   "aufloesung": {
-    "frage": "entity x got KAS straight from mining",
-    "zahl": "FALSE",
-    "einheit": "",
-    "satz": "0 of 313 inflows came straight from mining",
-    "datum": "as of 21 sep 2026 · counted by kaspa pulse"
-   },
-   "quelle_vorlage": "entity x, eigene zaehlung",
-   "optionen": [
-    "true",
-    "false"
-   ]
-  },
-  {
    "datum": "2026-11-02",
    "tag": "mo",
    "art": "quiz",
@@ -730,6 +711,27 @@
    "optionen": [
     "true",
     "false"
+   ]
+  },
+  {
+   "datum": "2026-12-28",
+   "tag": "mo",
+   "art": "quiz",
+   "frage": "what share of all KAS has not moved in a year?",
+   "richtig": 3,
+   "aufloesung": {
+    "frage": "what share of all KAS has not moved in a year?",
+    "zahl": "44%",
+    "einheit": "",
+    "satz": "44.3% of all KAS has not moved in a year",
+    "datum": "week to 19 dec 2026 · source kaspalytics"
+   },
+   "quelle_vorlage": "weekly 2026-12-21",
+   "antworten": [
+    "13%",
+    "27%",
+    "66%",
+    "44%"
    ]
   }
  ]
