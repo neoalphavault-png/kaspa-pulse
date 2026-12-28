@@ -1,7 +1,7 @@
 {
   "netz": "zcash mainnet",
   "quelle": "eigene header ueber p2p",
-  "abruf_utc": "2026-12-27T11:59:44Z",
+  "abruf_utc": "2026-12-28T14:44:45Z",
   "peer_software": [
     "/Zebra:8.0.1/"
   ],
@@ -16,10 +16,10 @@
   "nu7_hoehe": 3543405,
   "bereich": {
     "von_hoehe": 3489717,
-    "bis_hoehe": 3720777,
+    "bis_hoehe": 3724661,
     "von_utc": "2026-09-20 06:59:07",
-    "bis_utc": "2026-12-27 11:59:15",
-    "bloecke": 231061
+    "bis_utc": "2026-12-28 14:44:31",
+    "bloecke": 234945
   },
   "vor_nu7": {
     "abstaende": 53687,
@@ -102,7 +102,7 @@
   },
   "vorhersage": null,
   "nach_nu7": {
-    "abstaende": 177372,
+    "abstaende": 181256,
     "gezaehlt": {
       "mittel_s": 25.03,
       "median_s": 17.0,
@@ -111,7 +111,7 @@
       "laengste_luecke_s": 282,
       "laengste_luecke_vor_block": 3692168,
       "laengste_luecke_utc": "2026-12-19 05:05:50",
-      "anteil_ueber_3T_prozent": 4.71,
+      "anteil_ueber_3T_prozent": 4.7,
       "anteil_ueber_T_ln1000_prozent": 0.087,
       "negativ": 0
     },
@@ -127,12 +127,12 @@
     },
     "bereich": {
       "von_hoehe": 3543406,
-      "bis_hoehe": 3720777
+      "bis_hoehe": 3724661
     },
     "erster_nu7_block_utc": "2026-11-06 02:34:02"
   },
   "einpendeln": {
-    "bloecke_nach_nu7": 177372,
+    "bloecke_nach_nu7": 181256,
     "fenster": 100,
     "toleranz_prozent": 20,
     "halten_bloecke": 1000,
@@ -147,7 +147,7 @@
       "block_nu7_plus_1000": 0.321,
       "block_nu7_plus_5000": 0.326
     },
-    "schwierigkeit_spitze_relativ": 0.407,
+    "schwierigkeit_spitze_relativ": 0.475,
     "berechnet_bei_gleicher_hashrate": 0.333
   }
 }
