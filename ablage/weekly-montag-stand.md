@@ -1,24 +1,32 @@
-# Montagsroutine, Stand 21.12.2026 07:38 Berlin
+# Montagsroutine, Stand 28.12.2026 07:37 Berlin
 
-Video-Link fehlt (steht nicht in der Sonntagsdatei), VIDEO_URL steht als Platzhalter (Newsletter-Button, reply_video, video_url leer), du musst ihn nachliefern. Testmail deshalb NICHT gestartet: brevo_send.py weist jede Ausgabe mit VIDEO_URL ab, keine Kampagnen-ID.
-Newsletter ohne Gebührenanteil (14.25 %) und ohne "6.02 neue Coins je Gebühren-Coin": data/pruefung/mining-ertrag-monate-*.csv fehlt, das Video sagt beides, Newsletter und X nicht. Dashboard-Lesetexte nicht von Hand geschrieben: index.html trägt keinen Lesetext-Block (check_reads: 0 gefunden), startseite.py schreibt die Sätze im Lauf selbst.
+Sonntagsdatei fehlte, selbst gerechnet (die Sonntagsaufgabe war ausgesetzt; Grundlage sind Skript und Uploadpaket der Sonderfolge in pulse-studio/kw/2026-12-28/).
+Video-Link fehlt, du musst ihn nachliefern: VIDEO_URL steht als Platzhalter im Newsletter-Knopf und in reply_video, video_url ist leer. Testmail deshalb NICHT gestartet, brevo_send.py weist jede Ausgabe mit VIDEO_URL ab. Keine Kampagnen-ID.
+Das Video sagt, der tiefste Tagesschluss des Jahres sei der 20.12. mit 0.02137. Am 21.12. lag der Schluss tiefer, 0.02091 (source kraken). Das Video nennt seinen Datenstand 20.12.; der Newsletter nennt beide Werte.
+Der Wochenpost in Discord und Telegram trägt die Heldenzahl nicht: der Bot nimmt ab heute jeden Satz mit "kraken" oder Dollar aus dem Lesetext (#154). Es bleiben Adressen, neue Coins und Hashrate. Der Post selbst war hier nicht trocken zu testen, kaspalytics.com ist aus der Sitzung gesperrt.
+Dashboard-Lesetexte nicht von Hand geschrieben: index.html trägt keinen Lesetext-Block (check_reads: 0 gefunden), wie in der Vorwoche.
 
-Zahl der Woche (wie Folge 17): 8,143,695.58 KAS Gebühren in den 30 Tagen vom 20.11. bis 19.12.2026, source kaspalytics, gegen 96,123.43 KAS in den 30 Tagen bis 12.12.2026 (84.72-fach).
+Zahl der Woche (wie das Video): 44 von 51 Wochenschlüssen vom 3.1. bis 19.12.2026 lagen unter der 21-Wochen-Linie, source kraken. Mit dem Schluss vom 26.12. sind es 45 von 52.
+Woche: Schluss Sa 26.12. 0.02443, +8.97 %; 23.12 % unter der 50-Wochen-Linie (0.031777), 16.60 % unter der 21-Wochen-Linie (0.029294).
 
-Dashboard weekly: heute kein Lauf, einmal gestartet (06:32 UTC), durchgelaufen (Commit a563fc2 auf main, neue Kaspalytics-Lesung 0.73 tx/s für 14. bis 20.12.). preis_wache 0 Verstöße auf 65 Seiten, kein Echtzeit-Wort im Dashboard.
+Dashboard weekly: heute kein Lauf vorhanden, einmal gestartet (06:33 UTC), grün durchgelaufen (Commit 4de4ddfe auf main).
 
-Testmail raus: nein (VIDEO_URL). Fundliste: 0 Echtzeit-Wörter, 0 Wenn-dann-Sätze. Abweichend von der Sonntagsdatei: 15. bis 18.12. "at least 8,038,875 kas" statt 8,038,874.47 (gedruckte Endpunkte 8,142,760 minus 103,885), Covenants eigene Woche 13. bis 19.12. (4,226 gegen 5,002, −15.51 %) statt 12. bis 18.12., tps neu 0.73 statt 0.88. Ergänzte Quellen: "source kaspa rest api" bei den Blöcken; jede Kaspalytics-Zahl (Gebühren, tps, Covenants) trägt "source kaspalytics" im selben Satz, "counted" nirgends für fremde Zahlen.
+Testmail raus: nein (VIDEO_URL). Fundliste: 1 Echtzeit-Wort ersetzt ("now the week" zu "then the week"), 0 Wenn-dann-Sätze, 1 Fund der Reward-Wache behoben (Jahr bei "1 january" ergänzt). Ergänzte Quellen: "source kraken" an den Kurszeilen. "counted" steht nirgends für fremde Zahlen. Text-Wachen danach ohne Fund.
 
-Newsletter Ausgabe 24 wartet auf deine Freigabe. Eingaben brevo-send.yml: html_path newsletter/2026-12-21.html, subject "8.14 million kas paid in kaspa fees in 30 days", mode schedule, send_at 2026-12-21T18:00 (Berlin; vorher mode test mit Link). data/weekly-auto.json steht auf false, nichts geplant.
+Newsletter Ausgabe 25 wartet auf deine Freigabe, data/weekly-auto.json steht auf false, nichts geplant.
+Eingaben brevo-send.yml, erst mit eingetragenem Link:
+1. mode test, html_path newsletter/2026-12-28.html, subject "kaspa closed 44 of 51 weeks below its 21 week line"
+2. mode schedule, html_path newsletter/2026-12-28.html, subject wie oben, send_at 2026-12-28T18:00 (Berlin)
 
-X main: 8,143,695.58 kas were paid in kaspa fees in the 30 days to 19 december 2026, source kaspalytics, against 96,123.43 kas in the 30 days to 12 december. another million coin day this week, yes or no?
+X main: kaspa closed 44 of 51 weeks below its 21 week line, from 3 january to 19 december 2026, source kraken. the other 7 came in a row, 12 september to 24 october. which number of 2026 surprised you the most?
 
-X reply_video: kaspa weekly, episode 17. who got the giant kaspa fees, the at least 5,445,883 kas of 16 december 2026, and the week in numbers. the new episode is up {video_url}
+X reply_video: kaspa weekly, special edition. the whole year to 20 december 2026 in numbers, the price, the line, the new coins and the addresses. the new episode is up {video_url}
 
 X reply_newsletter: all the weekly numbers in one mail, every monday. https://kaspapulse.com/x
 
-Differenzen gegengerechnet: ok (Wallet 0 − 0 = 0; Abstand 50: −30.41 gegen −31.86, 1.45 Punkte näher; Abstand 21: −24.72 gegen −27.02, 2.30 Punkte; Schluss 0.02242 / 0.02227 − 1 = +0.67 %; Gebühren 8,143,695.58 / 96,123.43 = 84.72; 16.12. 5,940,756.91 − 494,873.91 = 5,445,883.00; 15. bis 18.12. 8,142,760 − 103,885 = 8,038,875; Hashrate 225.44 / 236.72 − 1 = −4.76 %; Blöcke 623,273,764 − 617,224,327 = 6,049,437; Covenant 4,226 / 5,002 − 1 = −15.51 %; Emission 1,585,790 − 1,496,786 = 89,004, × 7 = 623,028; Volumen 5,175,108 / 5,656,920 = 0.91; BTC 47,040.6 / 47,602.1 − 1 = −1.18 %).
+Differenzen gegengerechnet: ok (Wochen 51 − 44 = 7, 52 − 45 = 7; Abstand 50: 30.41 − 23.12 = 7.29 Punkte näher; Abstand 21: 24.72 − 16.60 = 8.12 Punkte näher; Wallet 0.95 − 0 = 0.95 KAS, Staub; Adressen ab 1 KAS 563,663 − 540,582 = 23,081; Emission 1,585,790 − 1,496,786 = 89,004, × 7 = 623,028; Schluss 0.02443 / 0.02242 − 1 = +8.97 %; Jahr 0.02443 / 0.04288 − 1 = −43.03 %; Hashrate 232.51 / 225.44 − 1 = +3.13 %; Covenant 7,055 / 4,226 − 1 = +66.94 %; Volumen 3,939,324 / 5,175,108 = 0.76; BTC 49,298.1 / 47,040.6 − 1 = +4.80 %).
 
-Commit a071d7b auf claude/dashboard-2026-12-21 und claude/week-input-2026-12-21 (Newsletter, Grafik 1800x1200, week-input mit week 2026-12-21, X-Queue mit date 2026-12-21, image leer), automerge nach main durch. pulse-studio unverändert.
+Commit 630691f7 auf claude/week-input-2026-12-28 und claude/dashboard-2026-12-28, automerge nach main durch (Newsletter, Grafik 1800x1200, week-input mit week 2026-12-28, X-Queue mit date 2026-12-28, image leer). pulse-studio unverändert.
 
-Video 16:00, Short 17:00. Schick mir den Video-Link, dann trage ich ihn ein und schicke eine neue Testmail. Danach brevo-send.yml mit den Eingaben oben starten, Newsletter geht 18:00. X-Faden 18:15. Discord und Telegram 18:40 automatisch; kommt bis 19:15 kein Post, weekly numbers einmal von Hand starten, Haken 'nur rechnen und drucken' abwählen. Veto bis 17:55: weekly-cancel.yml.
+Video 16:00, Short 17:00 (nach dem Bericht vom 18.12. entfällt der Montags-Short heute). Schick mir den Video-Link, dann trage ich ihn ein und schicke eine neue Testmail. Danach brevo-send.yml mit den Eingaben oben starten, Newsletter geht 18:00. X-Faden 18:15. Discord und Telegram 18:40 automatisch; kommt bis 19:15 kein Post, weekly numbers einmal von Hand starten, Haken 'nur rechnen und drucken' abwählen. Veto bis 17:55: weekly-cancel.yml.
+Ablage: claude/ablage-weekly-montag, Head = dieser Commit (Hash in der Schlussmeldung)
