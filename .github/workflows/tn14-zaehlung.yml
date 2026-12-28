@@ -1,0 +1,294 @@
+# Kaspa Pulse - Testnet-14, Tageszaehlung vom eigenen stillen Knoten (Ben, 27.12.2026)
+#
+# Muster der KCC-20-Zaehlung: eigener Knoten im Runner, synchronisiert neu,
+# wird gestoppt, dann liest kp-tn14 (tn14/werkzeug) die Datenbank. Gezaehlt
+# wird der letzte volle UTC-Tag: Bloecke je Sekunde, angenommene Tx, Tx mit
+# OpSphincs (0xdb) und OpWotsC (0xdd) und ihr Anteil, Groesse und Masse dieser
+# Tx neben normalen. Ergebnis nur als Summen auf den Branch in ABLAGE, Ordner
+# ablage/ (nie main).
+#
+# Still: der Knoten hoert nur auf Loopback (--listen), kein UPnP, keine
+# --externalip, RPC nur auf Loopback (Vorgabe). Er verbindet nur ausgehend und
+# bietet keine eigene Adresse an, landet also in keiner Knotenliste. Knoten-
+# Logs nur in eine Datei, nie ausgegeben, nie hochgeladen.
+#
+# Laut statt still: verlangt das Netz eine neuere Version (neues tn14-Release)
+# oder wird der Knoten nicht synchron (etwa nach einem Zuruecksetzen des
+# Netzes), endet der Lauf rot, die Ablage des Tages sagt ABBRUCH mit Grund,
+# und eine Meldung geht nach #ops-log. Er zaehlt nie still weiter.
+#
+# Keine Wallet, keine Schluessel. Das einzige Secret ist der Webhook fuer
+# #ops-log, nur im Meldeschritt.
+
+name: tn14 zaehlung
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "UTC-Tag des Fensters (JJJJ-MM-TT), leer = gestern"
+        required: false
+        default: ""
+  schedule:
+    # 01:23 UTC = 02:23 Berlin (Winterzeit), 03:23 Berlin (Sommerzeit)
+    - cron: "23 1 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tn14-zaehlung
+  cancel-in-progress: false
+
+env:
+  # Ablage der Summen aller Laeufe (Ben, 27.12.2026), nie main.
+  ABLAGE: claude/ablage-tn14
+  # Version fest, Paket nur aus dem offiziellen Release von kaspanet/rusty-kaspa.
+  KASPA_TAG: v2.3.0-tn14.1
+  KASPA_COMMIT: e14645cb9ff99d0d01ad10f3ac5833a7791ee2ff
+  PAKET: rusty-kaspa-v2.3.0-tn14.1-linux-amd64.zip
+  PAKET_SHA256: 34b37366f07bc142f98f35b6c0b9cb35884c447d8344ee4ccc9bbdaae3f543f4
+  KASPAD_SHA256: 1392523450d4643e64465e8a63af1279c22c8cf970c9b3f3daab71be7764393c
+
+jobs:
+  zaehlen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      APP: /mnt/kp/app
+    outputs:
+      tag: ${{ steps.p.outputs.tag }}
+      grund: ${{ steps.grund.outputs.grund }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: fenster (gestern, sonst der eingegebene tag)
+        id: p
+        env:
+          EINGABE: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="${EINGABE:-}"
+          [ -n "$tag" ] || tag=$(date -u -d 'yesterday' +%Y-%m-%d)
+          echo "$tag" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "tag nicht im format JJJJ-MM-TT"; exit 1; }
+          von=$(( $(date -u -d "${tag}T00:00:00Z" +%s) * 1000 ))
+          bis=$(( von + 86400000 ))
+          { echo "KP_VON=$von"; echo "KP_BIS=$bis"; echo "KP_TAG=$tag"; } >> "$GITHUB_ENV"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          mkdir -p /tmp/kp-aus
+          echo "fenster $tag 00:00 bis 24:00 utc"
+
+      - name: verlangt das netz eine neuere version?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/kaspanet/rusty-kaspa/releases?per_page=30" > /tmp/rel.json
+          python3 - <<'PY'
+          import json, os, sys
+          rel = json.load(open("/tmp/rel.json"))
+          fest = os.environ["KASPA_TAG"]
+          eigen = [r for r in rel if r.get("tag_name") == fest]
+          if not eigen:
+              print("release %s nicht in den letzten 30 releases, pruefe von hand" % fest)
+              sys.exit(0)
+          ab = eigen[0]["published_at"]
+          neuer = sorted(r["tag_name"] for r in rel
+                         if "tn14" in (r.get("tag_name") or "") and r["tag_name"] != fest and r["published_at"] > ab)
+          if neuer:
+              grund = "neue version verlangt: %s ist erschienen, dieser lauf ist fest auf %s" % (neuer[-1], fest)
+              open("/tmp/kp-aus/abbruch.txt", "w").write(grund + "\n")
+              print(grund)
+              sys.exit(1)
+          print("kein neueres tn14-release als %s" % fest)
+          PY
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: selbsttest ablage
+        run: python3 scripts/tn14_ablage.py --selbsttest | tail -n 1
+
+      - name: platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo mkdir -p /mnt/kp && sudo chown "$USER" /mnt/kp
+          df -h / /mnt | tail -n 2
+
+      - name: kaspad holen (offizielles release, pruefsumme fest)
+        run: |
+          set -euo pipefail
+          mkdir -p /mnt/kp/bin && cd /mnt/kp/bin
+          curl -fsSL "https://github.com/kaspanet/rusty-kaspa/releases/download/${KASPA_TAG}/${PAKET}" -o paket.zip
+          echo "${PAKET_SHA256}  paket.zip" | sha256sum -c - || { echo "pruefsumme des pakets weicht ab" > /tmp/kp-aus/abbruch.txt; cat /tmp/kp-aus/abbruch.txt; exit 1; }
+          unzip -q paket.zip
+          echo "${KASPAD_SHA256}  bin/kaspad" | sha256sum -c - || { echo "pruefsumme von kaspad weicht ab" > /tmp/kp-aus/abbruch.txt; cat /tmp/kp-aus/abbruch.txt; exit 1; }
+          cp bin/kaspad /mnt/kp/kaspad && chmod +x /mnt/kp/kaspad
+          /mnt/kp/kaspad --version | head -n 1 | tee /mnt/kp/version.txt
+          grep -q "2.3.0-tn14.1" /mnt/kp/version.txt
+
+      - name: knoten starten, still, ausgabe nur in datei
+        run: |
+          set -euo pipefail
+          mkdir -p "$APP"
+          # p2p nur auf loopback: niemand verbindet von aussen, keine eigene adresse fuer die peers.
+          # loopback zur laufzeit zusammengesetzt, damit keine ip-zeile in der datei steht.
+          lo=$(printf '%s.%s.%s.%s' 127 0 0 1)
+          nohup /mnt/kp/kaspad --yes --testnet --netsuffix=14 --appdir="$APP" --nologfiles \
+            --disable-upnp --listen="$lo:16811" --rpclisten-borsh > /mnt/kp/kaspad.log 2>&1 &
+          echo $! > /mnt/kp/kaspad.pid
+          sleep 20
+          kill -0 "$(cat /mnt/kp/kaspad.pid)" && echo "knoten laeuft"
+
+      - name: rusty-kaspa quelle und werkzeug bauen
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch "$KASPA_TAG" https://github.com/kaspanet/rusty-kaspa /mnt/kp/rk
+          [ "$(git -C /mnt/kp/rk rev-parse HEAD)" = "$KASPA_COMMIT" ] || { echo "tag zeigt nicht auf den festen commit" > /tmp/kp-aus/abbruch.txt; cat /tmp/kp-aus/abbruch.txt; exit 1; }
+          cp -r tn14/werkzeug /mnt/kp/rk/kp-tn14
+          cd /mnt/kp/rk
+          sed -i '0,/^members = \[/s//members = [\n    "kp-tn14",/' Cargo.toml
+          export CARGO_TARGET_DIR=/mnt/kp/target
+          nice cargo build -q --release -p kp-tn14
+          /mnt/kp/target/release/kp-tn14 selbsttest
+
+      - name: warten bis synchron
+        run: |
+          set +e
+          /mnt/kp/target/release/kp-tn14 warten "$KP_BIS" 290 15
+          r=$?
+          # nur zahlen aus dem knoten-log, keine zeile daraus
+          echo "log: $(grep -c 'protocol version mismatch' /mnt/kp/kaspad.log) mal p2p-version abgelehnt, $(grep -c 'Network mismatch' /mnt/kp/kaspad.log) mal anderes netz"
+          if [ "$r" = 3 ]; then
+            echo "knoten nach 290 min nicht synchron: netz zurueckgesetzt, neue version verlangt oder keine peers" > /tmp/kp-aus/abbruch.txt
+          elif [ "$r" = 4 ]; then
+            echo "knoten meldet ein anderes netz als testnet-14" > /tmp/kp-aus/abbruch.txt
+          elif [ "$r" != 0 ]; then
+            echo "warten endete mit fehler $r" > /tmp/kp-aus/abbruch.txt
+          fi
+          df -h /mnt | tail -n 1
+          du -sh "$APP" | cut -f1
+          exit $r
+
+      - name: knoten stoppen
+        if: always()
+        run: |
+          p=$(cat /mnt/kp/kaspad.pid 2>/dev/null || true)
+          [ -n "$p" ] && kill -INT "$p" 2>/dev/null || true
+          for i in $(seq 1 120); do kill -0 "$p" 2>/dev/null || break; sleep 5; done
+          kill -0 "$p" 2>/dev/null && echo "knoten noch nicht beendet" || echo "knoten beendet"
+
+      - name: zaehlen
+        run: |
+          set -uo pipefail
+          for d in $(ls -d "$APP"/kaspa-testnet-14/datadir/consensus/consensus-* | sort -r); do
+            echo "versuche $(basename "$d")"
+            if /mnt/kp/target/release/kp-tn14 zaehlen "$d" /tmp/kp-aus "$KP_VON" "$KP_BIS" > /tmp/kp-stdout.json 2> /tmp/kp-stderr.txt; then
+              grep -v -E '([0-9]{1,3}\.){3}[0-9]{1,3}' /tmp/kp-stderr.txt | tail -n 5
+              cat /tmp/kp-aus/tn14-zaehlung.json
+              exit 0
+            fi
+            grep -v -E '([0-9]{1,3}\.){3}[0-9]{1,3}' /tmp/kp-stderr.txt | tail -n 5
+          done
+          grep -h '^abbruch:' /tmp/kp-stderr.txt | head -n 1 | sed 's/^abbruch: //' > /tmp/kp-aus/abbruch.txt || true
+          [ -s /tmp/kp-aus/abbruch.txt ] || echo "zaehlung gescheitert" > /tmp/kp-aus/abbruch.txt
+          rm -f /tmp/kp-aus/tn14-zaehlung.json
+          exit 1
+
+      - name: grund fuer die ablage
+        id: grund
+        if: always()
+        run: |
+          g=$(head -c 300 /tmp/kp-aus/abbruch.txt 2>/dev/null | tr -d '\n' | sed -E 's/([0-9]{1,3}\.){3}[0-9]{1,3}/[ip]/g')
+          echo "grund=$g" >> "$GITHUB_OUTPUT"
+
+      - name: ergebnis hochladen (nur summen)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tn14-zaehlung
+          path: |
+            /tmp/kp-aus/tn14-zaehlung.json
+            /tmp/kp-aus/tn14-stunden.csv
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # Summen auf den Branch in ABLAGE, eigener Job mit contents: write, ohne
+  # Knoten und ohne fremden Code. Laeuft auch, wenn zaehlen rot ist.
+  sichern:
+    needs: zaehlen
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: tn14-zaehlung
+          path: ${{ runner.temp }}/aus
+      - name: ablage auf den branch
+        id: ablage
+        env:
+          KP_TAG: ${{ needs.zaehlen.outputs.tag }}
+          KP_GRUND: ${{ needs.zaehlen.outputs.grund }}
+          KP_ZAEHLEN: ${{ needs.zaehlen.result }}
+        run: |
+          set -uo pipefail
+          A="$RUNNER_TEMP/aus"; mkdir -p "$A"
+          [ -n "$KP_TAG" ] || { echo "kein tag, nichts abzulegen"; exit 1; }
+          # ablage als eigener arbeitsbaum, ohne die dateien von main
+          if git fetch -q origin "$ABLAGE" 2>/dev/null; then
+            git worktree add -q "$RUNNER_TEMP/ablage" FETCH_HEAD
+          else
+            git worktree add -q --detach "$RUNNER_TEMP/ablage" HEAD
+            git -C "$RUNNER_TEMP/ablage" checkout -q --orphan ablage-neu
+            git -C "$RUNNER_TEMP/ablage" rm -rq --cached . && find "$RUNNER_TEMP/ablage" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          fi
+          grund="$KP_GRUND"
+          [ -n "$grund" ] || grund="job zaehlen: $KP_ZAEHLEN, kein ergebnis angekommen"
+          python3 scripts/tn14_ablage.py --aus "$A" --tag "$KP_TAG" --ablage "$RUNNER_TEMP/ablage" --grund "$grund" --version "$KASPA_TAG"
+          r=$?
+          [ "$r" = 2 ] && exit 1
+          cd "$RUNNER_TEMP/ablage"
+          git add ablage/
+          if git diff --cached --quiet; then
+            echo "ablage fuer $KP_TAG unveraendert, nichts zu committen"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898309+github-actions[bot]@users.noreply.github.com"
+            git commit -q -m "tn14: ablage $KP_TAG, lauf $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            ok=0
+            for v in 1 2 3; do
+              if git fetch -q origin "$ABLAGE" 2>/dev/null; then git rebase -q FETCH_HEAD || { git rebase --abort; break; }; fi
+              git push -q origin "HEAD:refs/heads/$ABLAGE" && { echo "gesichert in $ABLAGE:ablage/$KP_TAG-tn14.md"; ok=1; break; }
+              sleep $((v * 3))
+            done
+            [ "$ok" = 1 ] || { echo "push in die ablage gescheitert"; exit 1; }
+          fi
+          [ "$r" = 0 ] || { echo "kein lueckenloser tag, siehe ablage"; exit 1; }
+
+      # Laut: ohne lueckenloses Ergebnis nach #ops-log, wie bei der KCC-20-Zaehlung.
+      - name: ohne ergebnis nach ops-log
+        if: always() && (needs.zaehlen.result != 'success' || steps.ablage.outcome != 'success')
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
+          KP_TAG: ${{ needs.zaehlen.outputs.tag }}
+          KP_GRUND: ${{ needs.zaehlen.outputs.grund }}
+          KP_LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY' || echo "meldung nicht gesendet, der lauf bleibt wie er ist"
+          import os, sys
+          sys.path.insert(0, "scripts")
+          import ops_melden
+          text = ("tn14 zaehlung ohne lueckenloses ergebnis, tag %s. grund: %s. %s"
+                  % (os.environ.get("KP_TAG") or "unbekannt", os.environ.get("KP_GRUND") or "siehe lauf", os.environ.get("KP_LAUF", "")))
+          print(text)
+          ops_melden.log(text, was="tn14 ohne zaehlung")
+          PY
+          exit 0
