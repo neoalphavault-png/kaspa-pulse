@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 27 2026",
+  "issue": "DEC 28 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "272 PH/s",
-  "value_label": "network hashrate on 27 dec",
-  "headline": "hashrate is *down 43%*\nagainst a year ago.",
+  "value": "563,663",
+  "value_label": "addresses with at least 1 KAS on 26 dec",
+  "headline": "*3,373 fewer addresses*\nin four weeks.",
   "panes": [
     {
       "kind": "compare",
-      "title": "NETWORK HASHRATE",
-      "sub": "source kaspa rest api, daily mean a year ago",
+      "title": "ADDRESSES WITH 1 KAS OR MORE",
+      "sub": "source kaspalytics address thresholds",
       "rows": [
         {
-          "label": "27 dec",
+          "label": "26 dec",
           "sub": "",
-          "value": "272 PH/s",
-          "pct": 56.55755565858442,
+          "value": "563,663",
+          "pct": 99.40515240654915,
           "tone": "red"
         },
         {
-          "label": "27 dec 2025",
+          "label": "28 nov",
           "sub": "",
-          "value": "482 PH/s",
+          "value": "567,036",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -30,15 +30,15 @@
       "kind": "anchor",
       "title": "WHAT THE NUMBER IS",
       "lines": [
-        "the work securing the network.",
-        "*read* from the kaspa rest api, both days."
+        "an address is not a person.",
+        "*read* from kaspalytics, both days."
       ]
     }
   ],
-  "sources": "api.kaspa.org",
+  "sources": "kaspalytics.com",
   "site": "kaspapulse.com",
   "post": {
-    "x": "kaspa hashrate 272 PH/s on 27 dec against 482 PH/s on 27 dec 2025, down 43% in a year, source the kaspa rest api.",
-    "reply": "the hashrate history is on kaspapulse.com."
+    "x": "563,663 kaspa addresses held at least 1 KAS on 26 dec, against 567,036 on 28 nov, source kaspalytics. one wallet can use many addresses, so this counts addresses, not people.",
+    "reply": "the address counts are on kaspapulse.com."
   }
 }
