@@ -78,6 +78,13 @@ M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 # seitenskript (o.kas < 100000)
 STAUB = 100000
 
+
+def letzter_echter(out):
+    """26.12.2026: der juengste abfluss, der nicht als staub grau steht.
+    Ohne echten abfluss der juengste ueberhaupt. Wie im seitenskript."""
+    echte = [o for o in out if o["kas"] >= STAUB]
+    return echte[-1] if echte else out[-1]
+
 # die ids, die dieser stempel beschreibt. alle stehen genau einmal auf der
 # seite, sonst bricht der lauf ab.
 TEXT_IDS = ("cbAvg", "factCost", "cbSub", "cbInv", "cbVal", "cbPnl",
@@ -165,8 +172,15 @@ def leer_saetze(cb):
     stand = dstr(stand_tag(cb["generated_at"]))
     bal = (num(cb["balance_kas"]) + " KAS") if cb.get("balance_kas") is not None else "no KAS"
     s = {}
-    s["bLeer"] = ("Counted by Kaspa Pulse, everything the address ever received had left it by "
-                  + dstr(cb["last_outflow"]) + ", the date of the latest outflow, and its balance in our count of "
+    # 26.12.2026: datum des letzten echten abflusses. Folgt danach noch staub,
+    # stimmt "had left it by" nicht ganz, dann "all but a few coins".
+    out = cb.get("outflows") or []
+    letzter = letzter_echter(out) if out else None
+    tag = letzter["day"] if letzter else cb["last_outflow"]
+    danach = bool(out) and out[-1] is not letzter
+    s["bLeer"] = ("Counted by Kaspa Pulse, everything the address ever received "
+                  + ("went out again, all but a few coins by " if danach else "had left it by ")
+                  + dstr(tag) + ", the date of the latest real transfer, and its balance in our count of "
                   + stand + " is " + bal + ".")
     s["cbLeer"] = "No balance is left to value, our count of " + stand + " shows " + bal + "."
     wert = (", worth " + usd(cb["usd_invested"]) + " at the prices of each day"
@@ -180,7 +194,7 @@ def leer_saetze(cb):
     if cb["outflow_kas"] > cb["kas_received"] and cb.get("dust_transactions") is not None \
             and cb.get("dust_kas") is not None:
         staub = (" " + js_text(cb["dust_transactions"]) + " transactions below the dust limit, about "
-                 + num(cb["dust_kas"]) + " KAS net together, do not count as deposits, which is why the "
+                 + num(cb["dust_kas"]) + " KAS in total, do not count as deposits, which is why the "
                  "outflows are larger than the counted deposits by about that amount.")
     s["oLeer"] = ("These " + js_text(cb["outflow_count"]) + " outflows cover everything the address ever "
                   "received, counted by Kaspa Pulse up to " + stand + "." + staub
@@ -301,8 +315,9 @@ def werte(cb):
     for o in real:           # reduce((a,o)=>a+o.kas, 0), in dieser reihenfolge
         s += o["kas"]
     t["oRealSum"] = num(s)
-    t["outLast"] = dstr(out[-1]["day"])
-    t["outLastKas"] = num(out[-1]["kas"])
+    letzter = letzter_echter(out)
+    t["outLast"] = dstr(letzter["day"])
+    t["outLastKas"] = num(letzter["kas"])
     tabelle = [zeile(o) for o in out]
     t.update(leer_saetze(cb))
     return t, tabelle, klasse, not ok
@@ -783,7 +798,7 @@ def run_selftest():
     tz = werte(lz)[0]
     check("leer, kurzantwort", tz["bLeer"],
           "Counted by Kaspa Pulse, everything the address ever received had left it by 24 Sep 2026, "
-          "the date of the latest outflow, and its balance in our count of 24 Dec 2026 is 0 KAS.")
+          "the date of the latest real transfer, and its balance in our count of 24 Dec 2026 is 0 KAS.")
     check("leer, kein small number", "small number" in "".join(tz.values()), False)
     check("leer, kein bestand zu bewerten", tz["cbLeer"], "No balance is left to value, our count of 24 Dec 2026 shows 0 KAS.")
     check("leer, nur gezaehltes", tz["cbNoteLeer"],
@@ -792,7 +807,7 @@ def run_selftest():
           "whether a transfer went to an exchange or to another address.")
     check("leer, abfluesse und staub", tz["oLeer"],
           "These 3 outflows cover everything the address ever received, counted by Kaspa Pulse up to 24 Dec 2026. "
-          "422 transactions below the dust limit, about 138 KAS net together, do not count as deposits, which is "
+          "422 transactions below the dust limit, about 138 KAS in total, do not count as deposits, which is "
           "why the outflows are larger than the counted deposits by about that amount. The latest deposit in our "
           "count landed on 23 Sep 2026.")
     check("leer, rest ohne minus", (tz["oRest"], tz["bRest"]), ("0.00%", "0.00%"))
@@ -811,6 +826,30 @@ def run_selftest():
     check("zustandsprobe dreht den zustand", (ist_leer(zustand_probe(cb)), ist_leer(zustand_probe(lz))), (True, False))
     ms = sammle(markiert(nz, lz))
     check("markierte seite blendet alles ein", all(ms.stil.get(i) == "" for i in SCHALTER_IDS), True)
+
+    # 26.12.2026: letzter echter abfluss statt staub, und kein "net"
+    sd = copy.deepcopy(cb)
+    sd["outflows"].append({"day": "2026-10-01", "kas": 5.0, "tx": "d" * 64})
+    sd["outflow_kas"] += 5.0
+    sd["outflow_count"] = 4
+    sd["last_outflow"] = "2026-10-01"
+    check("staub danach besteht die dateipruefung", pruefe_datei(sd), [])
+    ts = werte(sd)[0]
+    check("letzter echter abfluss, staub danach zaehlt nicht", (ts["outLast"], ts["outLastKas"]),
+          ("24 Sep 2026", "2,000,015"))
+    check("letzter echter abfluss ist nicht der staub", "1 Oct 2026" in (ts["outLast"] + ts["outLastKas"]), False)
+    sdl = dict(sd, balance_kas=0.0, kas_received=sd["outflow_kas"] - 138.4359)
+    tsl = werte(sdl)[0]
+    check("leer, datum des letzten echten abflusses", tsl["bLeer"],
+          "Counted by Kaspa Pulse, everything the address ever received went out again, all but a few coins by 24 Sep 2026, "
+          "the date of the latest real transfer, and its balance in our count of 24 Dec 2026 is 0 KAS.")
+    check("leer, staub nicht im kurzsatz", "1 Oct 2026" in tsl["bLeer"], False)
+    check("ohne echten abfluss der juengste ueberhaupt",
+          letzter_echter([{"day": "2026-01-01", "kas": 2.0}, {"day": "2026-01-02", "kas": 3.0}])["day"], "2026-01-02")
+    check("kein net in den saetzen", any(" net " in v for v in tsl.values()), False)
+    check("staubsatz mit in total", "about 138 KAS in total, do not count as deposits" in tsl["oLeer"], True)
+    nsd = stempel(neu, sdl)
+    check("staub danach, stempel wiederholbar", stempel(nsd, sdl), nsd)
 
     # unzuverlaessige datei: box aus, kostenwerte weg, abfluesse bleiben
     cb2 = copy.deepcopy(cb)
