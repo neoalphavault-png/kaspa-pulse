@@ -1,20 +1,20 @@
-# Muse-Abgleich, Lauf Dienstag 29.12.2026 10:12 Berlin
+# Muse-Abgleich, Lauf Dienstag 29.12.2026 10:36 Berlin
 
 ## FÜR DAS FENSTER
 
-Status: gelb. Für heute 13:30 ersetzt ein Reel das Karussell. Das Reel v2 hat FIX mit drei Punkten in Storyboard und Caption, die Zahlen stimmen. Nach der Korrektur braucht es ein neues Review vor 13:00. Der nächste planmäßige Lauf ist am 30.12. um 07:47, früher nur per Hand.
+Status: grün. Das Reel v3 für heute 13:30 hat PASS, alle drei Punkte sind umgesetzt. Vor dem Einplanen braucht es wie immer die Freigabe des genauen Beitrags.
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| 29.12. Reel v2 FIX (drei Punkte), beide Storys weiter PASS, die Share-Story nur zusammen mit einem Feed-Beitrag. Karussell v5 behält sein PASS | nein | review/2026-12-29-while-you-slept.md |
+| 29.12. Reel v3 PASS, beide Storys weiter PASS, Karussell v5 bleibt als Ersatz mit PASS | nein | review/2026-12-29-while-you-slept.md |
 
 Für das Fenster: 1 Zeilen
 
 ## Lauf
 
-- Reviews: 0 PASS, 1 FIX, Titelbild angesehen, Video nicht angesehen (liegt nicht im Repo)
+- Reviews: 1 PASS, 0 FIX, Titelbild angesehen, Video nicht angesehen (liegt nicht im Repo)
 - Beantwortete Anfragen: 0, keine offen
 - Ausreißerliste: nein (nur montags und donnerstags)
 - Wochenreview: nein (nur montags)
-- Offene Punkte: Reel vom 29.12., drei Punkte bei Muse
+- Offene Punkte: Muse vergleicht das fertige Video vor dem Einplanen einmal mit dem Storyboard
 - Fundstellen liegen im Repo kaspapulse-instagram
