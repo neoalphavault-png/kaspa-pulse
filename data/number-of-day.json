@@ -1,44 +1,32 @@
 {
-  "issue": "DEC 28 2026",
+  "issue": "DEC 29 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "563,663",
-  "value_label": "addresses with at least 1 KAS on 26 dec",
-  "headline": "*3,373 fewer addresses*\nin four weeks.",
+  "value": "97.14%",
+  "value_label": "of every KAS that will ever exist is already mined",
+  "headline": "the supply story is *almost over*.",
   "panes": [
     {
-      "kind": "compare",
-      "title": "ADDRESSES WITH 1 KAS OR MORE",
-      "sub": "source kaspalytics address thresholds",
-      "rows": [
-        {
-          "label": "26 dec",
-          "sub": "",
-          "value": "563,663",
-          "pct": 99.40515240654915,
-          "tone": "red"
-        },
-        {
-          "label": "28 nov",
-          "sub": "",
-          "value": "567,036",
-          "pct": 100.0,
-          "tone": "grey"
-        }
-      ]
+      "kind": "dots",
+      "title": "EVERY KAS THAT WILL EVER EXIST",
+      "sub": "one dot is 1% of the maximum",
+      "total": 100,
+      "lit": 97.13828574794107,
+      "tone": "teal",
+      "note": "*97.14%* mined, 2.86% still to come."
     },
     {
       "kind": "anchor",
-      "title": "WHAT THE NUMBER IS",
+      "title": "WHAT IS LEFT",
       "lines": [
-        "an address is not a person.",
-        "*read* from kaspalytics, both days."
+        "*821,427,478 KAS* are still to come.",
+        "99% is reached in may 2028."
       ]
     }
   ],
-  "sources": "kaspalytics.com",
+  "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "563,663 kaspa addresses held at least 1 KAS on 26 dec, against 567,036 on 28 nov, source kaspalytics. one wallet can use many addresses, so this counts addresses, not people.",
-    "reply": "the address counts are on kaspapulse.com."
+    "x": "97.14% of every KAS that will ever exist is already mined. 821,427,478 KAS are still to come, and 99% is reached in may 2028 at the current schedule. what comes after keeps halving every twelve months.",
+    "reply": "the full emission schedule is on kaspapulse.com/kaspa-halving.html. the remaining amount shrinks and never quite reaches the maximum."
   }
 }
