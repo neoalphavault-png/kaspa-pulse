@@ -30,8 +30,12 @@ on:
         required: false
         default: ""
   schedule:
-    # 01:23 UTC = 02:23 Berlin (Winterzeit), 03:23 Berlin (Sommerzeit)
-    - cron: "23 1 * * *"
+    # 00:17 UTC = 01:17 Berlin (Winterzeit), 02:17 Berlin (Sommerzeit).
+    # So frueh wie moeglich: ein frischer Knoten haelt nur 30 bis 42 Stunden
+    # (Pruning-Tiefe 30 h, Pruning-Punkt springt in Schritten von 12 h). Den
+    # ganzen Vortag hat er nur bis etwa 06:00 UTC, danach bricht der Lauf laut ab.
+    # GitHub startet geplante Laeufe oft Stunden spaeter (29.12.: 7 h).
+    - cron: "17 0 * * *"
 
 permissions:
   contents: read
@@ -208,6 +212,10 @@ jobs:
             grep -v -E '([0-9]{1,3}\.){3}[0-9]{1,3}' /tmp/kp-stderr.txt | tail -n 5 || true
           done
           grep -h '^abbruch:' /tmp/kp-stderr.txt | head -n 1 | sed 's/^abbruch: //' > /tmp/kp-aus/abbruch.txt || true
+          if grep -q 'pruning-punkt' /tmp/kp-aus/abbruch.txt; then
+            # die alten bloecke sind im netz schon weggeschnitten, ein spaeterer lauf hilft fuer diesen tag nicht
+            echo "lauf zu spaet, der knoten haelt nur 30 bis 42 h: $(cat /tmp/kp-aus/abbruch.txt). einen tag bis etwa 06:00 utc des folgetags zaehlen" > /tmp/kp-aus/abbruch.txt
+          fi
           [ -s /tmp/kp-aus/abbruch.txt ] || echo "zaehlung gescheitert" > /tmp/kp-aus/abbruch.txt
           rm -f /tmp/kp-aus/tn14-zaehlung.json
           exit 1
