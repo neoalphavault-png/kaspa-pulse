@@ -1,11 +1,23 @@
 {
   "netz": "zcash mainnet",
   "quelle": "eigene header ueber p2p",
-  "abruf_utc": "2026-12-28T14:44:45Z",
+  "abruf_utc": "2026-12-29T01:20:13Z",
   "peer_software": [
+    "/Zebra:8.0.0/",
     "/Zebra:8.0.1/"
   ],
-  "gegenproben": [],
+  "gegenproben": [
+    {
+      "agent": "/Zebra:8.0.1/",
+      "verglichen": 500,
+      "gleich": 500
+    },
+    {
+      "agent": "/Zebra:8.0.1/",
+      "verglichen": 500,
+      "gleich": 500
+    }
+  ],
   "pruefungen": [
     "prev-hash-kette",
     "hash <= ziel aus nbits",
@@ -16,10 +28,10 @@
   "nu7_hoehe": 3543405,
   "bereich": {
     "von_hoehe": 3489717,
-    "bis_hoehe": 3724661,
+    "bis_hoehe": 3726174,
     "von_utc": "2026-09-20 06:59:07",
-    "bis_utc": "2026-12-28 14:44:31",
-    "bloecke": 234945
+    "bis_utc": "2026-12-29 01:19:51",
+    "bloecke": 236458
   },
   "vor_nu7": {
     "abstaende": 53687,
@@ -102,17 +114,17 @@
   },
   "vorhersage": null,
   "nach_nu7": {
-    "abstaende": 181256,
+    "abstaende": 182769,
     "gezaehlt": {
       "mittel_s": 25.03,
-      "median_s": 17.0,
+      "median_s": 17,
       "p90_s": 57.0,
       "p99_s": 114.0,
       "laengste_luecke_s": 282,
       "laengste_luecke_vor_block": 3692168,
       "laengste_luecke_utc": "2026-12-19 05:05:50",
       "anteil_ueber_3T_prozent": 4.7,
-      "anteil_ueber_T_ln1000_prozent": 0.087,
+      "anteil_ueber_T_ln1000_prozent": 0.089,
       "negativ": 0
     },
     "berechnet": {
@@ -127,12 +139,12 @@
     },
     "bereich": {
       "von_hoehe": 3543406,
-      "bis_hoehe": 3724661
+      "bis_hoehe": 3726174
     },
     "erster_nu7_block_utc": "2026-11-06 02:34:02"
   },
   "einpendeln": {
-    "bloecke_nach_nu7": 181256,
+    "bloecke_nach_nu7": 182769,
     "fenster": 100,
     "toleranz_prozent": 20,
     "halten_bloecke": 1000,
@@ -147,7 +159,7 @@
       "block_nu7_plus_1000": 0.321,
       "block_nu7_plus_5000": 0.326
     },
-    "schwierigkeit_spitze_relativ": 0.475,
+    "schwierigkeit_spitze_relativ": 0.448,
     "berechnet_bei_gleicher_hashrate": 0.333
   }
 }
