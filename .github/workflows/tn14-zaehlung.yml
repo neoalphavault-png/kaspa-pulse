@@ -34,7 +34,10 @@ on:
     # So frueh wie moeglich: ein frischer Knoten haelt nur 30 bis 42 Stunden
     # (Pruning-Tiefe 30 h, Pruning-Punkt springt in Schritten von 12 h). Den
     # ganzen Vortag hat er nur bis etwa 06:00 UTC, danach bricht der Lauf laut ab.
-    # GitHub startet geplante Laeufe oft Stunden spaeter (29.12.: 7 h).
+    # GitHub startet geplante Laeufe in diesem Konto 6 bis 7 Stunden spaeter.
+    # Den Takt gibt darum c2 (deploy/c2/taktgeber/takt-tn14-zaehlung.timer,
+    # 00:20 und 02:20 UTC). Dieser cron ist nur die Rueckfallebene: findet er
+    # den Tag schon gezaehlt, endet er still (Job vorab).
     - cron: "17 0 * * *"
 
 permissions:
@@ -55,7 +58,37 @@ env:
   KASPAD_SHA256: 1392523450d4643e64465e8a63af1279c22c8cf970c9b3f3daab71be7764393c
 
 jobs:
+  # Nur fuer den cron: ist der Tag schon gezaehlt (meist vom Takt auf c2),
+  # endet der Lauf hier still und gruen. Handstarts zaehlen immer, damit
+  # "zweiter Lauf aendert nichts" pruefbar bleibt.
+  vorab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      fertig: ${{ steps.v.outputs.fertig }}
+    steps:
+      - name: tag schon gezaehlt?
+        id: v
+        env:
+          EINGABE: ${{ github.event.inputs.tag }}
+          EREIGNIS: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${EINGABE:-}"
+          [ -n "$tag" ] || tag=$(date -u -d 'yesterday' +%Y-%m-%d)
+          fertig=false
+          if [ "$EREIGNIS" = schedule ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/ablage/$tag-tn14.json?ref=$ABLAGE")
+            [ "$code" = 200 ] && fertig=true
+          fi
+          echo "fertig=$fertig" >> "$GITHUB_OUTPUT"
+          echo "tag $tag, schon gezaehlt: $fertig"
+
   zaehlen:
+    needs: vorab
+    if: needs.vorab.outputs.fertig != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
@@ -263,8 +296,8 @@ jobs:
   # Selbst rot wird er nur, wenn das Sichern scheitert oder zaehlen gruen war
   # und die Ablage trotzdem einen Mangel zeigt.
   sichern:
-    needs: zaehlen
-    if: always()
+    needs: [vorab, zaehlen]
+    if: always() && needs.vorab.outputs.fertig != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
