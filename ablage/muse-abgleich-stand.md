@@ -1,20 +1,20 @@
-# Muse-Abgleich, Lauf Dienstag 29.12.2026 10:36 Berlin
+# Muse-Abgleich, Lauf Mittwoch 30.12.2026 07:50 Berlin
 
 ## FÜR DAS FENSTER
 
-Status: grün. Das Reel v3 für heute 13:30 hat PASS, alle drei Punkte sind umgesetzt. Vor dem Einplanen braucht es wie immer die Freigabe des genauen Beitrags.
+Status: grün. Seit dem letzten Lauf kein neuer Entwurf und keine neue Anfrage. Alles, was für 30.12. bis 02.01. eingeplant ist, hat PASS, und die Dateien sind seit dem Review unverändert.
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| 29.12. Reel v3 PASS, beide Storys weiter PASS, Karussell v5 bleibt als Ersatz mit PASS | nein | review/2026-12-29-while-you-slept.md |
+| Ab 03.01.2027 liegt noch kein Entwurf und keine Zahlenanfrage von Muse vor | nein | drafts/, plan/requests/ |
 
 Für das Fenster: 1 Zeilen
 
 ## Lauf
 
-- Reviews: 1 PASS, 0 FIX, Titelbild angesehen, Video nicht angesehen (liegt nicht im Repo)
+- Reviews: 0 PASS, 0 FIX, nichts zu prüfen
 - Beantwortete Anfragen: 0, keine offen
 - Ausreißerliste: nein (nur montags und donnerstags)
 - Wochenreview: nein (nur montags)
-- Offene Punkte: Muse vergleicht das fertige Video vor dem Einplanen einmal mit dem Storyboard
+- Offene Punkte: Entwürfe ab 03.01.2027 fehlen
 - Fundstellen liegen im Repo kaspapulse-instagram
