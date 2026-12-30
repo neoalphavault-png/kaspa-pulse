@@ -1,23 +1,6 @@
 {
  "tage": [
   {
-   "datum": "2026-11-03",
-   "tag": "di",
-   "art": "slider",
-   "frage": "how many KAS are mined during one football match of 90 minutes?",
-   "richtig": null,
-   "aufloesung": {
-    "frage": "how many KAS are mined during one football match of 90 minutes?",
-    "zahl": "111k",
-    "einheit": "KAS",
-    "satz": "1,779,989 KAS a day, so 111,249 KAS in one football match of 90 minutes",
-    "datum": "as of 2 nov 2026 · source kaspa emission schedule"
-   },
-   "quelle_vorlage": "emission 2026-11-02",
-   "antwort": "111k KAS",
-   "emoji": "⚽"
-  },
-  {
    "datum": "2026-11-04",
    "tag": "mi",
    "art": "poll",
@@ -729,6 +712,25 @@
    "quelle_vorlage": "emission 2026-12-28",
    "antwort": "28k KAS",
    "emoji": "🥪"
+  },
+  {
+   "datum": "2026-12-30",
+   "tag": "mi",
+   "art": "poll",
+   "frage": "which grew more this week?",
+   "richtig": 0,
+   "aufloesung": {
+    "frage": "which grew more this week?",
+    "zahl": "+3.1%",
+    "einheit": "",
+    "satz": "hashrate grew more, +3.1% against +0.2% for addresses",
+    "datum": "week to 26 dec 2026 · source kaspa rest api, kaspalytics"
+   },
+   "quelle_vorlage": "weekly 2026-12-28",
+   "optionen": [
+    "hashrate",
+    "addresses"
+   ]
   }
  ]
 }
