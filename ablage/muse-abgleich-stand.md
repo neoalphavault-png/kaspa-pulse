@@ -1,8 +1,8 @@
-# Muse-Abgleich, Lauf Mittwoch 30.12.2026 07:50 Berlin
+# Muse-Abgleich, Lauf Donnerstag 31.12.2026 07:51 Berlin
 
 ## FÜR DAS FENSTER
 
-Status: grün. Seit dem letzten Lauf kein neuer Entwurf und keine neue Anfrage. Alles, was für 30.12. bis 02.01. eingeplant ist, hat PASS, und die Dateien sind seit dem Review unverändert.
+Status: grün. Seit dem letzten Lauf kein neuer Entwurf und keine neue Anfrage. Alles, was für 31.12. bis 02.01. eingeplant ist, hat PASS, und die Dateien sind seit dem Review unverändert.
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
@@ -14,7 +14,7 @@ Für das Fenster: 1 Zeilen
 
 - Reviews: 0 PASS, 0 FIX, nichts zu prüfen
 - Beantwortete Anfragen: 0, keine offen
-- Ausreißerliste: nein (nur montags und donnerstags)
+- Ausreißerliste: ja, plan/outliers/2026-12-31.md, sieben Einträge, 15 Credits
 - Wochenreview: nein (nur montags)
 - Offene Punkte: Entwürfe ab 03.01.2027 fehlen
 - Fundstellen liegen im Repo kaspapulse-instagram
