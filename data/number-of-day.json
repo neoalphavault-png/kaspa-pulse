@@ -1,44 +1,44 @@
 {
-  "issue": "DEC 30 2026",
+  "issue": "DEC 31 2026",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "1,017",
-  "value_label": "covenant transactions on kaspa layer 1 on 28 dec",
-  "headline": "*1,017 covenant transactions*\nin one day.",
+  "value": "1.59M",
+  "value_label": "new KAS per day on 31 dec",
+  "headline": "*half* the new coins\nof a year ago.",
   "panes": [
     {
       "kind": "compare",
-      "title": "COVENANT TRANSACTIONS PER DAY",
-      "sub": "source kaspalytics, full utc days",
+      "title": "NEW KAS PER DAY",
+      "sub": "computed from the emission schedule",
       "rows": [
         {
-          "label": "28 dec",
+          "label": "31 dec",
           "sub": "",
-          "value": "1,017",
-          "pct": 100.0,
+          "value": "1,585,790",
+          "pct": 50.00000000000003,
           "tone": "teal"
         },
         {
-          "label": "21 dec",
+          "label": "31 dec 2025",
           "sub": "",
-          "value": "687",
-          "pct": 67.55162241887906,
+          "value": "3,171,580",
+          "pct": 100.0,
           "tone": "grey"
         }
       ]
     },
     {
       "kind": "anchor",
-      "title": "WHAT THE NUMBER IS",
+      "title": "WHY HALF",
       "lines": [
-        "transactions that use a covenant output.",
-        "*read* from kaspalytics, both days."
+        "twelve monthly steps, *no single halving day*.",
+        "*computed* from the emission schedule."
       ]
     }
   ],
-  "sources": "kaspalytics.com",
+  "sources": "emission schedule",
   "site": "kaspapulse.com",
   "post": {
-    "x": "1,017 covenant transactions on kaspa layer 1 on 28 dec, against 687 on 21 dec, source kaspalytics. covenants are the layer 1 rules that let an output say how it may be spent.",
-    "reply": "the daily covenant count is on kaspapulse.com."
+    "x": "kaspa mints 1,585,790 new KAS a day on 31 dec, computed from the emission schedule. a year earlier it was 3,171,580. twelve monthly steps halve it, there is no single halving day.",
+    "reply": "the full schedule is on kaspapulse.com/kaspa-halving.html."
   }
 }
