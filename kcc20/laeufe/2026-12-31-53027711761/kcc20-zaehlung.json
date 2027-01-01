@@ -1,0 +1,79 @@
+{
+ "quelle": "counted by kaspa pulse, eigener knoten, zustaende per blake2b-hash bewiesen",
+ "tokens_mit_lebenden_outputs": 503,
+ "tokens_mit_aktivitaet_seit": 495,
+ "halter_outputs": 8613,
+ "halter_je_token_summiert": 5205,
+ "halter_eindeutig": 2891,
+ "transfers_counted": 6568,
+ "transfers_counted_ab_utc": "2026-12-21T20:14:11.140000+00:00",
+ "eigene_fenster_utc": [
+  [
+   "2026-12-21T20:14:11.140000+00:00",
+   "2026-12-23T12:35:37.725000+00:00"
+  ],
+  [
+   "2026-12-22T08:15:22.306000+00:00",
+   "2026-12-23T16:27:18.152000+00:00"
+  ],
+  [
+   "2026-12-22T08:15:22.306000+00:00",
+   "2026-12-23T21:15:31.012000+00:00"
+  ],
+  [
+   "2026-12-23T08:15:25.172000+00:00",
+   "2026-12-24T19:43:05.121000+00:00"
+  ],
+  [
+   "2026-12-24T08:15:17.804000+00:00",
+   "2026-12-25T19:18:58.819000+00:00"
+  ],
+  [
+   "2026-12-25T08:15:40.311000+00:00",
+   "2026-12-26T18:30:07.015000+00:00"
+  ],
+  [
+   "2026-12-26T08:12:56.680000+00:00",
+   "2026-12-27T18:54:42.083000+00:00"
+  ],
+  [
+   "2026-12-27T08:13:42.013000+00:00",
+   "2026-12-28T22:55:33.250000+00:00"
+  ],
+  [
+   "2026-12-28T08:18:04.322000+00:00",
+   "2026-12-29T20:42:19.016000+00:00"
+  ],
+  [
+   "2026-12-29T08:16:42.102000+00:00",
+   "2026-12-30T20:39:49.016000+00:00"
+  ],
+  [
+   "2026-12-30T08:16:59.862000+00:00",
+   "2026-12-31T20:31:47.202000+00:00"
+  ]
+ ],
+ "transfers_vor_eigenem_fenster_nicht_counted": 12565,
+ "transfers_seit": 19133,
+ "transfers_seit_je_quelle": {
+  "api-tx.jsonl": 2535,
+  "api.kaspa.org": 757,
+  "frueherer lauf": 10102,
+  "eigener knoten": 5233,
+  "tx.jsonl": 506
+ },
+ "transfers_je_token_summiert": 19319,
+ "transfer_tx_ohne_bewiesenen_token_seit": 0,
+ "token_outputs_nicht_bewiesen": 161,
+ "token_outputs_nicht_bewiesen_kas": 1287.48,
+ "tokens_mit_unbewiesenen_outputs": 155,
+ "covenant_utxos_gesamt": 27902,
+ "covenant_utxos_nicht_dekodiert": 19289,
+ "covenant_utxos_nicht_dekodiert_kas": 3220180.07897403,
+ "covenant_ids_nicht_dekodiert": 2096,
+ "lebende_outputs_ohne_erzeugende_tx": 0,
+ "templates": 12,
+ "tx_gelesen": 29319,
+ "stichzeit": "2026-12-31T12:00:00Z",
+ "transfers_seit_utc": "2026-10-21T00:00:00Z"
+}

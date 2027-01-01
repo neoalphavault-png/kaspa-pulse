@@ -1,0 +1,78 @@
+{
+  "hauptstichblock": "7301a751d7de5d5b0e03693bbdaed2bfaefb77093258e85f03b18274b2065c5a",
+  "hauptstichzeit": "2026-12-31T12:00:00.000Z",
+  "kettenspitze_zeit": "2026-12-31T20:31:47.202Z",
+  "netz": "mainnet",
+  "pruning_punkt": "00c194e8989545bea4581c15a036f360254ecee75a8f76c46b3b6ef4fbb6c314",
+  "pruning_punkt_zeit": "2026-12-30T08:16:59.143Z",
+  "stichzeiten": [
+    {
+      "bestand": {
+        "alle_utxos": {
+          "sompi": "2788603157559993271",
+          "utxos": 65977958
+        },
+        "mit_covenant_id": {
+          "sompi": "358773313889361",
+          "utxos": 27902
+        },
+        "p2sh": {
+          "sompi": "18349513855986804",
+          "utxos": 227849
+        },
+        "p2sh_ohne_covenant_id": {
+          "sompi": "17990740542097443",
+          "utxos": 199947
+        }
+      },
+      "kettenindex": 134529,
+      "stichblock": "7301a751d7de5d5b0e03693bbdaed2bfaefb77093258e85f03b18274b2065c5a",
+      "stichblock_daa": 632976069,
+      "stichblock_zeit": "2026-12-31T11:59:59.711Z",
+      "stichzeit": "2026-12-31T12:00:00.000Z"
+    }
+  ],
+  "virtual_bestand": {
+    "alle_utxos": {
+      "sompi": "2788659466127392951",
+      "utxos": 66062345
+    },
+    "mit_covenant_id": {
+      "sompi": "359391998553962",
+      "utxos": 27935
+    },
+    "p2sh": {
+      "sompi": "18355161144101803",
+      "utxos": 227839
+    },
+    "p2sh_ohne_covenant_id": {
+      "sompi": "17995769185547841",
+      "utxos": 199906
+    }
+  },
+  "virtual_daa": 633282859,
+  "werkzeug": "kp-stichzeit 0.1.0, rusty-kaspa v2.1.0",
+  "zweitpruefung": {
+    "bestand": {
+      "alle_utxos": {
+        "sompi": "2788603157559993271",
+        "utxos": 65977958
+      },
+      "mit_covenant_id": {
+        "sompi": "358773313889361",
+        "utxos": 27902
+      },
+      "p2sh": {
+        "sompi": "18349513855986804",
+        "utxos": 227849
+      },
+      "p2sh_ohne_covenant_id": {
+        "sompi": "17990740542097443",
+        "utxos": 199947
+      }
+    },
+    "fehler": 0,
+    "identisch_mit_rueckweg": true,
+    "weg": "pruning-punkt plus diffs vorwaerts"
+  }
+}
