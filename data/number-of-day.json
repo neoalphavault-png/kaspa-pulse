@@ -1,26 +1,26 @@
 {
-  "issue": "DEC 31 2026",
+  "issue": "JAN 1 2027",
   "eyebrow": "NUMBER OF THE DAY",
-  "value": "1.59M",
-  "value_label": "new KAS per day on 31 dec",
-  "headline": "*half* the new coins\nof a year ago.",
+  "value": "about 3",
+  "value_label": "days until the next kaspa reward cut, around 4 jan, an estimate, the step is set by daa score",
+  "headline": "bitcoin waits *471 days*.\nkaspa cuts 15 times before then.",
   "panes": [
     {
       "kind": "compare",
-      "title": "NEW KAS PER DAY",
-      "sub": "computed from the emission schedule",
+      "title": "TIME TO THE NEXT REDUCTION",
+      "sub": "counted from 1 jan, in days",
       "rows": [
         {
-          "label": "31 dec",
-          "sub": "",
-          "value": "1,585,790",
-          "pct": 50.00000000000003,
+          "label": "kaspa",
+          "sub": "monthly",
+          "value": "3",
+          "pct": 0.6595285616201678,
           "tone": "teal"
         },
         {
-          "label": "31 dec 2025",
-          "sub": "",
-          "value": "3,171,580",
+          "label": "bitcoin",
+          "sub": "estimated",
+          "value": "471",
           "pct": 100.0,
           "tone": "grey"
         }
@@ -28,17 +28,16 @@
     },
     {
       "kind": "anchor",
-      "title": "WHY HALF",
+      "title": "WHAT CHANGES",
       "lines": [
-        "twelve monthly steps, *no single halving day*.",
-        "*computed* from the emission schedule."
+        "daily emission drops from 1.59 million to *1.50 million KAS*. no vote, no announcement."
       ]
     }
   ],
-  "sources": "emission schedule",
+  "sources": "api.kaspa.org",
   "site": "kaspapulse.com",
   "post": {
-    "x": "kaspa mints 1,585,790 new KAS a day on 31 dec, computed from the emission schedule. a year earlier it was 3,171,580. twelve monthly steps halve it, there is no single halving day.",
-    "reply": "the full schedule is on kaspapulse.com/kaspa-halving.html."
+    "x": "the next kaspa reward cut lands in about 3 days, around 4 jan, an estimate, the step is set by daa score. bitcoin waits about 471 days for its next one, and kaspa cuts 15 more times before that date. daily emission drops from 1.59 million to 1.50 million KAS, the block reward from 1.8354 to 1.7324.",
+    "reply": "the countdown runs on kaspapulse.com/kaspa-halving.html. the kaspa date and the bitcoin date are both estimates, the kaspa step is set by daa score."
   }
 }
