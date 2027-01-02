@@ -1,11 +1,18 @@
 {
   "netz": "zcash mainnet",
   "quelle": "eigene header ueber p2p",
-  "abruf_utc": "2027-01-01T13:52:46Z",
+  "abruf_utc": "2027-01-02T12:26:56Z",
   "peer_software": [
+    "/Zakura:1.11.0/",
     "/Zebra:8.0.1/"
   ],
-  "gegenproben": [],
+  "gegenproben": [
+    {
+      "agent": "/Zebra:8.0.1/",
+      "verglichen": 500,
+      "gleich": 500
+    }
+  ],
   "pruefungen": [
     "prev-hash-kette",
     "hash <= ziel aus nbits",
@@ -16,10 +23,10 @@
   "nu7_hoehe": 3543405,
   "bereich": {
     "von_hoehe": 3489717,
-    "bis_hoehe": 3738325,
+    "bis_hoehe": 3741576,
     "von_utc": "2026-09-20 06:59:07",
-    "bis_utc": "2027-01-01 13:52:18",
-    "bloecke": 248609
+    "bis_utc": "2027-01-02 12:25:21",
+    "bloecke": 251860
   },
   "vor_nu7": {
     "abstaende": 53687,
@@ -102,16 +109,16 @@
   },
   "vorhersage": null,
   "nach_nu7": {
-    "abstaende": 194920,
+    "abstaende": 198171,
     "gezaehlt": {
       "mittel_s": 25.03,
-      "median_s": 17.0,
+      "median_s": 17,
       "p90_s": 57.0,
       "p99_s": 114.0,
       "laengste_luecke_s": 282,
       "laengste_luecke_vor_block": 3692168,
       "laengste_luecke_utc": "2026-12-19 05:05:50",
-      "anteil_ueber_3T_prozent": 4.68,
+      "anteil_ueber_3T_prozent": 4.67,
       "anteil_ueber_T_ln1000_prozent": 0.089,
       "negativ": 0
     },
@@ -127,12 +134,12 @@
     },
     "bereich": {
       "von_hoehe": 3543406,
-      "bis_hoehe": 3738325
+      "bis_hoehe": 3741576
     },
     "erster_nu7_block_utc": "2026-11-06 02:34:02"
   },
   "einpendeln": {
-    "bloecke_nach_nu7": 194920,
+    "bloecke_nach_nu7": 198171,
     "fenster": 100,
     "toleranz_prozent": 20,
     "halten_bloecke": 1000,
@@ -147,7 +154,7 @@
       "block_nu7_plus_1000": 0.321,
       "block_nu7_plus_5000": 0.326
     },
-    "schwierigkeit_spitze_relativ": 0.416,
+    "schwierigkeit_spitze_relativ": 0.432,
     "berechnet_bei_gleicher_hashrate": 0.333
   }
 }
