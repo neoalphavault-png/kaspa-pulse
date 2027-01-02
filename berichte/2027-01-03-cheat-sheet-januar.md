@@ -4,53 +4,51 @@ Auftrag von Ben vom Sa 2.1.2027. Branch `design/cheat-sheet-monatslauf`, ein PR,
 
 ## Fragen an Ben
 
-### 1. Rang 1 heißt bei der Quelle seit dem 13.12. „unlost.money“. Wie soll Zahl 1 damit umgehen?
+Alle vier Fragen sind entschieden (Ben, 2.1.2027). Offen ist nichts mehr.
 
-Davon hängt ab, ob die Januar-Ausgabe überhaupt erscheinen kann. Ohne deine Entscheidung bricht jeder Lauf wie Lauf 15 bei Zahl 1 ab, auch nach diesem PR.
+| Frage | Entscheidung |
+| --- | --- |
+| 1. Rang 1 trägt seit dem 13.12. das Etikett „unlost.money“ | Weg b, gleich, ohne Zwischenschritt a. Umgesetzt im Nachtrag unten |
+| 2. Zahl 2 „moment“ oder „bestand“ (#380) | bleibt bei „moment“ |
+| 3. Takt und Cron veröffentlichen nie von selbst (#380) | gelöst durch B |
+| 4. D als Zahl 1 gelesen | richtig gelesen |
 
-**Befund:**
-- Rang 1 ist seit dem 12.12. dieselbe Adresse. In den Ranglisten-Abzügen steht sie so:
+## Nachtrag, Zahl 1 ohne Verwahrer (Ben, 2.1.2027)
 
-  | Abzug | Bestand |
-  | --- | --- |
-  | 13.12. | 1,591,076,409 KAS |
-  | 20.12. | 1,591,076,436 KAS |
-  | 27.12. | 1,591,076,437 KAS |
+**Was geändert ist:**
+- **`data/label-kategorien.json`:** neue Kategorie `verwahrer`, die wie eine Börse behandelt wird. Das Etikett der Quelle für Rang 1 steht dort mit Datum 2027-01-02. Nur in dieser Datei steht der Name, nie auf Karte, Seite oder im PDF.
+- **`scripts/kohorte.py`:** `verwahrer` gehört zu den Kategorien, die aus der Kohorte der 100 größten Adressen entfernt werden, wie `boerse`, `pool`, `miner` und `bruecke`. `data/kohorte.json` hat noch keine Messpunkte, also ändert sich keine gespeicherte Reihe.
+- **`scripts/cheat_sheet.py`, Zahl 1:**
+  - Zahl 1 ist die größte Adresse ohne Börsen-, Pool-, Miner-, Brücken- oder Verwahrer-Etikett. Der Lauf sucht in den ersten 50 Rängen und überspringt solche Adressen.
+  - Ein unbekanntes Etikett oder die Kategorie `offen` **vor** der ersten passenden Adresse hält den Lauf weiter an. Die Abbruchzeile nennt dann den Rang.
+  - Die Prüfungen gegen den Kontostand (Einheit, Kontostand größer als 0, mehr als der nächste Rang) gelten jetzt für den gezählten Rang.
+  - Das Deckblatt nennt den gezählten Rang, zum Beispiel „rank 6, counted · 4 jan“.
+  - Bei einem Wert von 1 zu mehr als 18 hat das Münzbild drei Reihen mit kleineren Münzen, damit nichts unter die Bildzeile läuft. Bis 18 bleibt das Bild wie in den Ausgaben 1 bis 3, der Selbsttest vergleicht das.
+- **Ausgaben bis Dezember 2026 behalten ihren Text.** Die Dezember-Seite auf /whales ändert sich durch den Nachtrag nicht, `whales_seite.py --pruefen` meldet „passt“.
 
-- Das Etikett „unlost.money“ führt die Kaspa REST API seit dem Abzug vom 13.12. Es steht nicht in `data/label-kategorien.json`, deshalb hält der Lauf an.
-- Laut Presse ist unlost.money eine Rückholplattform. Sie hat am 12.12. rund 1,59 Mrd. KAS aus 71 Wallets übernommen und zahlt seit dem 26.12. an Besitzer aus, die ihren Anspruch belegen ([Cryptobriefing](https://cryptobriefing.com/kaspa-wallet-emptied-ledger-signing-bug/), [TechFlow](https://techflowpost.com/en-US/newsletter/151310/unlost-money-first-1-04m-kas-fully-returned-1-586b-kas-verified), [RootData](https://www.rootdata.com/news/882125)).
-- Die 71 Wallets habe ich nicht selbst gezählt. Nach der Regel „neue Etiketten nicht raten“ habe ich die Kategorie nicht eingetragen.
+**Die Karte ab Januar**, Probe mit den Rängen aus dem Abzug vom 27.12., Stichtag 4.1.2027 angenommen:
 
-**Drei Wege:**
-- **a) Kategorie `sonstige`.** Zahl 1 zeigt dann Rang 1 wie bisher, rund 5.7 %, ohne Etikett auf der Karte.
-  - Aufwand: eine Zeile in `data/label-kategorien.json`. Damit geht der Januar am Mo 4.1.
-  - Nachteil: Die Karte fragt „how much does the biggest wallet hold?“, und die Antwort ist ein Verwahrer fremder Coins.
-- **b) Neue Kategorie `verwahrer`, die wie eine Börse behandelt wird.** Zahl 1 nimmt dann die größte Adresse ohne Börsen-, Pool-, Brücken- oder Verwahrer-Etikett.
-  - Im Abzug vom 27.12. wäre das Rang 6 mit 615,527,852 KAS, etwa 2.2 %. Rang 2 bis 5 tragen Börsen-Etiketten (Gate.io, Kraken, Kraken, Bybit).
-  - Die Karte müsste das in einem Satz sagen. Der Wert fällt von 5.7 % auf etwa 2.2 %, also gehört eine Bruchzeile dazu.
-  - Aufwand: etwa drei Stunden mit Selbsttest, als Nachtrag zu diesem PR.
-- **c) Kategorie `offen`.** Der Lauf hält weiter an, die Januar-Ausgabe kommt nicht.
+- **Satz:** „the biggest wallet without an exchange, pool, bridge or custodian label holds about one in every 45 KAS, rank 6 of the 10,000 largest addresses on 4 jan 2027.“
+- **How to read it, die Bruchzeile:** „the last edition counted rank 1 of the list on 12 dec 2026. this edition leaves out addresses with an exchange, pool, bridge or custodian label, so this number does not continue it.“
+- **Signal to watch:** „large amounts leaving it, or a different address at the top.“
+- Kein Name, keine Besitzer, keine Motive. Der Selbsttest prüft, dass weder das Etikett noch Börsennamen noch eine Adresse in Ergebnis, Karte, PDF oder Teaser stehen. Die Textregeln von `content_wache` sind grün.
+- Die Bruchzeile steht nur in der ersten Ausgabe mit der neuen Regel. Ab Februar steht dort, wie gezählt wird.
 
-**Empfehlung:** b, weil es zur bisherigen Regel passt. Börsen zählen nicht als „biggest wallet“, weil sie fremde Coins halten, und ein Verwahrer tut das auch. Wenn der Januar unbedingt am Montag stehen muss, a für Januar und b ab Februar.
+**Neue Fälle im Selbsttest** (`cheat_sheet.py --selbsttest`, 0 Fehler):
+- Verwahrer und Börsen werden übersprungen, die größte Adresse ohne solches Etikett zählt.
+- Die Karte sagt die Regel in einem Satz.
+- Der Bruch zur Dezember-Ausgabe steht in einer Zeile mit Datum.
+- Kein Name des Verwahrers, keine Adresse, keine Doppelpunkte, Gedankenstriche oder Pfeile.
+- Die Karte besteht die Textregeln.
+- Im Februar gibt es keine Bruchzeile mehr, die Regel bleibt.
+- Rang 1 mit Börsen-Etikett wird übersprungen (bisher hielt der Lauf an).
+- Ein unbekanntes Etikett vor der ersten passenden Adresse hält an, mit Rang.
+- Nur Börsen unter den ersten 50 bricht ab.
+- Münzbild 18, 45 und 60: alle Münzen über der Bildzeile.
+- Das Deckblatt nennt den gezählten Rang.
+- PDF und Teaser tragen keinen Namen des Verwahrers.
 
-### 2. Aus #380, Frage 2: Bleibt Zahl 2 bei der Lesart „moment“, oder geht sie auf „bestand“?
-
-- **Worum es geht:** Zahl 2 (KAS auf Börsen) liest den Wochenpunkt „Sonntag“ als die Messung kurz nach Mitternacht am Sonntag. Die Zahlen 3 und 4 nehmen die Messung am Montag.
-- **Empfehlung:** bei „moment“ bleiben.
-  - Ein Wechsel verschiebt jeden Wochenpunkt um einen Tag, auch die schon veröffentlichten der Ausgaben 1 bis 3.
-  - Gewonnen wäre nur ein gleicher Tag mit Zahl 3 und 4. Der Stichtag steht auf jeder Karte ohnehin dabei.
-  - Seit #380 fehlt kein Sonntag mehr.
-
-### 3. Aus #380, Frage 3: Takt und Cron veröffentlichen nie von selbst
-
-- Das löst dieser PR, siehe B.
-- **Empfehlung:** so mergen und c2 nachziehen.
-
-### 4. Aufgabe D, wie ich sie gelesen habe
-
-- „Zahl 5 Top 5 wallets“ passt zu keiner Karte im Cheat Sheet. Zahl 5 ist die Reward-Stufe, „Top 5 wallets“ war das Karussell vom 12.12., und der Wechsel auf Rang 1 betrifft Zahl 1.
-- Ich habe D deshalb als **Zahl 1** gelesen, siehe D unten.
-- Meinst du das Karussell, sag Bescheid.
+Die Selbsttests von `whales_seite`, `richlist_log` (51 Fälle) und `weekly_facts` sind grün. `kohorte.py --selbsttest` meldet einen Fehler, „data/kohorte.json auf stand“. Den meldet `main` genauso, er kommt nicht aus diesem PR.
 
 ## A. Ursache von Lauf 15
 
@@ -126,7 +124,7 @@ Nichts ist in `data/` oder auf der Webseite geschrieben.
 ## C. Januar nachholen
 
 **Voraussetzungen:**
-- Frage 1 ist entschieden und die Kategorie für „unlost.money“ steht in `data/label-kategorien.json`.
+- Frage 1 ist entschieden (Weg b) und steht mit diesem PR in `data/label-kategorien.json`.
 - Dieser PR ist gemergt.
 - `CHEAT_SHEET_LIVE` steht auf `scharf`. Lesen konnte ich die Variable nicht, der Proxy sperrt den Pfad. Lauf 14 hat am 12.12. veröffentlicht, also stand sie damals auf „scharf“.
 
@@ -144,7 +142,7 @@ Nichts ist in `data/` oder auf der Webseite geschrieben.
 
   | Zahl | Stichtag |
   | --- | --- |
-  | 1 größte Wallet | 4.1.2027, Rangliste höchstens 2 Tage alt, Umlauf vom selben Tag |
+  | 1 größte Wallet ohne Börsen-, Pool-, Brücken- oder Verwahrer-Etikett | 4.1.2027, Rangliste höchstens 2 Tage alt, Umlauf vom selben Tag. Nach dem Abzug vom 27.12. wäre es Rang 6 mit etwa 2.2 %, den Wert zählt der Lauf |
   | 2 KAS auf Börsen | der letzte Wochenpunkt (Sonntag) vor dem Lauf |
   | 3 unbewegt | der letzte volle Tag, 3.1. |
   | 4 Halter ab 100 KAS | der letzte Wochenpunkt |
@@ -154,7 +152,7 @@ Nichts ist in `data/` oder auf der Webseite geschrieben.
   | 8 Covenants | der letzte Wochenpunkt |
 
 - **Offen auf /whales:** die Zahlen 1, 2, 4 und 7, gesperrt bleiben 3, 5, 6 und 8. Die Seite sagt „4 of the 8 are open here“.
-- Die Bruchzeile vom 12.12. erscheint im Januar nicht mehr, der Selbsttest „januar-ausgabe ohne bruchzeile“ prüft das.
+- Die Bruchzeile vom 12.12. erscheint im Januar nicht mehr. Stattdessen nennt Zahl 1 den Bruch zur Dezember-Ausgabe: „the last edition counted rank 1 of the list on 12 dec 2026. …“. Das Deckblatt sagt „rank 6, counted · 4 jan“, falls Rang 6 der erste passende bleibt.
 
 ## D. Zahl 1 und die offenen Zahlen
 
