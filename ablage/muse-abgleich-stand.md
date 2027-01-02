@@ -1,22 +1,22 @@
-# Muse-Abgleich, Lauf Freitag 01.01.2027 07:51 Berlin
+# Muse-Abgleich, Lauf Samstag 02.01.2027 07:51 Berlin
 
 ## FÜR DAS FENSTER
 
-Status: grün. Ein neuer Entwurf geprüft, PASS. Keine offene Zahlenanfrage.
+Status: gelb. Ein neuer Entwurf geprüft, FIX. Keine offene Zahlenanfrage.
 
 | Was | Bei Ben | Fundstelle |
 |---|---|---|
-| Zusätzlicher Beitrag für 01.01.2027 hat PASS, die übliche Freigabe über Muse steht noch aus, vorgeschlagen ist 09:00 | nein | review/2027-01-01-happy-new-year.md |
-| Ab 03.01.2027 liegt noch kein Entwurf und keine Zahlenanfrage von Muse vor | nein | drafts/, plan/requests/ |
+| Karussell und Teil-Story für 03.01.2027 haben FIX mit vier Stellen, die Link-Story hat PASS. Zweites Review im Lauf am 03.01. gegen 07:47, geplant ist 13:00 | nein | review/2027-01-03-sunday-reading.md |
+| Ab 04.01.2027 liegt noch kein Entwurf und keine Zahlenanfrage von Muse vor | nein | drafts/, plan/requests/ |
 
 Für das Fenster: 2 Zeilen
 
 ## Lauf
 
-- Reviews: 1 PASS, 0 FIX
-- Bilder angesehen, Video nicht angesehen (liegt nicht im Repo)
+- Reviews: 0 PASS, 1 FIX (Link-Story und Community-Zeile darin PASS)
+- Bilder angesehen
 - Beantwortete Anfragen: 0, keine offen
 - Ausreißerliste: nein (nur montags und donnerstags)
 - Wochenreview: nein (nur montags)
-- Offene Punkte: Entwürfe und Zahlenanfrage ab 03.01.2027 fehlen
+- Offene Punkte: neue Fassung für 03.01.2027, Entwürfe und Zahlenanfrage ab 04.01.2027
 - Fundstellen liegen im Repo kaspapulse-instagram
