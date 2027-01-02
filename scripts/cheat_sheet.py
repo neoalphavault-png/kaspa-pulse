@@ -855,7 +855,7 @@ def karte_1(ex, ex_pct, ex_eins_von):
                     signal="large amounts leaving it, and where they land.",
                     src="counted by kaspa pulse · supply as of %s" % tag_lang(ex["umlauf_stichtag"]))
     plain = ("the biggest wallet holds about one in every %d KAS. it is rank 1 of the 10,000 "
-             "largest addresses on %s." % (ex_eins_von, tag_kurz(ex["stichtag"])))
+             "largest addresses on %s." % (ex_eins_von, tag_lang(ex["stichtag"])))
     if ex.get("etikett") == "entity x":
         plain += " explorers call it entity x."
     b = ex.get("bruch")
@@ -863,7 +863,7 @@ def karte_1(ex, ex_pct, ex_eins_von):
         nerd = ("until %s this was the address labelled %s. that day its whole balance of %s KAS went "
                 "out of it in %d transactions%s. since then a different address is rank 1, so this "
                 "number does not continue the last edition."
-                % (tag_kurz(b["tag"]), b["etikett"], fmt(b["kas"]), b["tx"],
+                % (tag_lang(b["tag"]), b["etikett"], fmt(b["kas"]), b["tx"],
                    (" " + b["spanne"]) if b.get("spanne") else ""))
     else:
         nerd = ("we read the list of the 10,000 largest addresses, the balance of rank 1 and the "
@@ -1486,11 +1486,86 @@ def teaser_rendern(p, edition, ordner):
     return pngs[:4], pngs[4:], fehler
 
 
-def festschreiben(p, edition, pdf, log=None, pfad=LOG):
+# ---------------------------------------------------------------- monatslauf
+#
+# WER AM 1. VEROEFFENTLICHT (Ben, 02.01.2027). Bis Januar veroeffentlichte am
+# 1. keiner der drei Wege von selbst: der Takt von c2 gab "veroeffentlichen"
+# nicht mit, und die zwei Crons bauten nur genau um 09:00 Berlin, kamen aber
+# 6 bis 20 Stunden zu spaet. Jetzt entscheidet monatslauf() an einer Stelle:
+#   takt (c2, am 1. 09:00)   veroeffentlicht, wenn CHEAT_SHEET_LIVE scharf ist,
+#                            heute der 1. in Berlin ist und der Monat noch keine
+#                            Ausgabe hat
+#   schedule (GitHub, Ersatz) nur am 1. in Berlin und nur, wenn der Monat noch
+#                            keine Ausgabe hat, sonst still ohne Bau. Dann wie der Takt
+#   von hand                 veroeffentlicht nur mit veroeffentlichen und scharf
+# Ohne scharf baut jeder Weg nur und schickt das Paket VON HAND, wie bisher.
+# Eine zweite Ausgabe am selben Berliner Tag gibt es nie, auch nicht von Hand,
+# und festschreiben() prueft das ein zweites Mal.
+
+def berlin(t):
+    from zoneinfo import ZoneInfo
+    return t.astimezone(ZoneInfo("Europe/Berlin"))
+
+
+def ausgabe_des_monats(log, monat):
+    return [e for e in (log or {}).get("editionen", []) if e.get("monat") == monat]
+
+
+def heute_schon_veroeffentlicht(log, jetzt):
+    """Die Ausgabe, die am selben Berliner Tag wie jetzt festgeschrieben wurde, oder None."""
+    tag = berlin(jetzt).date()
+    for e in (log or {}).get("editionen", []):
+        g = e.get("gebaut_utc")
+        if g and berlin(dt.datetime.fromisoformat(g.replace("Z", "+00:00"))).date() == tag:
+            return e
+    return None
+
+
+def monatslauf(ereignis, start, veroeffentlichen, live, jetzt, log, probe=False):
+    """{"dran": bool, "scharf": bool, "grund": str}. dran=False heisst: still
+    und gruen enden, nichts bauen, nichts melden."""
+    b = berlin(jetzt)
+    monat = b.strftime("%Y-%m")
+    erster = b.day == 1
+    schon_monat = ausgabe_des_monats(log, monat)
+    schon_heute = heute_schon_veroeffentlicht(log, jetzt)
+    scharf_ok = live == "scharf"
+    if ereignis == "schedule":
+        if not erster:
+            return {"dran": False, "scharf": False,
+                    "grund": "ersatzlauf am %s berlin, nachgeholt wird nur am 1." % b.date().isoformat()}
+        if schon_monat:
+            return {"dran": False, "scharf": False,
+                    "grund": "ausgabe %d fuer %s steht schon im log, nichts nachzuholen"
+                             % (schon_monat[-1]["n"], monat)}
+        scharf = scharf_ok
+        grund = "ersatzlauf am 1., noch keine ausgabe fuer %s" % monat
+    elif start == "takt":
+        scharf = scharf_ok and erster and not schon_monat
+        grund = ("takt am 1., noch keine ausgabe fuer %s" % monat if erster and not schon_monat
+                 else "takt, aber %s" % ("nicht der 1." if not erster else "der monat hat schon eine ausgabe"))
+    else:
+        scharf = scharf_ok and bool(veroeffentlichen)
+        grund = "von hand, veroeffentlichen %s" % ("an" if veroeffentlichen else "aus")
+    if probe:
+        scharf, grund = False, grund + ", probe veroeffentlicht nie"
+    if scharf and schon_heute:
+        scharf = False
+        grund += ", aber ausgabe %d ist heute schon veroeffentlicht" % schon_heute["n"]
+    if not scharf_ok:
+        grund += ", CHEAT_SHEET_LIVE ist nicht scharf"
+    return {"dran": True, "scharf": scharf, "grund": grund}
+
+
+def festschreiben(p, edition, pdf, log=None, pfad=LOG, jetzt=None):
     """Die Ausgabe in das Log eintragen und das Datei unter der Adresse der
     Webseite ersetzen. Nur hier, nie beim bloßen Bauen: ein Probelauf darf
     keine Nummer verbrauchen und die Seite nicht anfassen."""
     log = log if log is not None else edition_log(pfad)
+    schon = heute_schon_veroeffentlicht(log, jetzt or dt.datetime.now(dt.timezone.utc))
+    if schon:
+        raise Abbruch("ausgabe %d ist heute schon veroeffentlicht, eine zweite am selben tag gibt es nicht"
+                      % schon["n"])
     monat = p["stand"][:7]
     eds = [e for e in log.get("editionen", []) if e["monat"] != monat]
     eds.append({"n": edition, "monat": monat,
@@ -1710,6 +1785,10 @@ def main(argv=None):
     ap.add_argument("--melden", action="store_true",
                     help="pdf und deckblatt melden, scharf nach #ops-log, sonst VON HAND nach #moderator-only")
     ap.add_argument("--selbsttest", action="store_true")
+    ap.add_argument("--monatslauf", action="store_true",
+                    help="nur entscheiden, ob gebaut und veroeffentlicht wird (EREIGNIS, START, "
+                         "VEROEFFENTLICHEN, CHEAT_SHEET_LIVE, PROBE aus der umgebung), schreibt dran= und "
+                         "scharf= nach GITHUB_OUTPUT")
     ap.add_argument("--korrektur-senkung", action="store_true",
                     help="korrigierte fassung einer veroeffentlichten ausgabe (--aus, --edition): nur zahl 5 "
                          "neu fuer heute (oder --stand), pdf, log mit korrektur, /whales")
@@ -1718,6 +1797,18 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.selbsttest:
         return selbsttest()
+    if a.monatslauf:
+        env = os.environ
+        e = monatslauf(env.get("EREIGNIS", ""), env.get("START", "hand"),
+                       env.get("VEROEFFENTLICHEN", "") == "true", env.get("CHEAT_SHEET_LIVE", ""),
+                       dt.datetime.now(dt.timezone.utc), edition_log(),
+                       probe=env.get("PROBE", "") == "true")
+        print("monatslauf, dran %s, scharf %s, %s" % ("ja" if e["dran"] else "nein",
+                                                     "ja" if e["scharf"] else "nein", e["grund"]))
+        if env.get("GITHUB_OUTPUT"):
+            with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                fh.write("dran=%d\nscharf=%s\n" % (1 if e["dran"] else 0, "ja" if e["scharf"] else "nein"))
+        return 0
     if a.teaser:
         p = _json(a.aus or PROBE_FEST)
         if "probe" in p and "zahlen" not in p:
@@ -2254,7 +2345,7 @@ def selbsttest():
            z_neu["balance"] == 1591076403.2 and z_neu["stichtag"] == z_neu["umlauf_stichtag"] == "2026-12-12"
            and z_neu["umlauf"] == 27.857e9 and z_neu["etikett"] is None, z_neu)
         ok("zahl 1, rang 1 wechselt, die karte nennt den bruch vom 12.12., nur gezaehltes",
-           "until 12 dec this was the address labelled entity x" in k_neu["nerd"]
+           "until 12 dec 2026 this was the address labelled entity x" in k_neu["nerd"]
            and "its whole balance of 1,585,601,887 KAS went out of it in 7 transactions within one second"
            in k_neu["nerd"] and "1,585,601,888" not in k_neu["nerd"] and "8 transactions" not in k_neu["nerd"]
            and "a different address is rank 1" in k_neu["nerd"]
@@ -2305,6 +2396,49 @@ def selbsttest():
     ok("der naechste monat zaehlt hoch", naechste_edition(lg, "2026-11") == 2)
     ok("derselbe monat behaelt seine nummer", naechste_edition(lg, "2026-10") == 1)
     ok("ohne log faengt es bei eins an", naechste_edition({}, "2026-10") == 1)
+
+    # monatslauf (Ben, 02.01.2027): veroeffentlicht nur mit scharf, nachholen nur einmal
+    utc = dt.timezone.utc
+    t1 = dt.datetime(2027, 2, 1, 8, 0, tzinfo=utc)              # 09:00 berlin am 1.2.
+    leer = {"editionen": [{"n": 4, "monat": "2027-01", "gebaut_utc": "2027-01-04T10:00:00+00:00"}]}
+    mit_feb = {"editionen": leer["editionen"] + [{"n": 5, "monat": "2027-02",
+                                                   "gebaut_utc": "2027-02-01T08:03:00+00:00"}]}
+    ok("takt am 1. mit scharf veroeffentlicht", monatslauf("workflow_dispatch", "takt", False, "scharf", t1, leer)
+       == {"dran": True, "scharf": True, "grund": "takt am 1., noch keine ausgabe fuer 2027-02"})
+    ok("takt am 1. ohne scharf baut nur", monatslauf("workflow_dispatch", "takt", False, "", t1, leer)["scharf"]
+       is False and monatslauf("workflow_dispatch", "takt", False, "trocken", t1, leer)["dran"] is True)
+    ok("takt am 2. (nachgeholt von c2) baut nur", monatslauf(
+        "workflow_dispatch", "takt", False, "scharf", t1 + dt.timedelta(days=1), leer)["scharf"] is False)
+    ok("ersatz-cron am 1. 17:18 berlin holt nach, wenn der monat leer ist",
+       monatslauf("schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 16, 18, tzinfo=utc), leer)
+       == {"dran": True, "scharf": True, "grund": "ersatzlauf am 1., noch keine ausgabe fuer 2027-02"})
+    ok("ersatz-cron ohne scharf baut nur", monatslauf(
+        "schedule", "", False, "", dt.datetime(2027, 2, 1, 16, 18, tzinfo=utc), leer)["scharf"] is False)
+    e2 = monatslauf("schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 16, 18, tzinfo=utc), mit_feb)
+    ok("nachholen nur einmal, ersatz-cron nach der ausgabe endet still", e2["dran"] is False
+       and "steht schon" in e2["grund"], e2)
+    ok("ersatz-cron am 2. 00:30 berlin endet still", monatslauf(
+        "schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 23, 30, tzinfo=utc), leer)["dran"] is False)
+    ok("23:59 berlin am 1. holt noch nach", monatslauf(
+        "schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 22, 59, tzinfo=utc), leer)["scharf"] is True)
+    e3 = monatslauf("workflow_dispatch", "hand", True, "scharf", dt.datetime(2027, 2, 1, 15, 0, tzinfo=utc), mit_feb)
+    ok("zweite ausgabe am selben tag auch von hand nicht", e3["scharf"] is False and "heute schon" in e3["grund"], e3)
+    ok("von hand am 4.1. mit veroeffentlichen und scharf", monatslauf(
+        "workflow_dispatch", "hand", True, "scharf", dt.datetime(2027, 1, 4, 9, 0, tzinfo=utc),
+        {"editionen": [{"n": 3, "monat": "2026-12", "gebaut_utc": "2026-12-12T13:00:00+00:00"}]})["scharf"] is True)
+    ok("von hand ohne veroeffentlichen oder ohne scharf nie", not monatslauf(
+        "workflow_dispatch", "hand", False, "scharf", t1, leer)["scharf"]
+       and not monatslauf("workflow_dispatch", "hand", True, "", t1, leer)["scharf"])
+    ok("probe veroeffentlicht nie", not monatslauf("workflow_dispatch", "hand", True, "scharf", t1, leer,
+                                                   probe=True)["scharf"])
+    import tempfile as _tf2
+    with _tf2.TemporaryDirectory() as td:
+        try:
+            festschreiben({"stand": "2027-02-01"}, 5, Path(td) / "x.pdf", log=mit_feb, pfad=Path(td) / "l.json",
+                          jetzt=dt.datetime(2027, 2, 1, 19, 0, tzinfo=utc))
+            ok("festschreiben verweigert die zweite ausgabe am selben tag", False)
+        except Abbruch as exc:
+            ok("festschreiben verweigert die zweite ausgabe am selben tag", "heute schon" in str(exc))
 
     print("%d fehler" % len(fehler))
     return 1 if fehler else 0

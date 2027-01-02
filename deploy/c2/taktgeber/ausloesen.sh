@@ -89,12 +89,14 @@ case "$1" in
     "$HIER/takt.sh" "$REPO_PULSE" weeklynumbers.yml "dry_run=${WN_DRY_RUN:-true}"
     ;;
   cheat-sheet)
-    # Einmal im Monat. Der Workflow baut und schickt PDF und Deckblatt nach
-    # #moderator-only; die Datei der Webseite ersetzt er nur, wenn die
-    # Variable CHEAT_SHEET_LIVE auf "scharf" steht. Der Takt gibt dazu
-    # nichts mit, damit hier keine zweite Stelle entsteht, an der das
-    # Veroeffentlichen haengt.
-    "$HIER/takt.sh" "$REPO_PULSE" cheat-sheet.yml
+    # Einmal im Monat, am 1. um 09:00 Berlin. start=takt sagt dem Workflow,
+    # dass der Monatslauf kommt (Ben, 02.01.2027). Veroeffentlicht wird nur,
+    # wenn zusaetzlich die Variable CHEAT_SHEET_LIVE auf "scharf" steht, heute
+    # der 1. ist und der Monat noch keine Ausgabe hat. Sonst baut der Lauf
+    # und schickt PDF und Deckblatt VON HAND nach #moderator-only. Bis
+    # Januar gab der Takt nichts mit, und der Workflow verlangte von einem
+    # Dispatch zusaetzlich veroeffentlichen, das der Takt nie setzte.
+    "$HIER/takt.sh" "$REPO_PULSE" cheat-sheet.yml start=takt
     ;;
   number-of-day)
     "$HIER/takt.sh" "$REPO_PULSE" number-of-day.yml
