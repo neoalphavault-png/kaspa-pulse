@@ -224,7 +224,14 @@ def _json(pfad):
 # im log oder in einer meldung. traegt rang 1 bei der quelle ein etikett aus
 # diesen kategorien (data/label-kategorien.json) oder ein unbekanntes, haelt
 # der lauf an und Ben entscheidet.
-ZAHL1_HALT = ("boerse", "pool", "miner", "bruecke", "offen")
+# Zahl 1 ab Januar 2027 (Ben, 02.01.2027): die groesste adresse ohne boersen-,
+# pool-, miner-, brueckengetikett oder verwahrer-etikett. Solche raenge werden
+# uebersprungen. Ein unbekanntes etikett oder "offen" davor haelt an, denn
+# dann ist nicht klar, ob der rang zaehlt.
+ZAHL1_UEBERSPRINGEN = ("boerse", "pool", "miner", "bruecke", "verwahrer")
+ZAHL1_HALT = ("offen",)
+ZAHL1_TIEFE = 50                      # so tief wird in der rangliste gesucht
+ZAHL1_REGEL_AB = "2027-01-01"         # erste ausgabe mit dieser regel
 ZAHL1_EINHEIT = 0.01                  # rang 1 laut liste gegen seinen kontostand, ein prozent
 ZAHL1_LISTE_TAGE = 2                  # so alt darf die rangliste hoechstens sein
 # der bruch vom 12.12.2026, gezaehlt aus der kaspa rest api: 7 abgaenge in
@@ -279,34 +286,50 @@ def z_entityx(heute, rangliste=None, jetzt=None, log_pfad=None):
     if (jetzt - stand).days >= ZAHL1_LISTE_TAGE:
         raise Abbruch("zahl 1, rangliste vom %s ist aelter als %d tage"
                       % (stand.date().isoformat(), ZAHL1_LISTE_TAGE))
-    erster = liste[0]
+    tabelle = kohorte.lade_tabelle()
+    wahl = None
+    for i, e in enumerate(liste[:ZAHL1_TIEFE]):
+        label = names.get(e["address"])
+        etikett = None
+        if label is not None:
+            kat, bekannt = kohorte.kategorie(rl.maske(label), tabelle)
+            if not bekannt or kat in ZAHL1_HALT:
+                raise Abbruch("zahl 1, rang %d traegt bei der quelle das etikett %s (kategorie %s), "
+                              "Ben entscheidet" % (i + 1, kohorte.zeige_label(label), kat or "unbekannt"))
+            if kat in ZAHL1_UEBERSPRINGEN:
+                continue
+            if kat == "entity_x":
+                etikett = "entity x"
+        wahl = (i, e, etikett)
+        break
+    if wahl is None:
+        raise Abbruch("zahl 1, unter den ersten %d adressen keine ohne boersen-, pool-, brueckengetikett "
+                      "oder verwahrer-etikett" % ZAHL1_TIEFE)
+    i, erster, etikett = wahl
+    rang = i + 1
     adr = erster["address"]
-    label = names.get(adr)
-    etikett = None
-    if label is not None:
-        kat, bekannt = kohorte.kategorie(rl.maske(label), kohorte.lade_tabelle())
-        if not bekannt or kat in ZAHL1_HALT:
-            raise Abbruch("zahl 1, rang 1 traegt bei der quelle das etikett %s (kategorie %s), "
-                          "Ben entscheidet" % (kohorte.zeige_label(label), kat or "unbekannt"))
-        if kat == "entity_x":
-            etikett = "entity x"
     bal = tg.m_balance(adr)
     # ein leerer kontostand ist keine zahl fuer die karte (Ben, 12.12.2026)
     if not bal > 0:
-        raise Abbruch("zahl 1, kontostand von rang 1 ist %s KAS laut kaspa rest api" % fmt(bal))
+        raise Abbruch("zahl 1, kontostand von rang %d ist %s KAS laut kaspa rest api" % (rang, fmt(bal)))
     abw = erster["amount"] / bal - 1
     if abs(abw) > ZAHL1_EINHEIT:
-        raise Abbruch("zahl 1, rang 1 laut rangliste %s KAS, kontostand %s KAS, abweichung %+.2f%%"
-                      % (fmt(erster["amount"]), fmt(bal), 100 * abw))
-    if len(liste) > 1 and bal < liste[1]["amount"]:
-        raise Abbruch("zahl 1, rang 1 haelt live weniger als rang 2 laut rangliste")
+        raise Abbruch("zahl 1, rang %d laut rangliste %s KAS, kontostand %s KAS, abweichung %+.2f%%"
+                      % (rang, fmt(erster["amount"]), fmt(bal), 100 * abw))
+    if len(liste) > i + 1 and bal < liste[i + 1]["amount"]:
+        raise Abbruch("zahl 1, rang %d haelt live weniger als rang %d laut rangliste" % (rang, rang + 1))
     circ = tg.m_supply()[0]
     vor = _vorausgabe_stichtag(heute, log_pfad)
     bruch = dict(BRUCH) if (vor and vor < BRUCH["tag"] <= heute.isoformat()
                             and etikett != BRUCH["etikett"]) else None
+    # die erste ausgabe mit der neuen regel nennt den bruch zur vorausgabe
+    if not bruch and vor and vor < ZAHL1_REGEL_AB <= heute.isoformat() and rang != 1:
+        bruch = {"art": "regel", "tag": vor}
     return {"stichtag": heute.isoformat(), "balance": bal, "umlauf": circ,
             "umlauf_stichtag": heute.isoformat(), "rangliste_stand": stand.date().isoformat(),
-            "rang": 1, "etikett": etikett, "bruch": bruch}
+            "rang": rang, "etikett": etikett, "bruch": bruch,
+            "regel": ("ohne boerse, pool, bruecke, verwahrer"
+                      if heute.isoformat() >= ZAHL1_REGEL_AB or rang != 1 else None)}
 
 
 def umlauf_je_tag(tage, jetzt=None, umlauf_jetzt=None, emission=None):
@@ -583,16 +606,23 @@ def grund(x, y, s, size, anchor="start", rand=8):
 
 def g_coins(eins_von):
     """Ein Kreis je Anteil, der erste leuchtet. eins_von kommt aus 100/pct."""
-    n, cols, r, gap = eins_von, 9, 38, 22
+    n, cols, r, gap, zeile = eins_von, 9, 38, 22, 30
+    if n > 18:
+        # ab januar 2027 kann zahl 1 "one in 45" heissen (Ben, 02.01.2027). bis 18
+        # bleibt das bild wie in den ausgaben 1 bis 3, darueber drei reihen mit
+        # kleineren muenzen, damit nichts unter die bildzeile laeuft
+        cols = -(-n // 3)
+        gap, zeile = 12, 14
+        r = min(38, (W - (cols - 1) * gap) / (2 * cols))
     out = []
     x0 = (W - (cols * 2 * r + (cols - 1) * gap)) / 2 + r
     for i in range(n):
         cx = x0 + (i % cols) * (2 * r + gap)
-        cy = 50 + (i // cols) * (2 * r + 30)
+        cy = 50 + (i // cols) * (2 * r + zeile)
         if i == 0:
             out.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (cx, cy, r, ACC))
             out.append('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" '
-                       'stroke-width="3" opacity=".45"/>' % (cx, cy, r - 12, BG))
+                       'stroke-width="3" opacity=".45"/>' % (cx, cy, r - 12 if r == 38 else r * 0.68, BG))
         else:
             out.append('<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%s" '
                        'stroke-width="3"/>' % (cx, cy, r - 1.5, SURF, LINE))
@@ -854,22 +884,37 @@ def karte_1(ex, ex_pct, ex_eins_von):
                                                         fmt(ex["abfluss_kas"])),
                     signal="large amounts leaving it, and where they land.",
                     src="counted by kaspa pulse · supply as of %s" % tag_lang(ex["umlauf_stichtag"]))
-    plain = ("the biggest wallet holds about one in every %d KAS. it is rank 1 of the 10,000 "
-             "largest addresses on %s." % (ex_eins_von, tag_kurz(ex["stichtag"])))
+    if ex.get("regel"):
+        # ab januar 2027 (Ben, 02.01.2027), die regel in einem satz, kein name
+        plain = ("the biggest wallet without an exchange, pool, bridge or custodian label holds about one "
+                 "in every %d KAS, rank %d of the 10,000 largest addresses on %s."
+                 % (ex_eins_von, ex.get("rang", 1), tag_lang(ex["stichtag"])))
+    else:
+        plain = ("the biggest wallet holds about one in every %d KAS. it is rank 1 of the 10,000 "
+                 "largest addresses on %s." % (ex_eins_von, tag_lang(ex["stichtag"])))
     if ex.get("etikett") == "entity x":
         plain += " explorers call it entity x."
     b = ex.get("bruch")
-    if b:
+    if b and b.get("art") == "regel":
+        nerd = ("the last edition counted rank 1 of the list on %s. this edition leaves out addresses with an "
+                "exchange, pool, bridge or custodian label, so this number does not continue it."
+                % tag_lang(b["tag"]))
+    elif b:
         nerd = ("until %s this was the address labelled %s. that day its whole balance of %s KAS went "
                 "out of it in %d transactions%s. since then a different address is rank 1, so this "
                 "number does not continue the last edition."
-                % (tag_kurz(b["tag"]), b["etikett"], fmt(b["kas"]), b["tx"],
+                % (tag_lang(b["tag"]), b["etikett"], fmt(b["kas"]), b["tx"],
                    (" " + b["spanne"]) if b.get("spanne") else ""))
+    elif ex.get("regel"):
+        nerd = ("we read the list of the 10,000 largest addresses, leave out labelled exchanges, pools, "
+                "bridges and custodians, and read the balance of the first address after them and the "
+                "supply on the same day.")
     else:
         nerd = ("we read the list of the 10,000 largest addresses, the balance of rank 1 and the "
                 "supply on the same day. rank 1 can be a different address in the next edition.")
     return dict(kopf, plain=plain, nerd=nerd,
-                signal="large amounts leaving it, or a new address at rank 1.",
+                signal=("large amounts leaving it, or a different address at the top." if ex.get("regel")
+                        else "large amounts leaving it, or a new address at rank 1."),
                 # so lang wie bisher, laenger laeuft die zeile in die domain (probe 12.12.2026)
                 src="counted by kaspa pulse · supply as of %s" % tag_lang(ex["umlauf_stichtag"]))
 
@@ -1029,7 +1074,7 @@ def uebersicht(p, k):
     z = p["zahlen"]
     return [
         ("biggest wallet, share of supply", "%s · %s"
-         % ("rank 1, counted" if "rangliste_stand" in z["entityx"] else "entity x",
+         % ("rank %d, counted" % z["entityx"].get("rang", 1) if "rangliste_stand" in z["entityx"] else "entity x",
             tag_kurz(z["entityx"]["stichtag"])), k[0]["big"]),
         ("KAS on exchanges", tag_kurz(z["boersen"]["stichtag"]) + KL, k[1]["big"]),
         ("untouched for a year or more", tag_kurz(z["unbewegt"]["stichtag"]) + KL, k[2]["big"]),
@@ -1486,11 +1531,86 @@ def teaser_rendern(p, edition, ordner):
     return pngs[:4], pngs[4:], fehler
 
 
-def festschreiben(p, edition, pdf, log=None, pfad=LOG):
+# ---------------------------------------------------------------- monatslauf
+#
+# WER AM 1. VEROEFFENTLICHT (Ben, 02.01.2027). Bis Januar veroeffentlichte am
+# 1. keiner der drei Wege von selbst: der Takt von c2 gab "veroeffentlichen"
+# nicht mit, und die zwei Crons bauten nur genau um 09:00 Berlin, kamen aber
+# 6 bis 20 Stunden zu spaet. Jetzt entscheidet monatslauf() an einer Stelle:
+#   takt (c2, am 1. 09:00)   veroeffentlicht, wenn CHEAT_SHEET_LIVE scharf ist,
+#                            heute der 1. in Berlin ist und der Monat noch keine
+#                            Ausgabe hat
+#   schedule (GitHub, Ersatz) nur am 1. in Berlin und nur, wenn der Monat noch
+#                            keine Ausgabe hat, sonst still ohne Bau. Dann wie der Takt
+#   von hand                 veroeffentlicht nur mit veroeffentlichen und scharf
+# Ohne scharf baut jeder Weg nur und schickt das Paket VON HAND, wie bisher.
+# Eine zweite Ausgabe am selben Berliner Tag gibt es nie, auch nicht von Hand,
+# und festschreiben() prueft das ein zweites Mal.
+
+def berlin(t):
+    from zoneinfo import ZoneInfo
+    return t.astimezone(ZoneInfo("Europe/Berlin"))
+
+
+def ausgabe_des_monats(log, monat):
+    return [e for e in (log or {}).get("editionen", []) if e.get("monat") == monat]
+
+
+def heute_schon_veroeffentlicht(log, jetzt):
+    """Die Ausgabe, die am selben Berliner Tag wie jetzt festgeschrieben wurde, oder None."""
+    tag = berlin(jetzt).date()
+    for e in (log or {}).get("editionen", []):
+        g = e.get("gebaut_utc")
+        if g and berlin(dt.datetime.fromisoformat(g.replace("Z", "+00:00"))).date() == tag:
+            return e
+    return None
+
+
+def monatslauf(ereignis, start, veroeffentlichen, live, jetzt, log, probe=False):
+    """{"dran": bool, "scharf": bool, "grund": str}. dran=False heisst: still
+    und gruen enden, nichts bauen, nichts melden."""
+    b = berlin(jetzt)
+    monat = b.strftime("%Y-%m")
+    erster = b.day == 1
+    schon_monat = ausgabe_des_monats(log, monat)
+    schon_heute = heute_schon_veroeffentlicht(log, jetzt)
+    scharf_ok = live == "scharf"
+    if ereignis == "schedule":
+        if not erster:
+            return {"dran": False, "scharf": False,
+                    "grund": "ersatzlauf am %s berlin, nachgeholt wird nur am 1." % b.date().isoformat()}
+        if schon_monat:
+            return {"dran": False, "scharf": False,
+                    "grund": "ausgabe %d fuer %s steht schon im log, nichts nachzuholen"
+                             % (schon_monat[-1]["n"], monat)}
+        scharf = scharf_ok
+        grund = "ersatzlauf am 1., noch keine ausgabe fuer %s" % monat
+    elif start == "takt":
+        scharf = scharf_ok and erster and not schon_monat
+        grund = ("takt am 1., noch keine ausgabe fuer %s" % monat if erster and not schon_monat
+                 else "takt, aber %s" % ("nicht der 1." if not erster else "der monat hat schon eine ausgabe"))
+    else:
+        scharf = scharf_ok and bool(veroeffentlichen)
+        grund = "von hand, veroeffentlichen %s" % ("an" if veroeffentlichen else "aus")
+    if probe:
+        scharf, grund = False, grund + ", probe veroeffentlicht nie"
+    if scharf and schon_heute:
+        scharf = False
+        grund += ", aber ausgabe %d ist heute schon veroeffentlicht" % schon_heute["n"]
+    if not scharf_ok:
+        grund += ", CHEAT_SHEET_LIVE ist nicht scharf"
+    return {"dran": True, "scharf": scharf, "grund": grund}
+
+
+def festschreiben(p, edition, pdf, log=None, pfad=LOG, jetzt=None):
     """Die Ausgabe in das Log eintragen und das Datei unter der Adresse der
     Webseite ersetzen. Nur hier, nie beim bloßen Bauen: ein Probelauf darf
     keine Nummer verbrauchen und die Seite nicht anfassen."""
     log = log if log is not None else edition_log(pfad)
+    schon = heute_schon_veroeffentlicht(log, jetzt or dt.datetime.now(dt.timezone.utc))
+    if schon:
+        raise Abbruch("ausgabe %d ist heute schon veroeffentlicht, eine zweite am selben tag gibt es nicht"
+                      % schon["n"])
     monat = p["stand"][:7]
     eds = [e for e in log.get("editionen", []) if e["monat"] != monat]
     eds.append({"n": edition, "monat": monat,
@@ -1710,6 +1830,10 @@ def main(argv=None):
     ap.add_argument("--melden", action="store_true",
                     help="pdf und deckblatt melden, scharf nach #ops-log, sonst VON HAND nach #moderator-only")
     ap.add_argument("--selbsttest", action="store_true")
+    ap.add_argument("--monatslauf", action="store_true",
+                    help="nur entscheiden, ob gebaut und veroeffentlicht wird (EREIGNIS, START, "
+                         "VEROEFFENTLICHEN, CHEAT_SHEET_LIVE, PROBE aus der umgebung), schreibt dran= und "
+                         "scharf= nach GITHUB_OUTPUT")
     ap.add_argument("--korrektur-senkung", action="store_true",
                     help="korrigierte fassung einer veroeffentlichten ausgabe (--aus, --edition): nur zahl 5 "
                          "neu fuer heute (oder --stand), pdf, log mit korrektur, /whales")
@@ -1718,6 +1842,18 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.selbsttest:
         return selbsttest()
+    if a.monatslauf:
+        env = os.environ
+        e = monatslauf(env.get("EREIGNIS", ""), env.get("START", "hand"),
+                       env.get("VEROEFFENTLICHEN", "") == "true", env.get("CHEAT_SHEET_LIVE", ""),
+                       dt.datetime.now(dt.timezone.utc), edition_log(),
+                       probe=env.get("PROBE", "") == "true")
+        print("monatslauf, dran %s, scharf %s, %s" % ("ja" if e["dran"] else "nein",
+                                                     "ja" if e["scharf"] else "nein", e["grund"]))
+        if env.get("GITHUB_OUTPUT"):
+            with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                fh.write("dran=%d\nscharf=%s\n" % (1 if e["dran"] else 0, "ja" if e["scharf"] else "nein"))
+        return 0
     if a.teaser:
         p = _json(a.aus or PROBE_FEST)
         if "probe" in p and "zahlen" not in p:
@@ -2254,7 +2390,7 @@ def selbsttest():
            z_neu["balance"] == 1591076403.2 and z_neu["stichtag"] == z_neu["umlauf_stichtag"] == "2026-12-12"
            and z_neu["umlauf"] == 27.857e9 and z_neu["etikett"] is None, z_neu)
         ok("zahl 1, rang 1 wechselt, die karte nennt den bruch vom 12.12., nur gezaehltes",
-           "until 12 dec this was the address labelled entity x" in k_neu["nerd"]
+           "until 12 dec 2026 this was the address labelled entity x" in k_neu["nerd"]
            and "its whole balance of 1,585,601,887 KAS went out of it in 7 transactions within one second"
            in k_neu["nerd"] and "1,585,601,888" not in k_neu["nerd"] and "8 transactions" not in k_neu["nerd"]
            and "a different address is rank 1" in k_neu["nerd"]
@@ -2269,8 +2405,67 @@ def selbsttest():
         ok("zahl 1, januar-ausgabe ohne bruchzeile", z_jan["bruch"] is None
            and "does not continue" not in karte_1(z_jan, 5.7, 18)["nerd"], z_jan)
         # anhalten
-        abbruch("zahl 1, rang 1 mit boersen-etikett haelt an", "kategorie boerse",
-                "kaspa:probe-neu", {"kaspa:probe-neu": "Bitget"}, lg1)
+        # rang 1 mit boersen-etikett wird seit 02.01.2027 uebersprungen, nicht mehr angehalten
+        z_b = lauf("kaspa:probe-neu", {"kaspa:probe-neu": "Bitget"}, lg1,
+                   konto={"kaspa:probe1": 762709855.0})
+        ok("zahl 1, rang 1 mit boersen-etikett wird uebersprungen, rang 2 zaehlt",
+           z_b["rang"] == 2 and z_b["balance"] == 762709855.0 and z_b["regel"], z_b)
+
+        # januar 2027 (Ben, 02.01.2027): rang 1 ein verwahrer, rang 2 bis 5 boersen, rang 6 ohne etikett
+        bt_jan = [1591076437, 762797620, 740872239, 688021548, 674898517, 615527852, 592902415]
+        nm_jan = {"kaspa:probe-neu": "unlost.money", "kaspa:probe1": "Gate.io", "kaspa:probe2": "Kraken",
+                  "kaspa:probe3": "Kraken", "kaspa:probe4": "Bybit"}
+        q_jan = lambda: (ts1, liste_mit("kaspa:probe-neu", bt_jan), nm_jan)        # noqa: E731
+        z_v = lauf("kaspa:probe-neu", nm_jan, lg2, heute=dt.date(2027, 1, 4),
+                   konto={"kaspa:probe5": 615527852.4}, quelle=q_jan)
+        k_v = karte_1(z_v, 100.0 * z_v["balance"] / z_v["umlauf"], round(z_v["umlauf"] / z_v["balance"]))
+        ok("zahl 1, verwahrer und boersen uebersprungen, die groesste adresse ohne solches etikett",
+           z_v["rang"] == 6 and z_v["balance"] == 615527852.4 and z_v["etikett"] is None and z_v["regel"], z_v)
+        ok("zahl 1, die karte sagt die regel in einem satz",
+           "the biggest wallet without an exchange, pool, bridge or custodian label holds about one in every"
+           in k_v["plain"] and "rank 6 of the 10,000 largest addresses on 4 jan 2027" in k_v["plain"]
+           and k_v["plain"].count(". ") == 0 and k_v["plain"].endswith("."), k_v["plain"])
+        ok("zahl 1, bruch zur dezember-ausgabe in einer zeile mit datum",
+           z_v["bruch"] == {"art": "regel", "tag": "2026-12-12"}
+           and k_v["nerd"] == ("the last edition counted rank 1 of the list on 12 dec 2026. this edition leaves "
+                               "out addresses with an exchange, pool, bridge or custodian label, so this number "
+                               "does not continue it."), k_v["nerd"])
+        ok("zahl 1, kein name des verwahrers, keine adresse, keine textzeichen",
+           not any(w in json.dumps(z_v) + json.dumps(k_v) for w in ("unlost", "kaspa:", "Gate", "Kraken", "Bybit"))
+           and not re.search(r"[:\u2013\u2014\u2192]| - ", k_v["plain"] + k_v["nerd"] + k_v["signal"]), k_v)
+        import content_wache as _cw
+        for n_ in (18, 45, 60):
+            g_ = g_coins(n_)
+            ys = [float(y) + float(rr) for y, rr in re.findall(r'cy="([\d.]+)" r="([\d.]+)"', g_)]
+            ok("muenzbild %d, alle muenzen ueber der bildzeile und im bild" % n_,
+               g_.count("<circle") == n_ + 1 and max(ys) < 262, max(ys))
+        p_jan = _json(PROBE_FEST)
+        p_jan["stand"] = "2027-01-04"
+        p_jan["zahlen"]["entityx"] = z_v
+        ok("deckblatt nennt den gezaehlten rang, nicht rang 1", uebersicht(p_jan, karten(p_jan))[0][1]
+           == "rank 6, counted · 4 jan", uebersicht(p_jan, karten(p_jan))[0])
+        ok("pdf und teaser ohne namen des verwahrers", "unlost" not in html(p_jan, 4, fonts="").lower()
+           and not any("unlost" in h.lower() for _, _, _, h in teaser_seiten(p_jan, 4)))
+        ok("zahl 1, karte besteht die textregeln", not any(
+            _cw.text_verstoesse(t) for t in (k_v["plain"], k_v["nerd"], k_v["signal"])),
+           [_cw.text_verstoesse(t) for t in (k_v["plain"], k_v["nerd"], k_v["signal"])])
+        lg3 = Path(td1) / "log3.json"
+        lg3.write_text(json.dumps({"editionen": [{"n": 4, "monat": "2027-01", "stichtage": {"entityx": "2027-01-04"}}]}))
+        z_f = lauf("kaspa:probe-neu", nm_jan, lg3, heute=dt.date(2027, 2, 1),
+                   konto={"kaspa:probe5": 615527852.4}, quelle=q_jan)
+        k_f = karte_1(z_f, 2.2, 45)
+        ok("zahl 1, februar ohne bruchzeile, regel bleibt", z_f["bruch"] is None and z_f["rang"] == 6
+           and "does not continue" not in k_f["nerd"] and "leave out labelled exchanges" in k_f["nerd"], k_f)
+        abbruch("zahl 1, unbekanntes etikett vor der ersten passenden adresse haelt an, mit rang",
+                "rang 2 traegt bei der quelle das etikett", "kaspa:probe-neu", {}, lg2,
+                heute=dt.date(2027, 1, 4), quelle=lambda: (ts1, liste_mit("kaspa:probe-neu", bt_jan),
+                                                          {"kaspa:probe-neu": "unlost.money",
+                                                           "kaspa:probe1": "Neues Etikett"}))
+        abbruch("zahl 1, nur boersen unter den ersten 50, abbruch", "keine ohne",
+                "kaspa:probe-neu", {}, lg2, heute=dt.date(2027, 1, 4),
+                quelle=lambda: (ts1, liste_mit("kaspa:probe-neu"),
+                                dict([("kaspa:probe-neu", "Kraken")] + [("kaspa:probe%d" % i, "Kraken")
+                                                                        for i in range(1, 60)])))
         abbruch("zahl 1, rang 1 mit unbekanntem etikett haelt an", "kategorie unbekannt",
                 "kaspa:probe-neu", {"kaspa:probe-neu": "Neues Etikett"}, lg1)
 
@@ -2305,6 +2500,49 @@ def selbsttest():
     ok("der naechste monat zaehlt hoch", naechste_edition(lg, "2026-11") == 2)
     ok("derselbe monat behaelt seine nummer", naechste_edition(lg, "2026-10") == 1)
     ok("ohne log faengt es bei eins an", naechste_edition({}, "2026-10") == 1)
+
+    # monatslauf (Ben, 02.01.2027): veroeffentlicht nur mit scharf, nachholen nur einmal
+    utc = dt.timezone.utc
+    t1 = dt.datetime(2027, 2, 1, 8, 0, tzinfo=utc)              # 09:00 berlin am 1.2.
+    leer = {"editionen": [{"n": 4, "monat": "2027-01", "gebaut_utc": "2027-01-04T10:00:00+00:00"}]}
+    mit_feb = {"editionen": leer["editionen"] + [{"n": 5, "monat": "2027-02",
+                                                   "gebaut_utc": "2027-02-01T08:03:00+00:00"}]}
+    ok("takt am 1. mit scharf veroeffentlicht", monatslauf("workflow_dispatch", "takt", False, "scharf", t1, leer)
+       == {"dran": True, "scharf": True, "grund": "takt am 1., noch keine ausgabe fuer 2027-02"})
+    ok("takt am 1. ohne scharf baut nur", monatslauf("workflow_dispatch", "takt", False, "", t1, leer)["scharf"]
+       is False and monatslauf("workflow_dispatch", "takt", False, "trocken", t1, leer)["dran"] is True)
+    ok("takt am 2. (nachgeholt von c2) baut nur", monatslauf(
+        "workflow_dispatch", "takt", False, "scharf", t1 + dt.timedelta(days=1), leer)["scharf"] is False)
+    ok("ersatz-cron am 1. 17:18 berlin holt nach, wenn der monat leer ist",
+       monatslauf("schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 16, 18, tzinfo=utc), leer)
+       == {"dran": True, "scharf": True, "grund": "ersatzlauf am 1., noch keine ausgabe fuer 2027-02"})
+    ok("ersatz-cron ohne scharf baut nur", monatslauf(
+        "schedule", "", False, "", dt.datetime(2027, 2, 1, 16, 18, tzinfo=utc), leer)["scharf"] is False)
+    e2 = monatslauf("schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 16, 18, tzinfo=utc), mit_feb)
+    ok("nachholen nur einmal, ersatz-cron nach der ausgabe endet still", e2["dran"] is False
+       and "steht schon" in e2["grund"], e2)
+    ok("ersatz-cron am 2. 00:30 berlin endet still", monatslauf(
+        "schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 23, 30, tzinfo=utc), leer)["dran"] is False)
+    ok("23:59 berlin am 1. holt noch nach", monatslauf(
+        "schedule", "", False, "scharf", dt.datetime(2027, 2, 1, 22, 59, tzinfo=utc), leer)["scharf"] is True)
+    e3 = monatslauf("workflow_dispatch", "hand", True, "scharf", dt.datetime(2027, 2, 1, 15, 0, tzinfo=utc), mit_feb)
+    ok("zweite ausgabe am selben tag auch von hand nicht", e3["scharf"] is False and "heute schon" in e3["grund"], e3)
+    ok("von hand am 4.1. mit veroeffentlichen und scharf", monatslauf(
+        "workflow_dispatch", "hand", True, "scharf", dt.datetime(2027, 1, 4, 9, 0, tzinfo=utc),
+        {"editionen": [{"n": 3, "monat": "2026-12", "gebaut_utc": "2026-12-12T13:00:00+00:00"}]})["scharf"] is True)
+    ok("von hand ohne veroeffentlichen oder ohne scharf nie", not monatslauf(
+        "workflow_dispatch", "hand", False, "scharf", t1, leer)["scharf"]
+       and not monatslauf("workflow_dispatch", "hand", True, "", t1, leer)["scharf"])
+    ok("probe veroeffentlicht nie", not monatslauf("workflow_dispatch", "hand", True, "scharf", t1, leer,
+                                                   probe=True)["scharf"])
+    import tempfile as _tf2
+    with _tf2.TemporaryDirectory() as td:
+        try:
+            festschreiben({"stand": "2027-02-01"}, 5, Path(td) / "x.pdf", log=mit_feb, pfad=Path(td) / "l.json",
+                          jetzt=dt.datetime(2027, 2, 1, 19, 0, tzinfo=utc))
+            ok("festschreiben verweigert die zweite ausgabe am selben tag", False)
+        except Abbruch as exc:
+            ok("festschreiben verweigert die zweite ausgabe am selben tag", "heute schon" in str(exc))
 
     print("%d fehler" % len(fehler))
     return 1 if fehler else 0

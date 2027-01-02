@@ -73,7 +73,8 @@ LOG = "data/richlist-log.json"
 TABELLE = "data/label-kategorien.json"
 AUSGABE = "data/kohorte.json"
 GROESSE = 100
-RAUS = ("boerse", "pool", "miner", "bruecke")
+# verwahrer (Ben, 02.01.2027): haelt fremde coins in verwahrung, zaehlt wie eine boerse
+RAUS = ("boerse", "pool", "miner", "bruecke", "verwahrer")
 KATEGORIEN = RAUS + ("entity_x", "sonstige", "offen")
 EX_LABEL = "Entity X"
 SOMPI = 100_000_000
@@ -348,7 +349,7 @@ def selbsttest():
     ok("anteile mit und ohne Entity X", r["anteil_pct"] == round(4980 / 10_000 * 100, 4)
        and r["anteil_ohne_ex_pct"] == round(3980 / 10_000 * 100, 4) and r["entity_x_pct"] == 10.0)
     ok("ausgeschlossene je kategorie in der roh-top",
-       r["ausgeschlossen_in_roh_top100"] == {"boerse": 1, "pool": 1, "miner": 0, "bruecke": 1})
+       r["ausgeschlossen_in_roh_top100"] == {"boerse": 1, "pool": 1, "miner": 0, "bruecke": 1, "verwahrer": 0})
     ok("unbekanntes label warnt und bleibt drin", any("Neu und unbekannt" in x for x in w)
        and r["kohorte_nach_label"]["unbekannt"] == 1)
     ok("unbekanntes label warnt auch ausserhalb der kohorte", any("Spaeter Neu" in x for x in w))

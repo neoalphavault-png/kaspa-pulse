@@ -4,22 +4,30 @@ name: cheat sheet
 # gebaut aus unseren eigenen Reihen (Ben, 11.10.2026). Edition 1 ist von Hand
 # entstanden, ab Edition 2 baut scripts/cheat_sheet.py.
 #
-# Der Workflow veroeffentlicht NICHTS. PDF und Deckblatt gehen als
-# "📤 VON HAND" ueber DISCORD_WEBHOOK_OPS nach #moderator-only (ist
-# CHEAT_SHEET_LIVE scharf, nur zur Info nach #ops-log), dazu je Zahl ihr Stichtag und
-# wie alt er ist. Ben sieht nach und stellt die Variable CHEAT_SHEET_LIVE auf
-# "scharf", wenn die Datei unter kaspapulse.com/kaspa-pulse-cheat-sheet.pdf
-# ersetzt werden soll. Erst dann wird committet und erst dann verbraucht der
-# Lauf eine Ausgabe-Nummer.
+# Ohne die Variable CHEAT_SHEET_LIVE auf "scharf" veroeffentlicht der
+# Workflow NICHTS. PDF und Deckblatt gehen dann als "📤 VON HAND" ueber
+# DISCORD_WEBHOOK_OPS nach #moderator-only, dazu je Zahl ihr Stichtag und wie
+# alt er ist. Ist die Variable scharf, gehen sie zur Info nach #ops-log.
 #
-# Am 1. jeden Monats, 09:00 Berlin, sommer- und winterzeitfest wie die
-# Tagesgrafik: zwei Termine, 07:00 UTC und 08:00 UTC. Der Lauf prueft die
-# Berliner Stunde und endet gruen ohne Bau, wenn er der falsche Termin ist.
-# Den Takt gibt sonst c2 (deploy/c2/taktgeber), dieser Cron ist der Ersatz.
+# WER VEROEFFENTLICHT (Ben, 02.01.2027), entschieden im Job vorab von
+# scripts/cheat_sheet.py --monatslauf, mit Selbsttest:
+#   Takt von c2 (start=takt), am 1. um 09:00 Berlin: veroeffentlicht, wenn
+#     CHEAT_SHEET_LIVE scharf ist, heute der 1. in Berlin ist und der Monat
+#     noch keine Ausgabe im Log hat.
+#   Die Crons hier sind der Ersatz. GitHub startet sie in diesem Konto 6 bis
+#     20 Stunden spaet, darum stehen mehrere Termine am 1. Sie holen nur am 1.
+#     bis 23:59 Berlin nach und nur, wenn der Monat noch keine Ausgabe hat.
+#     Sonst enden sie still und gruen, ohne Bau (Muster vorab aus
+#     tn14-zaehlung.yml).
+#   Von Hand: veroeffentlicht nur mit veroeffentlichen=true und scharf.
+# Eine zweite Ausgabe am selben Berliner Tag gibt es nie (vorab und
+# festschreiben pruefen das). Erst beim Veroeffentlichen wird committet und
+# eine Ausgabe-Nummer verbraucht.
 #
-# Ab Edition 2 baut der scharfe Lauf auch kaspapulse.com/whales neu (2 Zahlen
-# offen, 6 gesperrt) und committet sie mit dem PDF. whales_probe baut nur die
-# Seite, frisch gemessen, und schickt die Vorschau nach #ops-log.
+# Ab Edition 2 baut der scharfe Lauf auch kaspapulse.com/whales neu (4 Zahlen
+# offen, 1, 2, 4 und 7, gesperrt 3, 5, 6 und 8, Ben 11.12.2026) und committet
+# sie mit dem PDF. whales_probe baut nur die Seite, frisch gemessen, und
+# schickt die Vorschau nach #ops-log.
 #
 # Ein Lauf bricht ab, wenn eine der acht Zahlen fehlt oder ihr Stichtag
 # aelter als zehn Tage ist. Das ist gewollt: lieber kein PDF als eines mit
@@ -27,8 +35,11 @@ name: cheat sheet
 
 on:
   schedule:
+    # am 1., 08:00 bis 16:00 UTC. Ob nachgeholt wird, entscheidet vorab.
     - cron: "0 7 1 * *"
     - cron: "0 8 1 * *"
+    - cron: "0 11 1 * *"
+    - cron: "0 14 1 * *"
   workflow_dispatch:
     inputs:
       veroeffentlichen:
@@ -47,6 +58,13 @@ on:
         description: "nur die seite /whales frisch bauen, vorschau 390 px nach #ops-log, nichts schreiben"
         type: boolean
         default: false
+      start:
+        description: "hand oder takt. takt setzt nur c2 (deploy/c2/taktgeber/ausloesen.sh)"
+        type: choice
+        options:
+          - hand
+          - takt
+        default: hand
 
 permissions:
   contents: read
@@ -56,16 +74,50 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Entscheidet, ob gebaut und ob veroeffentlicht wird. Ein Ersatz-Cron, der
+  # nicht am 1. laeuft oder den Monat schon im Log findet, endet hier still.
+  vorab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      dran: ${{ steps.v.outputs.dran }}
+      scharf: ${{ steps.v.outputs.scharf }}
+    steps:
+      # den stand des branches beim START lesen, nicht github.sha vom ausloesen.
+      # ein lauf, der in der concurrency-gruppe hinter dem veroeffentlichenden
+      # wartet, saehe sonst das log ohne dessen ausgabe und veroeffentlichte
+      # ein zweites mal
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          sparse-checkout: |
+            scripts
+            data/cheat-sheet-log.json
+          sparse-checkout-cone-mode: false
+      - name: monatslauf
+        id: v
+        env:
+          EREIGNIS: ${{ github.event_name }}
+          START: ${{ inputs.start || 'hand' }}
+          VEROEFFENTLICHEN: ${{ inputs.veroeffentlichen && 'true' || 'false' }}
+          CHEAT_SHEET_LIVE: ${{ vars.CHEAT_SHEET_LIVE }}
+          PROBE: ${{ (inputs.aus_probe || inputs.whales_probe) && 'true' || 'false' }}
+        run: python3 scripts/cheat_sheet.py --monatslauf
+
   bauen:
+    needs: vorab
+    if: needs.vorab.outputs.dran == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: write
     env:
-      # scharf nur mit der variable UND nur wenn der lauf es verlangt
-      SCHARF: ${{ (vars.CHEAT_SHEET_LIVE == 'scharf' && (github.event_name == 'schedule' || inputs.veroeffentlichen)) && 'ja' || 'nein' }}
+      SCHARF: ${{ needs.vorab.outputs.scharf }}
     steps:
+      # wie in vorab, der stand beim start (festschreiben prueft das log noch einmal)
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -76,20 +128,10 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: selbsttest
         run: python3 scripts/cheat_sheet.py --selbsttest
-      - name: termin pruefen
-        id: t
-        run: |
-          STUNDE=$(TZ=Europe/Berlin date +%H)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$STUNDE" != "09" ]; then
-            echo "es ist $STUNDE:00 Berlin, gebaut wird um 09:00. nichts zu tun"
-            echo "dran=0" >> "$GITHUB_OUTPUT"
-          else
-            echo "dran=1" >> "$GITHUB_OUTPUT"
-          fi
       # /whales ab edition 2 (Ben, 29.10.2026): probe ohne pdf, ohne commit,
       # nur nach #ops-log. EDITION leer = 2.
       - name: whales probe
-        if: steps.t.outputs.dran == '1' && inputs.whales_probe
+        if: inputs.whales_probe
         env:
           DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
           EDITION: ${{ inputs.edition }}
@@ -99,7 +141,7 @@ jobs:
           python3 scripts/whales_seite.py --selbsttest
           python3 scripts/whales_seite.py --probe --edition "$E" --out graphics/whales-probe
       - name: bauen und melden
-        if: steps.t.outputs.dran == '1' && !inputs.whales_probe
+        if: ${{ !inputs.whales_probe }}
         env:
           DISCORD_WEBHOOK_OPS: ${{ secrets.DISCORD_WEBHOOK_OPS }}
           DISCORD_WEBHOOK_LOG: ${{ secrets.DISCORD_WEBHOOK_LOG }}
@@ -119,7 +161,7 @@ jobs:
           fi
           python3 scripts/cheat_sheet.py $ARGS
       - uses: actions/upload-artifact@v4
-        if: always() && steps.t.outputs.dran == '1'
+        if: always()
         with:
           name: cheat-sheet
           path: |
@@ -128,7 +170,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
       - name: webseite und log sichern
-        if: steps.t.outputs.dran == '1' && env.SCHARF == 'ja' && !inputs.whales_probe
+        if: env.SCHARF == 'ja' && !inputs.whales_probe
         run: |
           git config user.name "kaspa-pulse-bot"
           git config user.email "bot@kaspapulse.com"
