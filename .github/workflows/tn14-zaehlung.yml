@@ -30,8 +30,15 @@ on:
         required: false
         default: ""
   schedule:
-    # 01:23 UTC = 02:23 Berlin (Winterzeit), 03:23 Berlin (Sommerzeit)
-    - cron: "23 1 * * *"
+    # 00:17 UTC = 01:17 Berlin (Winterzeit), 02:17 Berlin (Sommerzeit).
+    # So frueh wie moeglich: ein frischer Knoten haelt nur 30 bis 42 Stunden
+    # (Pruning-Tiefe 30 h, Pruning-Punkt springt in Schritten von 12 h). Den
+    # ganzen Vortag hat er nur bis etwa 06:00 UTC, danach bricht der Lauf laut ab.
+    # GitHub startet geplante Laeufe in diesem Konto 6 bis 7 Stunden spaeter.
+    # Den Takt gibt darum c2 (deploy/c2/taktgeber/takt-tn14-zaehlung.timer,
+    # 00:20 und 02:20 UTC). Dieser cron ist nur die Rueckfallebene: findet er
+    # den Tag schon gezaehlt, endet er still (Job vorab).
+    - cron: "17 0 * * *"
 
 permissions:
   contents: read
@@ -51,7 +58,37 @@ env:
   KASPAD_SHA256: 1392523450d4643e64465e8a63af1279c22c8cf970c9b3f3daab71be7764393c
 
 jobs:
+  # Nur fuer den cron: ist der Tag schon gezaehlt (meist vom Takt auf c2),
+  # endet der Lauf hier still und gruen. Handstarts zaehlen immer, damit
+  # "zweiter Lauf aendert nichts" pruefbar bleibt.
+  vorab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      fertig: ${{ steps.v.outputs.fertig }}
+    steps:
+      - name: tag schon gezaehlt?
+        id: v
+        env:
+          EINGABE: ${{ github.event.inputs.tag }}
+          EREIGNIS: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${EINGABE:-}"
+          [ -n "$tag" ] || tag=$(date -u -d 'yesterday' +%Y-%m-%d)
+          fertig=false
+          if [ "$EREIGNIS" = schedule ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/ablage/$tag-tn14.json?ref=$ABLAGE")
+            [ "$code" = 200 ] && fertig=true
+          fi
+          echo "fertig=$fertig" >> "$GITHUB_OUTPUT"
+          echo "tag $tag, schon gezaehlt: $fertig"
+
   zaehlen:
+    needs: vorab
+    if: needs.vorab.outputs.fertig != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
@@ -208,6 +245,10 @@ jobs:
             grep -v -E '([0-9]{1,3}\.){3}[0-9]{1,3}' /tmp/kp-stderr.txt | tail -n 5 || true
           done
           grep -h '^abbruch:' /tmp/kp-stderr.txt | head -n 1 | sed 's/^abbruch: //' > /tmp/kp-aus/abbruch.txt || true
+          if grep -q 'pruning-punkt' /tmp/kp-aus/abbruch.txt; then
+            # die alten bloecke sind im netz schon weggeschnitten, ein spaeterer lauf hilft fuer diesen tag nicht
+            echo "lauf zu spaet, der knoten haelt nur 30 bis 42 h: $(cat /tmp/kp-aus/abbruch.txt). einen tag bis etwa 06:00 utc des folgetags zaehlen" > /tmp/kp-aus/abbruch.txt
+          fi
           [ -s /tmp/kp-aus/abbruch.txt ] || echo "zaehlung gescheitert" > /tmp/kp-aus/abbruch.txt
           rm -f /tmp/kp-aus/tn14-zaehlung.json
           exit 1
@@ -255,8 +296,8 @@ jobs:
   # Selbst rot wird er nur, wenn das Sichern scheitert oder zaehlen gruen war
   # und die Ablage trotzdem einen Mangel zeigt.
   sichern:
-    needs: zaehlen
-    if: always()
+    needs: [vorab, zaehlen]
+    if: always() && needs.vorab.outputs.fertig != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

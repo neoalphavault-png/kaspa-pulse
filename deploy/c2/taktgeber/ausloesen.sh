@@ -99,6 +99,11 @@ case "$1" in
   number-of-day)
     "$HIER/takt.sh" "$REPO_PULSE" number-of-day.yml
     ;;
+  tn14-zaehlung)
+    # Testnet-14, Zaehlung des Vortags (UTC). Ohne Eingabe zaehlt der Lauf
+    # gestern, wie ein Handstart mit leerem Feld "tag".
+    "$HIER/takt.sh" "$REPO_PULSE" tn14-zaehlung.yml
+    ;;
   shorts-nachtrag)
     # Mittwochs 10:30 und, falls noetig, 11:00. Der Workflow sucht sich
     # Woche und Schluessel selbst (die laufende Woche, Schluessel "mi")

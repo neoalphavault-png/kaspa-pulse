@@ -1,0 +1,19 @@
+[Unit]
+Description=Kaspa Pulse Takt, Testnet-14 Tageszaehlung
+
+[Timer]
+Unit=takt@tn14-zaehlung.service
+# Zaehlt den Vortag (UTC). Ein frischer TN14-Knoten haelt nur 30 bis 42
+# Stunden, den ganzen Vortag also nur bis etwa 06:00 UTC. GitHubs cron kommt
+# in diesem Konto 6 bis 7 Stunden zu spaet, darum der Takt von hier.
+# 00:20 UTC ist der erste Termin, an dem der Vortag fertig ist (der Lauf
+# wartet, bis die Median-Zeit 15 min hinter Mitternacht liegt). 02:20 UTC
+# faengt einen gescheiterten ersten Lauf auf; ist der Tag schon gezaehlt,
+# aendert der zweite nichts. In UTC, damit der Termin das ganze Jahr gilt.
+OnCalendar=*-*-* 00:20:00 UTC
+OnCalendar=*-*-* 02:20:00 UTC
+Persistent=true
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
