@@ -187,3 +187,22 @@ Nichts ist in `data/` oder auf der Webseite geschrieben.
 - **Workflow:** gültiges YAML, die Jobs `vorab` und `bauen`. `ausloesen.sh` besteht `sh -n`.
 - **Textregeln:** Die einzige geänderte sichtbare Zeile ist das Jahr in Zahl 1. Die Wachen des Selbsttests für Karte und /whales sind grün.
 - **Secret-Scan:** `python3 scripts/secret_scan.py --bereich origin/main..HEAD` ohne Fund.
+
+## Prüfung des ganzen PR durch Claude (2.1.2027)
+
+**Gefunden und behoben:**
+- **Doppelte Ausgabe bei wartenden Läufen.** `actions/checkout` holte `github.sha`, den Stand beim Auslösen. Ein Ersatz-Cron, der in der `concurrency`-Gruppe hinter dem veröffentlichenden Lauf wartet, hätte das Log ohne dessen Ausgabe gelesen und ein zweites Mal veröffentlicht. Die Sperre in `festschreiben()` liest dasselbe Log und hätte nicht gegriffen.
+  - **Behoben:** Beide Jobs checken jetzt `ref: github.ref_name` aus, also den Stand des Branches beim Start. Weil die Gruppe ganze Läufe nacheinander abarbeitet, sieht der zweite Lauf den Commit des ersten.
+
+**Geprüft, in Ordnung:**
+- **Ohne „scharf“** setzt `vorab` immer „scharf nein“. Der Commit-Schritt hängt an `SCHARF == 'ja'`, also wird nichts geschrieben und nichts veröffentlicht, wie bisher.
+- **Schedule ohne Eingaben:** `inputs.*` sind leer. `!inputs.whales_probe` ist wahr, `START` fällt auf „hand“, der Zweig `schedule` wird vorher genommen.
+- **Der Job `vorab`** hat nur Leserechte. Er braucht keine Secrets und keine Pakete (nur die Standardbibliothek und `zoneinfo`). Getestet mit einer Kopie nur aus `scripts/` und dem Log.
+- **Keine neuen Rechte, keine neuen Secrets.** Der Takt schickt ein Feld mehr (`start=takt`), `takt.sh` kann das schon.
+- **Die Korrektur einer Ausgabe** (`--korrektur-senkung`) läuft über `korrektur_festschreiben()` und ist von der Tagessperre nicht betroffen.
+- **Die Ausgaben 1 bis 3** und die Dezember-Seite auf /whales bleiben unverändert, bis auf das Jahr in Zahl 1. `whales_seite.py --pruefen` meldet „passt“.
+- **Secret-Scan:** nichts gefunden, keine Adresse in einer Datei.
+
+**Bleibt, ohne Änderung:**
+- **Sonderfall am 1.:** Startet ein Ersatz-Cron pünktlich um 08:00 Berlin und veröffentlicht, baut der Takt um 09:00 danach nur und schickt ein Paket VON HAND, ohne zu veröffentlichen. Nach den Läufen vom 1.1. (6 bis 20 Stunden Verspätung) ist das unwahrscheinlich.
+- **Ein Fehler im Job `vorab`** meldet sich nicht in #ops-log, weil der Schritt „rot nach ops-log“ im Bau-Job steht. Der Lauf ist dann in Actions rot.

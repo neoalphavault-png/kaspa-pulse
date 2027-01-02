@@ -83,8 +83,13 @@ jobs:
       dran: ${{ steps.v.outputs.dran }}
       scharf: ${{ steps.v.outputs.scharf }}
     steps:
+      # den stand des branches beim START lesen, nicht github.sha vom ausloesen.
+      # ein lauf, der in der concurrency-gruppe hinter dem veroeffentlichenden
+      # wartet, saehe sonst das log ohne dessen ausgabe und veroeffentlichte
+      # ein zweites mal
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}
           sparse-checkout: |
             scripts
             data/cheat-sheet-log.json
@@ -109,7 +114,10 @@ jobs:
     env:
       SCHARF: ${{ needs.vorab.outputs.scharf }}
     steps:
+      # wie in vorab, der stand beim start (festschreiben prueft das log noch einmal)
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
